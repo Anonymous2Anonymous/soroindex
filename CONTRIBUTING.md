@@ -39,11 +39,14 @@ GOPROXY=https://proxy.golang.org,direct make test
 | `make build` | Static binary, `CGO_ENABLED=0` | `build` (linux/darwin × amd64/arm64) |
 | `make fixtures` | Rebuilds `testdata/wasm` from Rust sources (needs Rust and stellar-cli) | — |
 | `make docs` | `mkdocs build --strict` | `docs` workflow |
+| `python3 scripts/check_tutorial.py` | Reruns the offline steps of `docs/tutorial_sep41.md` against `scripts/tutorialrpc` and fails on any changed output; `--update` rewrites them | `docs` workflow (`tutorial`) |
 | `make data-dictionary` | Regenerates `docs/data-dictionary.md` from a freshly migrated database and `migrations/dictionary.json`; `TestDataDictionary` fails when a column has no description or the page is stale | `test` |
 | `make bench` | p50/p95 for every API query and the materialized alternative, 1M-claim fixture | — |
 | `make bench-10m` | The same at 10M claims and 1M contracts (about 4 GB of disk, about an hour; see `docs/query-benchmark.md`) | — |
 | `make bench-budget` | `pkg/sepmeta` benchmarks over every fixture; fails if allocs/op or B/op exceeds `pkg/sepmeta/testdata/alloc-budgets.txt` | `bench-budget` (not required) |
 | `make bench-budget-update` | Rewrites the budgets from a fresh run; say why in the commit body | — |
+
+The docs site is versioned with mike: every push to `main` publishes `dev`, and every release tag publishes its own version, the newest taking the `latest` alias that the site opens on. A release cut before versioned docs is published once with Actions → docs → Run workflow, giving its tag (for example `v0.1.0`). `scripts/docs-publish.sh` does the publishing and runs locally without `--push`.
 
 The required checks are `lint`, `test`, `fuzz-smoke` and `build`. Security, scorecard, fuzz, and docs workflows provide additional review evidence.
 
@@ -127,6 +130,7 @@ A bump is its own commit, with a test run.
 | golangci-lint | v2.14.0 | `.github/workflows/ci.yml` |
 | check-jsonschema | 0.38.2 | `ci.yml`, `Makefile` |
 | MkDocs / Material | 1.6.1 / 9.7.7 | `docs/requirements.txt` |
+| mike (versioned docs) | 2.2.0 (added 19 December 2026) | `docs/requirements.txt` |
 | Rust (fixtures only) | 1.98.1 | `testdata/contracts/rust-toolchain.toml` |
 | soroban-sdk, soroban-token-sdk (fixtures only) | 28.0.0 | `testdata/contracts/Cargo.toml` |
 | stellar-cli (fixtures only) | 28.0.0 | `scripts/build-fixtures.sh` |

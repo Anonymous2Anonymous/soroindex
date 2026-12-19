@@ -67,7 +67,7 @@ Use `tier=declared` to query metadata claims separately. The sample may contain 
 4. `internal/store` is SQLite with migrations, and invariants enforced in SQL.
 5. `sep47idx` is the command-line tool. Its read-only HTTP API exposes the same stored evidence and tier filters.
 
-Details: [source documentation](docs/index.md). The [documentation site](https://soroban-cii.github.io/soroindex/) is built from `docs/` and published by GitHub Pages.
+Details: [source documentation](docs/index.md). The [documentation site](https://soroban-cii.github.io/soroindex/) is built from `docs/` and published by GitHub Pages, one version per release tag plus `dev` for `main`; pick yours in the version menu.
 
 ## Trust tiers
 
