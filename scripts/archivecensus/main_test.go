@@ -88,7 +88,7 @@ func stream(recs ...[]byte) []byte {
 	var buf bytes.Buffer
 	for _, r := range recs {
 		var mark [4]byte
-		binary.BigEndian.PutUint32(mark[:], uint32(len(r))|0x80000000)
+		binary.BigEndian.PutUint32(mark[:], uint32(len(r))|0x80000000) //nolint:gosec // test records are a few hundred bytes
 		buf.Write(mark[:])
 		buf.Write(r)
 	}

@@ -264,7 +264,7 @@ func readBucket(ctx context.Context, client *http.Client, root, hash string, hot
 	if err != nil {
 		return bucketResult{err: err}
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }() // read-only body; nothing to recover
 	if resp.StatusCode != http.StatusOK {
 		return bucketResult{err: fmt.Errorf("GET %s: %s", url, resp.Status)}
 	}
@@ -332,7 +332,9 @@ func classify(rec []byte, hot bool) (string, state, bool, error) {
 	if len(rec) < 4 {
 		return "", state{}, false, nil
 	}
-	switch t := int32(binary.BigEndian.Uint32(rec)); {
+	// The entry type is an XDR int32; the types used here are 0, 1 and 2,
+	// which read the same as uint32, and -1 (meta) matches no case.
+	switch t := binary.BigEndian.Uint32(rec); {
 	case t == 1:
 		// Live DEADENTRY or hot HOT_ARCHIVE_LIVE: a LedgerKey of type,
 		// ScAddress (type, hash), ScVal key type and durability.
@@ -389,7 +391,7 @@ func getJSON(ctx context.Context, client *http.Client, url string, v any) error 
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }() // read-only body; nothing to recover
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("GET %s: %s", url, resp.Status)
 	}
