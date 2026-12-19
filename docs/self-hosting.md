@@ -145,6 +145,8 @@ sep47idx sync --network mainnet --rpc-url <url> --seed mainnet-contracts.csv
 
 On 7 October 2026 a seed of all 156,173 mainnet contracts through a public endpoint ran about 1.4 seconds per batch of 200 contracts; a resumed run over the same list took 18 minutes, and the database was 85 MB. Seeding is idempotent; if it stops, run it again.
 
+For current mainnet figures (seed time, database size, memory, RPC requests and bandwidth for seeding, following, catching up, backups and API load) and the sizing advice that follows from them, see [Operating at scale](operating-at-scale.md). Without a Google Cloud account, `scripts/archivecensus` builds the mainnet seed list from the public history archive instead of Hubble.
+
 ## Backups
 
 The index is one SQLite file per network in WAL mode. Use `sep47idx backup` to create a consistent snapshot that is safe to run while `sync` is writing.

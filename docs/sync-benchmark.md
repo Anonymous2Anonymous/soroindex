@@ -75,6 +75,8 @@ Based on memory profiling (`go tool pprof -text -sample_index=alloc_space mem.pr
 
 Mainnet produces ~1 ledger every ~5 seconds. At 790 ledgers/s, the indexer can easily keep up with mainnet throughput even with a single CPU core. The current bottleneck is XDR/base64 processing, not database writes.
 
+Measured mainnet figures for a whole index, including RPC requests and memory while following, are in [Operating at scale](operating-at-scale.md).
+
 ## Running the Benchmark
 
 ```bash
