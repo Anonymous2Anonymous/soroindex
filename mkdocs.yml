@@ -58,6 +58,7 @@ nav:
   - For contract authors: contract-authors.md
   - Writing a rule file: rule-files.md
   - Self-hosting: self-hosting.md
+  - Operating at scale: operating-at-scale.md
   - Data dictionary: data-dictionary.md
   - Query benchmark: query-benchmark.md
   - Query plans: query-plans.md
