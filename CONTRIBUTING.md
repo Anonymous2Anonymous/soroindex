@@ -39,6 +39,7 @@ GOPROXY=https://proxy.golang.org,direct make test
 | `make build` | Static binary, `CGO_ENABLED=0` | `build` (linux/darwin × amd64/arm64) |
 | `make fixtures` | Rebuilds `testdata/wasm` from Rust sources (needs Rust and stellar-cli) | — |
 | `make docs` | `mkdocs build --strict` | `docs` workflow |
+| `make data-dictionary` | Regenerates `docs/data-dictionary.md` from a freshly migrated database and `migrations/dictionary.json`; `TestDataDictionary` fails when a column has no description or the page is stale | `test` |
 | `make bench` | p50/p95 for every API query and the materialized alternative, 1M-claim fixture | — |
 | `make bench-10m` | The same at 10M claims and 1M contracts (about 4 GB of disk, about an hour; see `docs/query-benchmark.md`) | — |
 | `make bench-budget` | `pkg/sepmeta` benchmarks over every fixture; fails if allocs/op or B/op exceeds `pkg/sepmeta/testdata/alloc-budgets.txt` | `bench-budget` (not required) |
