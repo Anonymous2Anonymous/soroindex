@@ -79,8 +79,8 @@ func TestDataDictionaryRefusesAMismatch(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := dataDictionary(context.Background(), edit(t, tc.edit))
-			if !errors.Is(err, ErrDictionary) || !strings.Contains(err.Error(), tc.want) {
-				t.Fatalf("err = %v, want ErrDictionary mentioning %q", err, tc.want)
+			if !errors.Is(err, errDictionary) || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("err = %v, want errDictionary mentioning %q", err, tc.want)
 			}
 		})
 	}

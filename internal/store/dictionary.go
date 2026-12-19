@@ -22,10 +22,10 @@ var SyncStateKeys = []string{
 	KeyRulesetVersions, KeyLastProtocol, KeyLedgerCheckpoint, KeyLimits,
 }
 
-// ErrDictionary means migrations/dictionary.json does not describe the
+// errDictionary means migrations/dictionary.json does not describe the
 // migrated schema exactly: a column without a description, an unknown role,
 // or a description of something the schema does not have.
-var ErrDictionary = errors.New("data dictionary does not match the schema")
+var errDictionary = errors.New("data dictionary does not match the schema")
 
 type dictColumn struct {
 	Role        string `json:"role"`
@@ -66,7 +66,7 @@ type schemaObject struct {
 // DataDictionary migrates a new database in a temporary directory and
 // returns docs/data-dictionary.md: every table and view, column, type,
 // constraint, index and trigger, with the descriptions and trust roles from
-// migrations/dictionary.json. It fails with ErrDictionary, naming each
+// migrations/dictionary.json. It fails with errDictionary, naming each
 // problem, when the descriptions and the schema disagree.
 func DataDictionary(ctx context.Context) (string, error) {
 	return dataDictionary(ctx, migrations.Dictionary)
@@ -77,7 +77,7 @@ func dataDictionary(ctx context.Context, descJSON []byte) (string, error) {
 	dec := json.NewDecoder(bytes.NewReader(descJSON))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&d); err != nil {
-		return "", fmt.Errorf("%w: migrations/dictionary.json: %v", ErrDictionary, err)
+		return "", fmt.Errorf("%w: migrations/dictionary.json: %v", errDictionary, err)
 	}
 	dir, err := os.MkdirTemp("", "sep47idx-dictionary-")
 	if err != nil {
@@ -390,7 +390,7 @@ func check(d dictionary, objs []schemaObject) error {
 		return nil
 	}
 	sort.Strings(problems)
-	return fmt.Errorf("%w:\n  %s", ErrDictionary, strings.Join(problems, "\n  "))
+	return fmt.Errorf("%w:\n  %s", errDictionary, strings.Join(problems, "\n  "))
 }
 
 func hasColumn(o schemaObject, name string) bool {
