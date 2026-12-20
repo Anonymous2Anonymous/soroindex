@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -374,4 +375,57 @@ func TestFunctionsAndAnnotateContract(t *testing.T) {
 			t.Fatalf("AnnotateContract(no hash): %v", err)
 		}
 	})
+}
+
+// A client resuming the upgrade stream with after = N still learns what each
+// upgrade replaced, even when the replaced version started at or before N
+// and so is not part of the result.
+func TestVersionChangesPreviousHashBeforeTheWindow(t *testing.T) {
+	s, _ := openTest(t)
+	ctx := context.Background()
+	id := strkeyContract(t, 1)
+	a, b, c := fmt.Sprintf("%064x", 0xa), fmt.Sprintf("%064x", 0xb), fmt.Sprintf("%064x", 0xc)
+	tx, err := s.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.UpsertContract(ctx, ContractRow{ID: id, Kind: "wasm", CurrentWasmHash: c, CreatedLedger: 10, UpdatedLedger: 30}); err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range []Version{{ContractID: id, WasmHash: a, FromLedger: 10}, {ContractID: id, WasmHash: b, FromLedger: 20}, {ContractID: id, WasmHash: c, FromLedger: 30}} {
+		if _, err := tx.SetVersion(ctx, v); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		t.Fatal(err)
+	}
+
+	str := func(p *string) string {
+		if p == nil {
+			return "null"
+		}
+		return *p
+	}
+	for _, tc := range []struct {
+		after uint32
+		want  []string // "ledger previous new" per change
+	}{
+		{0, []string{"10 null " + a, "20 " + a + " " + b, "30 " + b + " " + c}},
+		{10, []string{"20 " + a + " " + b, "30 " + b + " " + c}},
+		{20, []string{"30 " + b + " " + c}},
+		{30, nil},
+	} {
+		got, err := s.VersionChanges(ctx, tc.after, 0)
+		if err != nil {
+			t.Fatalf("VersionChanges(%d): %v", tc.after, err)
+		}
+		var lines []string
+		for _, ch := range got {
+			lines = append(lines, fmt.Sprintf("%d %s %s", ch.Ledger, str(ch.PreviousHash), str(ch.NewHash)))
+		}
+		if !reflect.DeepEqual(lines, tc.want) {
+			t.Errorf("VersionChanges(after=%d) =\n%q\nwant\n%q", tc.after, lines, tc.want)
+		}
+	}
 }
