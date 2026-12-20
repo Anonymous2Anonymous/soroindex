@@ -53,7 +53,7 @@ Inferred SEP-41: partial (sep41-v0.5.2), 8 functions matched
   Missing: burn, burn_from
   Extra: mint, upgrade, __constructor
   Coverage: 8 required OK, 0 optional OK, 3 extra
-Inferred SEP-50: mismatch (sep50-v0.1.0), 2 functions matched
+Inferred SEP-50: mismatch (sep50-v0.2.0), 2 functions matched
   Missing: approve_for_all, get_approved, is_approved_for_all, owner_of, token_uri
   Mismatched approve: expected (Address, Address, u32, u32) -> (), found (Address, Address, i128, u32) -> ()
   Mismatched balance: expected (Address) -> u64, found (Address) -> i128
@@ -61,7 +61,7 @@ Inferred SEP-50: mismatch (sep50-v0.1.0), 2 functions matched
   Mismatched transfer_from: expected (Address, Address, Address, u32) -> (), found (Address, Address, Address, i128) -> ()
   Extra: mint, upgrade, decimals, allowance, __constructor
   Coverage: 2 required OK, 0 optional OK, 5 extra
-Inferred SEP-56: mismatch (sep56-v0.1.2), 8 functions matched
+Inferred SEP-56: mismatch (sep56-v0.1.2-r1), 8 functions matched
   Missing: burn, burn_from, convert_to_assets, convert_to_shares, deposit, max_deposit, max_mint, max_redeem, max_withdraw, preview_deposit, preview_mint, preview_redeem, preview_withdraw, query_asset, redeem, total_assets, total_supply, withdraw
   Mismatched mint: expected (i128, Address, Address, Address) -> i128, found (Address, i128) -> ()
   Extra: upgrade, __constructor
@@ -142,13 +142,13 @@ SEP-40: declared=false, inferred=mismatch (sep40-v0.1.0), verified=not run, prot
   Missing: assets, base, lastprice, price, prices, resolution
 SEP-41: declared=true, inferred=partial (sep41-v0.5.2), verified=not run, protocol=false
   Missing: burn, burn_from
-SEP-50: declared=false, inferred=mismatch (sep50-v0.1.0), verified=not run, protocol=false
+SEP-50: declared=false, inferred=mismatch (sep50-v0.2.0), verified=not run, protocol=false
   Missing: approve_for_all, get_approved, is_approved_for_all, owner_of, token_uri
   Mismatched approve: expected (Address, Address, u32, u32) -> (), found (Address, Address, i128, u32) -> ()
   Mismatched balance: expected (Address) -> u64, found (Address) -> i128
   Mismatched transfer: expected (Address, Address, u32) -> (), found (Address, MuxedAddress, i128) -> ()
   Mismatched transfer_from: expected (Address, Address, Address, u32) -> (), found (Address, Address, Address, i128) -> ()
-SEP-56: declared=false, inferred=mismatch (sep56-v0.1.2), verified=not run, protocol=false
+SEP-56: declared=false, inferred=mismatch (sep56-v0.1.2-r1), verified=not run, protocol=false
   Missing: burn, burn_from, convert_to_assets, convert_to_shares, deposit, max_deposit, max_mint, max_redeem, max_withdraw, preview_deposit, preview_mint, preview_redeem, preview_withdraw, query_asset, redeem, total_assets, total_supply, withdraw
   Mismatched mint: expected (i128, Address, Address, Address) -> i128, found (Address, i128) -> ()
 ```
@@ -170,11 +170,11 @@ Inferred SEP-41: mismatch (sep41-v0.5.2), 0 functions matched
   Missing: allowance, approve, balance, burn, burn_from, decimals, name, symbol, transfer, transfer_from
   Extra: add, hello, version
   Coverage: 0 required OK, 0 optional OK, 3 extra
-Inferred SEP-50: mismatch (sep50-v0.1.0), 0 functions matched
+Inferred SEP-50: mismatch (sep50-v0.2.0), 0 functions matched
   Missing: approve, approve_for_all, balance, get_approved, is_approved_for_all, name, owner_of, symbol, token_uri, transfer, transfer_from
   Extra: add, hello, version
   Coverage: 0 required OK, 0 optional OK, 3 extra
-Inferred SEP-56: mismatch (sep56-v0.1.2), 0 functions matched
+Inferred SEP-56: mismatch (sep56-v0.1.2-r1), 0 functions matched
   Missing: allowance, approve, balance, burn, burn_from, convert_to_assets, convert_to_shares, decimals, deposit, max_deposit, max_mint, max_redeem, max_withdraw, mint, name, preview_deposit, preview_mint, preview_redeem, preview_withdraw, query_asset, redeem, symbol, total_assets, total_supply, transfer, transfer_from, withdraw
   Extra: add, hello, version
   Coverage: 0 required OK, 0 optional OK, 3 extra
@@ -234,8 +234,8 @@ $ curl -s 'http://127.0.0.1:18080/v1/contracts?implements=41&tier=inferred' | py
     "ruleset_versions": {
         "40": "sep40-v0.1.0",
         "41": "sep41-v0.5.2",
-        "50": "sep50-v0.1.0",
-        "56": "sep56-v0.1.2"
+        "50": "sep50-v0.2.0",
+        "56": "sep56-v0.1.2-r1"
     }
 }
 $ curl -s http://127.0.0.1:18080/v1/seps | python3 -m json.tool
@@ -260,8 +260,8 @@ $ curl -s http://127.0.0.1:18080/v1/seps | python3 -m json.tool
     "ruleset_versions": {
         "40": "sep40-v0.1.0",
         "41": "sep41-v0.5.2",
-        "50": "sep50-v0.1.0",
-        "56": "sep56-v0.1.2"
+        "50": "sep50-v0.2.0",
+        "56": "sep56-v0.1.2-r1"
     },
     "parser_version": "1",
     "as_of_ledger": 10

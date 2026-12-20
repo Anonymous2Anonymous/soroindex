@@ -4,10 +4,16 @@ on:
   push:
     paths:
       - "testdata/contracts/**"
+      - "testdata/wasm/**"
+      - "scripts/build-fixtures.sh"
+      - "scripts/fixturetool/**"
       - ".github/workflows/fixtures.yml"
   pull_request:
     paths:
       - "testdata/contracts/**"
+      - "testdata/wasm/**"
+      - "scripts/build-fixtures.sh"
+      - "scripts/fixturetool/**"
       - ".github/workflows/fixtures.yml"
   workflow_dispatch:
 
@@ -27,6 +33,10 @@ env:
   # GitHub Releases API digest for this exact Linux archive:
   # https://api.github.com/repos/stellar/stellar-cli/releases/assets/531212198
   STELLAR_CLI_SHA256: "207544486734fccb4df1afc4a7745478f9f1e21688b2f9506f0ef36f60ce3fdc"
+# The toolchain (Rust, the wasm32v1-none target, stellar-cli, Go) is not
+# installed on the runner: scripts/build-fixtures.sh builds the image
+# testdata/contracts/Dockerfile defines, pinned by digest and checksums
+# (#322), and rebuilds the fixtures inside it, exactly as it does locally.
 
 jobs:
   verify:
@@ -86,3 +96,10 @@ jobs:
             exit 1
           fi
           echo "All golden Wasm fixtures reproduced identically."
+      - name: upload the rebuilt fixtures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fixtures-wasm
+          path: testdata/wasm/
+          if-no-files-found: error

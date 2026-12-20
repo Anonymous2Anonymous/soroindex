@@ -12,12 +12,17 @@ LDFLAGS   := -s -w -X main.version=$(VERSION)
 export CGO_ENABLED := 0
 
 .PHONY: all test lint coverage fuzz fuzz-smoke fuzz-nightly build fixtures docs man error-catalog data-dictionary api-reference tidy-check rules-check check gofmt bench bench-10m bench-budget bench-budget-update clean
+.PHONY: all test lint coverage fuzz fuzz-smoke fuzz-nightly build fixtures docs error-catalog data-dictionary api-reference tidy-check rules-check check gofmt bench bench-10m bench-budget bench-budget-update kill-resume clean
 
 all: lint test build
 
 ## test: run unit tests with the race-free, network-free default set
 test:
 	$(GO) test ./...
+
+## kill-resume: SIGKILL sync at 50+ random points and compare each resumed database (nightly)
+kill-resume:
+	$(GO) test -v -count=1 -tags killresume -run '^TestSyncSurvivesSIGKILL$$' -timeout 25m ./cmd/sep47idx
 
 ## lint: golangci-lint (version pinned in .github/workflows/ci.yml)
 lint:
@@ -77,7 +82,7 @@ bench-budget-update:
 build:
 	$(GO) build -trimpath -ldflags '$(LDFLAGS)' -o $(BINARY) $(PKG)
 
-## fixtures: rebuild golden Wasm under testdata/wasm (needs Rust; CI never does)
+## fixtures: rebuild golden Wasm under testdata/wasm in the pinned image (needs Docker)
 fixtures:
 	./scripts/build-fixtures.sh
 

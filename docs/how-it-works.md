@@ -66,7 +66,7 @@ Stellar archives entries whose TTL passes. On 7 October 2026, 3,083 of 5,261 mai
 
 ## Incremental sync
 
-The sync loop reads `getLedgers` in batches of up to 200 ledgers. It applies instance, code, reference and archival changes in network order. Every batch and its `last_ledger` commit in one transaction, so a failed batch can be resumed. Reference updates upgrade the contracts that currently reference that owner and tag. Unresolved or archived references have no current claims.
+The sync loop reads `getLedgers` in batches of up to 200 ledgers. It applies instance, code, reference and archival changes in network order. Every batch and its `last_ledger` commit in one transaction, so a failed batch can be resumed. That holds when the process is killed outright, too: `TestSyncSurvivesSIGKILL` (build tag `killresume`, run nightly) kills `sync` at random moments against `scripts/fakerpc`, restarts it, and compares the finished database with an uninterrupted run, table by table. On 20 December 2026 a run on Windows, where the kill is `TerminateProcess`, landed 50 kills across 28 rounds, and every database was equal. Reference updates upgrade the contracts that currently reference that owner and tag. Unresolved or archived references have no current claims.
 
 Each committed batch also records, in the same transaction, the protocol version of its last ledger (`last_protocol`) and that ledger's hash (`ledger_checkpoint`). `stats` and `/v1/health` report `last_protocol`, and sync logs a `protocol change` record when it changes.
 

@@ -477,10 +477,10 @@ func (m Matcher) MatchEvents(events []sepmeta.EventSig, r RuleFile) *EventMatchR
 		case len(got) > 1:
 			res.Mismatched = append(res.Mismatched, eventMismatch(rule, got[0], "duplicate"))
 		default:
-			if fitsEvent(rule, got[0]) {
+			if reason := eventMisfit(rule, got[0]); reason == "" {
 				res.OKCount++
 			} else {
-				res.Mismatched = append(res.Mismatched, eventMismatch(rule, got[0], "types"))
+				res.Mismatched = append(res.Mismatched, eventMismatch(rule, got[0], reason))
 			}
 		}
 	}
@@ -503,7 +503,21 @@ func (m Matcher) MatchEvents(events []sepmeta.EventSig, r RuleFile) *EventMatchR
 	return res
 }
 
-func fitsEvent(rule EventRule, sig sepmeta.EventSig) bool {
+// eventMisfit says why sig does not fit rule: "types" when a topic or data
+// type differs, "data_format" when every type fits but the data is laid out
+// differently from the rule's data_format, and "" when it fits. Types are
+// checked first, so "data_format" always means the types were right.
+func eventMisfit(rule EventRule, sig sepmeta.EventSig) string {
+	if !fitsEventTypes(rule, sig) {
+		return "types"
+	}
+	if rule.DataFormat != "" && sig.Format != rule.DataFormat {
+		return "data_format"
+	}
+	return ""
+}
+
+func fitsEventTypes(rule EventRule, sig sepmeta.EventSig) bool {
 	if len(sig.Topics) != len(rule.Topics) || len(sig.Data) != len(rule.Data) {
 		return false
 	}
