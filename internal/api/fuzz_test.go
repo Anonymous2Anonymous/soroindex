@@ -349,6 +349,7 @@ func validHTTPToken(s string) bool {
 // exercised rather than reset away.
 func FuzzRouter(f *testing.F) {
 	s := fuzzFixture(f)
+	schemas := publishedSchemas(f)
 	knownID := fuzzContractID(f, 1)
 
 	seeds := []struct {
@@ -406,6 +407,10 @@ func FuzzRouter(f *testing.F) {
 		if validHTTPToken(headerName) && utf8.ValidString(headerValue) && !strings.ContainsAny(headerValue, "\r\n\x00") {
 			req.Header.Set(headerName, headerValue)
 		}
+		// The route that will serve the request, read before serving it:
+		// dispatch rewrites only the query, never the path, so this is the
+		// pattern whose published schema a 200 must match.
+		_, pattern := s.mux.Handler(req)
 		// The SSE endpoint streams until its request context ends, so every
 		// request gets a deadline. Without it a single /v1/events/upgrades
 		// input hangs the whole fuzz run.
@@ -434,13 +439,20 @@ func FuzzRouter(f *testing.F) {
 				t.Fatalf("error response for %s %s is not the documented shape (%s): %s",
 					method, target, why, body)
 			}
+			checkAgainstSchema(t, schemas, "error", []byte(body))
 			return
 		}
 		if code != http.StatusOK {
 			return // a redirect, which has no body contract
 		}
 		// SSE is the one 200 that is not JSON; its content type says so.
+		// Each event's data is one JSON VersionChange.
 		if strings.HasPrefix(w.Header().Get("Content-Type"), "text/event-stream") {
+			for _, line := range strings.Split(body, "\n") {
+				if data, ok := strings.CutPrefix(line, "data: "); ok {
+					checkAgainstSchema(t, schemas, "version-change", []byte(data))
+				}
+			}
 			return
 		}
 		if !json.Valid([]byte(body)) {
@@ -449,5 +461,41 @@ func FuzzRouter(f *testing.F) {
 		if needle := bodyLeaksInternals(body); needle != "" {
 			t.Fatalf("200 for %s %s leaks internal detail %q: %s", method, target, needle, body)
 		}
+		schema := routeSchema(pattern, body)
+		if schema == "" {
+			t.Fatalf("200 for %s %s from route %q, which has no published schema: %s", method, target, pattern, body)
+		}
+		checkAgainstSchema(t, schemas, schema, []byte(body))
 	})
+}
+
+// routeSchema names the published schema a 200 from the mux pattern must
+// match. GET /v1/contracts serves two shapes: a lookup (ids=...) carries
+// not_found, which a page never has.
+func routeSchema(pattern, body string) string {
+	switch pattern {
+	case "GET /v1/contracts", "GET /contracts":
+		var probe map[string]json.RawMessage
+		if json.Unmarshal([]byte(body), &probe) == nil {
+			if _, lookup := probe["not_found"]; lookup {
+				return "contract-lookup"
+			}
+		}
+		return "contract-page"
+	case "GET /v1/contracts/{id}":
+		return "contract-detail"
+	case "GET /v1/contracts/{id}/history":
+		return "contract-history"
+	case "GET /v1/wasm/{hash}":
+		return "wasm-detail"
+	case "GET /v1/seps":
+		return "sep-page"
+	case "GET /v1/stats":
+		return "stats"
+	case "GET /v1/stats/toolchains":
+		return "toolchain-stats"
+	case "GET /v1/health":
+		return "health"
+	}
+	return ""
 }
