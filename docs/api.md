@@ -409,8 +409,8 @@ Fields marked required are always present; an optional field may be absent. A ty
 | --- | --- | --- | --- |
 | `contract_id` | string | yes | C… strkey |
 | `kind` | string: `wasm`, `wasm_ref`, `sac` | yes |  |
-| `wasm_hash` | string or null | no | 64 lowercase hex characters; null for SAC or unresolved wasm_ref |
-| `exec_ref` | `ExecRef` or null | no | CAP-85 executable reference; null unless kind is wasm_ref |
+| `wasm_hash` | string or null | yes | 64 lowercase hex characters; null for SAC or unresolved wasm_ref |
+| `exec_ref` | `ExecRef` or null | yes | CAP-85 executable reference; null unless kind is wasm_ref |
 | `archived` | boolean | yes |  |
 
 #### `ExecRef`
@@ -429,9 +429,9 @@ Type: object or null.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `contracts` | array of `ContractSummary` | yes |  |
-| `next_cursor` | string or null | no |  |
+| `next_cursor` | string or null | yes | Opaque cursor for the next page; null on the last |
 | `parser_version` | string | yes |  |
-| `tier` | string | yes |  |
+| `tier` | string: `declared`, `inferred`, `verified`, `protocol` | yes |  |
 | `ruleset_versions` | object of string | no | Present when tier is `inferred`; maps SEP number to ruleset version |
 
 #### `ContractLookup`
@@ -443,6 +443,23 @@ Type: object or null.
 | `parser_version` | string | yes |  |
 | `as_of_ledger` | integer (int64) | yes |  |
 
+#### `Signature`
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `inputs` | array of string | yes | Canonical input type names, in order |
+| `outputs` | array of string | yes | Canonical output type names |
+
+#### `Mismatch`
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `fn` | string | yes |  |
+| `reason` | string: `types`, `duplicate` | yes | `types`: present with other types; `duplicate`: present more than once |
+| `optional` | boolean | no | Present and true only for an optional function |
+| `expected` | `Signature` | yes |  |
+| `actual` | `Signature` | yes |  |
+
 #### `InferredDetail`
 
 | Field | Type | Required | Description |
@@ -450,7 +467,8 @@ Type: object or null.
 | `status` | string: `match`, `partial`, `mismatch`, `no_spec` | yes |  |
 | `ruleset_version` | string | yes |  |
 | `missing` | array of string | yes |  |
-| `mismatched` | array of object | yes |  |
+| `mismatched` | array of `Mismatch` | yes |  |
+| `matched_version` | string or null | yes | Newest ruleset version of the SEP this interface matches in full; null when none does |
 
 #### `VerificationDetail`
 
@@ -468,20 +486,22 @@ Type: object or null.
 | --- | --- | --- | --- |
 | `sep` | integer | yes |  |
 | `declared` | boolean | yes |  |
-| `inferred` | `InferredDetail` or null | no |  |
-| `verified` | `VerificationDetail` or null | no | null when no verification has run; stale when the Wasm changed since |
+| `inferred` | `InferredDetail` or null | yes |  |
+| `verified` | `VerificationDetail` or null | yes | null when no verification has run; stale when the Wasm changed since |
 | `protocol` | boolean | yes |  |
 | `source` | string | yes |  |
-| `anomaly` | string or null | no |  |
+| `anomaly` | string or null | yes |  |
 
 #### `VersionSummary`
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `wasm_hash` | string or null | no |  |
+| `wasm_hash` | string or null | yes |  |
 | `from_ledger` | integer (int64) | yes |  |
-| `to_ledger` | integer (int64) or null | no | null while this version is current |
-| `exec_ref` | `ExecRef` or null | no | CAP-85 executable reference; null unless kind is wasm_ref |
+| `to_ledger` | integer (int64) or null | yes | null while this version is current |
+| `exec_ref` | `ExecRef` or null | yes | CAP-85 executable reference; null unless kind is wasm_ref |
+| `created_tx_hash` | string | no | Transaction that created the contract, when recorded |
+| `created_source_account` | string | no | Source account of that transaction, when recorded |
 
 #### `ContractDetail`
 
@@ -490,8 +510,8 @@ Type: object or null.
 | `contract_id` | string | yes |  |
 | `network` | string | yes |  |
 | `kind` | string: `wasm`, `wasm_ref`, `sac` | yes |  |
-| `wasm_hash` | string or null | no |  |
-| `exec_ref` | `ExecRef` or null | no | CAP-85 executable reference; null unless kind is wasm_ref |
+| `wasm_hash` | string or null | yes |  |
+| `exec_ref` | `ExecRef` or null | yes | CAP-85 executable reference; null unless kind is wasm_ref |
 | `archived` | boolean | yes |  |
 | `claims` | array of `ClaimDetail` | yes |  |
 | `history` | array of `VersionSummary` | yes |  |
@@ -502,10 +522,12 @@ Type: object or null.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `wasm_hash` | string or null | no |  |
+| `wasm_hash` | string or null | yes |  |
 | `from_ledger` | integer (int64) | yes |  |
-| `to_ledger` | integer (int64) or null | no | null while this version is current |
-| `exec_ref` | `ExecRef` or null | no | CAP-85 executable reference; null unless kind is wasm_ref |
+| `to_ledger` | integer (int64) or null | yes | null while this version is current |
+| `exec_ref` | `ExecRef` or null | yes | CAP-85 executable reference; null unless kind is wasm_ref |
+| `created_tx_hash` | string | no | Transaction that created the contract, when recorded |
+| `created_source_account` | string | no | Source account of that transaction, when recorded |
 | `claims` | array of `ClaimDetail` | yes |  |
 
 #### `HistoryDetail`
@@ -517,7 +539,15 @@ Type: object or null.
 | `history` | array of `HistoryVersion` | yes |  |
 | `parser_version` | string | yes |  |
 | `as_of_ledger` | integer (int64) | yes |  |
-| `next_cursor` | string or null | no |  |
+| `next_cursor` | string or null | yes |  |
+
+#### `Coverage`
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `required_ok` | integer | yes |  |
+| `optional_ok` | integer | yes |  |
+| `extra` | integer | yes |  |
 
 #### `InterfaceMatch`
 
@@ -528,8 +558,11 @@ Type: object or null.
 | `status` | string: `match`, `partial`, `mismatch`, `no_spec` | yes |  |
 | `ok_count` | integer | yes |  |
 | `missing` | array of string | yes |  |
-| `mismatched` | array of object | yes |  |
+| `mismatched` | array of `Mismatch` | yes |  |
 | `matched_variants` | object of string | yes |  |
+| `extra` | array of string | no | Spec functions no rule mentions; present when the functions are stored |
+| `coverage` | `Coverage` | no |  |
+| `matched_version` | string or null | yes | Newest ruleset version this interface matches in full; null when none does |
 
 #### `MetaKV`
 
@@ -545,22 +578,33 @@ Type: object or null.
 | `sep` | integer | yes |  |
 | `source` | string | yes |  |
 | `raw_token` | string | yes |  |
-| `anomaly` | string or null | no |  |
+| `anomaly` | string or null | yes |  |
+
+#### `WasmAnomaly`
+
+A token that produced no claim
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `raw_token` | string | yes |  |
+| `anomaly` | string | yes |  |
 
 #### `WasmDetail`
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `wasm_hash` | string | yes |  |
-| `meta` | array of `MetaKV` | yes |  |
+| `meta` | array of `MetaKV` or null | yes | Every contractmetav0 entry; null when the Wasm has none recorded |
 | `claims` | array of `WasmClaim` | yes |  |
-| `anomalies` | array of object | yes |  |
+| `anomalies` | array of `WasmAnomaly` | yes |  |
 | `interface_matches` | array of `InterfaceMatch` | yes |  |
 | `contracts` | array of `ContractSummary` | yes |  |
-| `next_cursor` | string or null | no |  |
+| `next_cursor` | string or null | yes |  |
 | `parse_status` | string: `ok`, `partial`, `error`, `archived` | yes |  |
-| `parse_error` | string or null | no |  |
+| `parse_error` | string or null | yes |  |
 | `parser_version` | string | yes |  |
+| `interface_version` | integer or null | yes | Protocol the code was built against, from contractenvmetav0; null when absent or unreadable |
+| `interface_prerelease` | integer or null | yes | Pre-release number from contractenvmetav0; null when absent or unreadable |
 | `as_of_ledger` | integer (int64) | yes |  |
 
 #### `SepRow`
@@ -578,25 +622,44 @@ Type: object or null.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `seps` | array of `SepRow` | yes |  |
-| `next_cursor` | string or null | no |  |
-| `ruleset_versions` | object of string | no |  |
+| `next_cursor` | string or null | yes |  |
+| `ruleset_versions` | object of string | yes |  |
 | `parser_version` | string | yes |  |
 | `as_of_ledger` | integer (int64) | yes |  |
+
+#### `Adoption`
+
+Adoption counters over measured contracts and used Wasm hashes; field names are served as written
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `LiveSAC` | integer | yes |  |
+| `LiveWasm` | integer | yes |  |
+| `LiveWasmRef` | integer | yes |  |
+| `WasmRefUnresolved` | integer | yes |  |
+| `MeasuredContracts` | integer | yes |  |
+| `UsedHashes` | integer | yes |  |
+| `DeclaringContracts` | integer | yes |  |
+| `DeclaringUsedHashes` | integer | yes |  |
+| `SEP41ByContract` | object of integer | yes | SEP-41 inferred status to measured contracts |
+| `SEP41ByUsedHash` | object of integer | yes | SEP-41 inferred status to used Wasm hashes |
+| `GapContracts` | integer | yes |  |
+| `GapUsedHashes` | integer | yes |  |
 
 #### `Stats`
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `network` | string | yes |  |
-| `adoption` | object | yes | Adoption counters (fields match the Go AdoptionStats struct) |
+| `adoption` | `Adoption` | yes | Adoption counters over measured contracts and used Wasm hashes; field names are served as written |
 | `anomalies` | object of integer | yes | Anomaly token counts keyed by anomaly code |
 | `archived_contracts` | integer | yes |  |
 | `total_contracts` | integer | yes |  |
 | `last_ledger` | integer (int64) | yes |  |
-| `last_protocol` | integer or null | no | Protocol version `last_ledger` closed under; null before the first sync batch records one |
-| `ruleset_versions` | object of string | no |  |
+| `last_protocol` | integer or null | yes | Protocol version `last_ledger` closed under; null before the first sync batch records one |
+| `ruleset_versions` | object of string | yes |  |
 | `parser_version` | string | yes |  |
-| `queued_wasm_fetches` | integer | no | Wasm fetches waiting to be retried |
+| `queued_wasm_fetches` | integer | yes | Wasm fetches waiting to be retried |
 
 #### `ToolchainStats`
 
