@@ -453,19 +453,19 @@ func TestExportV010CompatibilityFixture(t *testing.T) {
 	if err := f.server.options.Store.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.MkdirAll(dir, 0o750); err != nil {
+	if err := os.MkdirAll(dir, 0o750); err != nil { // #nosec G703 -- output path is supplied by the local recording script
 		t.Fatal(err)
 	}
 	for _, suffix := range []string{"", "-wal", "-shm"} {
 		src, dst := f.database+suffix, filepath.Join(dir, "fixture.db")+suffix
-		data, err := os.ReadFile(src)
+		data, err := os.ReadFile(src) // #nosec G304 -- source is in the test's t.TempDir()
 		if errors.Is(err, os.ErrNotExist) && suffix != "" {
 			continue
 		}
 		if err != nil {
 			t.Fatalf("read fixture database %s: %v", suffix, err)
 		}
-		if err := os.WriteFile(dst, data, 0o600); err != nil {
+		if err := os.WriteFile(dst, data, 0o600); err != nil { // #nosec G703 -- destination is under the script's temporary directory
 			t.Fatalf("write fixture database %s: %v", suffix, err)
 		}
 	}
@@ -477,7 +477,7 @@ func TestExportV010CompatibilityFixture(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "manifest.json"), append(data, '\n'), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "manifest.json"), append(data, '\n'), 0o600); err != nil { // #nosec G703 -- destination is under the script's temporary directory
 		t.Fatal(err)
 	}
 }
