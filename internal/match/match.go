@@ -133,10 +133,14 @@ func NoSpec(r RuleFile) Result {
 // functions not in the rule file are ignored. Optional functions never
 // affect the status, but a present optional with wrong types is listed.
 //
-// If the Matcher has Rulesets set and the rule file has a non-empty Requires
-// list, each required SEP's required functions are also matched against the
-// Wasm spec, and the composite status reflects whether the SEP and all required
-// SEPs match.
+// If the rule file has a non-empty Requires list, each required SEP whose
+// rule file is in the Matcher's Rulesets has its required functions matched
+// against the Wasm spec too, and each of them counts toward RequiredCount
+// like one of the SEP's own. A required SEP whose rule file is not loaded
+// cannot be checked, so it counts as one missing requirement, "sep-N", and
+// the contract cannot match. Either way every required function is exactly
+// one of ok, missing or mismatched, so OKCount is RequiredCount minus the
+// missing and the required mismatched.
 func (m Matcher) Match(fns []sepmeta.FnSig, r RuleFile) Result {
 	threshold := m.PartialThreshold
 	if threshold <= 0 {
@@ -146,8 +150,17 @@ func (m Matcher) Match(fns []sepmeta.FnSig, r RuleFile) Result {
 	for _, f := range fns {
 		byName[f.Name] = append(byName[f.Name], f)
 	}
-	// Total number of required functions: own required + required SEPs' required.
-	totalRequired := len(r.Required) + len(r.Requires)
+	// Total number of requirements: own required functions, plus every
+	// required function of each loaded required SEP, plus one for each
+	// required SEP that is not loaded. A nil Rulesets map loads nothing.
+	totalRequired := len(r.Required)
+	for _, requiredSep := range r.Requires {
+		if reqRule, ok := m.Rulesets[requiredSep]; ok {
+			totalRequired += len(reqRule.Required)
+		} else {
+			totalRequired++
+		}
+	}
 	res := Result{
 		SEP:             r.SEP,
 		RulesetVersion:  r.RulesetVersion,
@@ -165,15 +178,13 @@ func (m Matcher) Match(fns []sepmeta.FnSig, r RuleFile) Result {
 	for _, rule := range r.Optional {
 		inRules[rule.Fn] = true
 	}
-	if len(r.Requires) > 0 && m.Rulesets != nil {
-		for _, requiredSep := range r.Requires {
-			if reqRule, ok := m.Rulesets[requiredSep]; ok {
-				for _, rule := range reqRule.Required {
-					inRules[rule.Fn] = true
-				}
-				for _, rule := range reqRule.Optional {
-					inRules[rule.Fn] = true
-				}
+	for _, requiredSep := range r.Requires {
+		if reqRule, ok := m.Rulesets[requiredSep]; ok {
+			for _, rule := range reqRule.Required {
+				inRules[rule.Fn] = true
+			}
+			for _, rule := range reqRule.Optional {
+				inRules[rule.Fn] = true
 			}
 		}
 	}
@@ -217,20 +228,18 @@ func (m Matcher) Match(fns []sepmeta.FnSig, r RuleFile) Result {
 		}
 	}
 
-	// Match required SEPs from the requires list, if Rulesets are available.
-	if len(r.Requires) > 0 && m.Rulesets != nil {
-		for _, requiredSep := range r.Requires {
-			reqRule, ok := m.Rulesets[requiredSep]
-			if !ok {
-				// Rule file for required SEP not found; record as missing.
-				res.Missing = append(res.Missing, fmt.Sprintf("sep-%d", requiredSep))
-				continue
-			}
-			// Check each required function of the required SEP against the Wasm spec.
-			for _, rule := range reqRule.Required {
-				if check(rule, false) {
-					res.OKCount++
-				}
+	// Match each required SEP's required functions. One whose rule file is
+	// not loaded (including when Rulesets is nil) is a single missing
+	// requirement, counted in totalRequired above.
+	for _, requiredSep := range r.Requires {
+		reqRule, ok := m.Rulesets[requiredSep]
+		if !ok {
+			res.Missing = append(res.Missing, fmt.Sprintf("sep-%d", requiredSep))
+			continue
+		}
+		for _, rule := range reqRule.Required {
+			if check(rule, false) {
+				res.OKCount++
 			}
 		}
 	}
