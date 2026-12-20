@@ -205,6 +205,11 @@ when a review will take longer than expected.
    tests, lint, rules validation, four static targets and both security scans;
    rerun affected XDR/parser or SQLite invariants. Do not automatically move a
    pre-1.0 SDK across minor versions. Record “no update available” when applicable.
+   When changing `STELLAR_CLI_VERSION` in `.github/workflows/fixtures.yml`,
+   update `STELLAR_CLI_SHA256` from the digest for the exact Linux archive in
+   the official GitHub Releases API, and keep the API asset URL beside the pin.
+   The workflow must download to a file, verify it with `sha256sum --check`,
+   and only then extract it.
 3. Regenerate the adoption report using the CLI reference and Hubble export
    procedure. Mainnet requires an explicit RPC URL and the census inputs; retain
    source dates, ledger, coverage, archive counts, denominators and partial-read
