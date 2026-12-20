@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rerun the offline steps of docs/tutorial_sep41.md and fail on any change.
+"""Rerun the offline steps of a docs page and fail on any change.
 
 A step is checked when its fenced ```text block directly follows the line
 ``<!-- tutorial: offline -->``. In such a block every line starting with
@@ -16,8 +16,9 @@ resolve and nothing is written to the checkout. ``sep47idx`` and
 ``tutorialrpc`` are built from the checkout and put first on PATH, and every
 ``SEP47IDX_*`` variable is removed, so the steps use no network.
 
-    scripts/check_tutorial.py            # check; exit 1 on any difference
+    scripts/check_tutorial.py            # check docs/tutorial_sep41.md; exit 1 on any difference
     scripts/check_tutorial.py --update   # rewrite the outputs from this run
+    scripts/check_tutorial.py docs/cookbook.md   # check another page the same way
 
 Blocks without the marker (steps that need testnet) are left alone.
 """
@@ -38,7 +39,7 @@ from pathlib import Path
 
 MARKER = "<!-- tutorial: offline -->"
 REPO = Path(__file__).resolve().parent.parent
-TUTORIAL = REPO / "docs" / "tutorial_sep41.md"
+TUTORIAL = REPO / "docs" / "tutorial_sep41.md"  # the default page
 STEP_TIMEOUT = 120
 PORT = re.compile(r"--?addr[ =]127\.0\.0\.1:(\d+)")
 
@@ -56,24 +57,24 @@ class Block:
     steps: list[Step]
 
 
-def parse(lines: list[str]) -> list[Block]:
+def parse(lines: list[str], name: str = TUTORIAL.name) -> list[Block]:
     blocks: list[Block] = []
     i = 0
     while i < len(lines):
         if lines[i].strip() == MARKER:
             j = i + 1
             if j >= len(lines) or lines[j].strip() != "```text":
-                raise SystemExit(f"{TUTORIAL.name}:{i + 1}: {MARKER} must be followed by a ```text block")
+                raise SystemExit(f"{name}:{i + 1}: {MARKER} must be followed by a ```text block")
             k = j + 1
             while k < len(lines) and lines[k].strip() != "```":
                 k += 1
             if k == len(lines):
-                raise SystemExit(f"{TUTORIAL.name}:{j + 1}: unclosed block")
+                raise SystemExit(f"{name}:{j + 1}: unclosed block")
             blocks.append(Block(j + 1, k, steps_of(lines[j + 1 : k], j + 2)))
             i = k
         i += 1
     if not blocks:
-        raise SystemExit(f"{TUTORIAL.name}: no {MARKER} blocks found")
+        raise SystemExit(f"{name}: no {MARKER} blocks found")
     return blocks
 
 
@@ -89,7 +90,7 @@ def steps_of(body: list[str], first_line: int) -> list[Step]:
                 cmd = cmd[:-1] + "\n" + body[n]
             steps.append(Step(cmd))
         elif not steps:
-            raise SystemExit(f"{TUTORIAL.name}:{first_line + n}: output before any command")
+            raise SystemExit(f"{name}:{first_line + n}: output before any command")
         else:
             steps[-1].expected.append(line)
         n += 1
@@ -165,10 +166,12 @@ def rewrite(lines: list[str], blocks: list[Block], outputs: list[list[list[str]]
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--update", action="store_true", help="rewrite the tutorial's outputs from this run")
+    ap.add_argument("--update", action="store_true", help="rewrite the page's outputs from this run")
+    ap.add_argument("page", nargs="?", type=Path, default=TUTORIAL, help="docs page to check (default: %(default)s)")
     args = ap.parse_args()
-    lines = TUTORIAL.read_text().split("\n")
-    blocks = parse(lines)
+    page = args.page.resolve()
+    lines = page.read_text().split("\n")
+    blocks = parse(lines, page.name)
     with tempfile.TemporaryDirectory(prefix="tutorial-") as tmp:
         tmpdir = Path(tmp)
         bindir, workdir = tmpdir / "bin", tmpdir / "work"
@@ -182,15 +185,15 @@ def main() -> int:
         outputs, failures = run(blocks, workdir, env)
     steps = sum(len(b.steps) for b in blocks)
     if args.update:
-        TUTORIAL.write_text("\n".join(rewrite(lines, blocks, outputs)))
-        print(f"rewrote {steps} offline steps in {TUTORIAL.relative_to(REPO)}")
+        page.write_text("\n".join(rewrite(lines, blocks, outputs)))
+        print(f"rewrote {steps} offline steps in {page.relative_to(REPO)}")
         return 0
     if failures:
-        print(f"{len(failures)} of {steps} offline steps in {TUTORIAL.relative_to(REPO)} changed:\n", file=sys.stderr)
+        print(f"{len(failures)} of {steps} offline steps in {page.relative_to(REPO)} changed:\n", file=sys.stderr)
         print("\n\n".join(failures), file=sys.stderr)
         print("\nIf the change is intended, run scripts/check_tutorial.py --update and review the diff.", file=sys.stderr)
         return 1
-    print(f"ok: {steps} offline steps in {len(blocks)} blocks reproduce {TUTORIAL.relative_to(REPO)}")
+    print(f"ok: {steps} offline steps in {len(blocks)} blocks reproduce {page.relative_to(REPO)}")
     return 0
 
 
