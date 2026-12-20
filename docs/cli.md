@@ -2,6 +2,10 @@
 
 The binary is `sep47idx`. Historical outputs below were captured on 7 October 2026. Command captures were refreshed from a Linux build on 9 October 2026 (Go 1.27.2). The `maintenance` captures come from a darwin/arm64 build on 20 November 2026 (Go 1.27.4). The `inspect` captures come from a darwin/arm64 build on 21 November 2026 (Go 1.27.4). The `doctor` and `export` captures come from a linux/amd64 build on 24 November 2026 (Go 1.27.3). The `diff` captures come from a linux/amd64 build on 25 November 2026 (Go 1.27.4). The help output was captured from a linux/amd64 build on 29 November 2026 (Go 1.27.4).
 
+Section-1 man pages for every command are generated from the same built-in
+flag definitions with `make man`. Release archives include them under
+`man/man1/`.
+
 Every flag also has an environment variable: `SEP47IDX_` plus the flag name in capitals, dashes as underscores (`--rpc-url` is `SEP47IDX_RPC_URL`). A flag on the command line overrides the variable. Exit codes: `0` ok, `1` error, `2` not found.
 
 ```text

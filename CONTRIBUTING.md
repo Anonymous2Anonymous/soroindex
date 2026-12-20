@@ -38,6 +38,7 @@ GOPROXY=https://proxy.golang.org,direct make test
 | `make fuzz FUZZTIME=10m` | Each fuzz target for 10 minutes | — |
 | `make build` | Static binary, `CGO_ENABLED=0` | `build` (linux/darwin × amd64/arm64) |
 | `make fixtures` | Rebuilds `testdata/wasm` from Rust sources (needs Rust and stellar-cli) | — |
+| `make man` | Generates one man page per CLI command from its built-in flag help | — |
 | `make docs` | `mkdocs build --strict` | `docs` workflow |
 | `python3 scripts/check_tutorial.py` | Reruns the offline steps of `docs/tutorial_sep41.md` against `scripts/tutorialrpc` and fails on any changed output; `--update` rewrites them | `docs` workflow (`tutorial`) |
 | `make api-reference` | Regenerates the reference section of `docs/api.md` from `docs/openapi.yaml`; `TestReferenceIsCurrent` fails when it is stale | `test` |
@@ -48,6 +49,9 @@ GOPROXY=https://proxy.golang.org,direct make test
 | `make bench-budget-update` | Rewrites the budgets from a fresh run; say why in the commit body | — |
 
 The docs site is versioned with mike: every push to `main` publishes `dev`, and every release tag publishes its own version, the newest taking the `latest` alias that the site opens on. A release cut before versioned docs is published once with Actions → docs → Run workflow, giving its tag (for example `v0.1.0`). `scripts/docs-publish.sh` does the publishing and runs locally without `--push`.
+
+The generated pages in `man/` are included under `man/man1/` in each release archive.
+Run `make man` after changing a command's flags or summary.
 
 The required checks are `lint`, `test`, `fuzz-smoke` and `build`. Security, scorecard, fuzz, and docs workflows provide additional review evidence.
 
