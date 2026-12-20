@@ -14,7 +14,9 @@
 #     the SHA-256 on go.dev/dl.
 #
 # curl comes from Debian's archive unpinned: it only fetches the two files
-# above, and their checksums are verified before either is unpacked.
+# above, and their checksums are verified before either is unpacked. So do
+# libdbus-1-3 and libudev1, shared libraries the stellar binary loads at
+# start-up; they are not linked into anything it builds.
 #
 # Build it through scripts/build-fixtures.sh, which also runs the build in it;
 # see testdata/contracts/README.md. It needs no build context.
@@ -24,7 +26,7 @@ ENV STELLAR_CLI_VERSION=28.0.0 \
     GO_VERSION=1.27.5
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends curl \
+ && apt-get install -y --no-install-recommends curl libdbus-1-3 libudev1 \
  && rm -rf /var/lib/apt/lists/*
 
 RUN rustup target add --toolchain 1.98.1 wasm32v1-none
