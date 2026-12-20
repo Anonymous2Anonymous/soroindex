@@ -40,11 +40,21 @@ type UDTRule struct {
 }
 
 // EventRule is one event a SEP specifies, by name and topic and data types.
+//
+// DataFormat, when set, is the layout the SEP gives the event's data:
+// "single-value", "vec" or "map", as the contractspecv0 event entry records
+// it. A reader decodes the data by that layout, so the same types in another
+// layout are a different interface: a map read as a vec has no keys. An
+// empty DataFormat leaves the layout unchecked, for SEPs that do not say.
 type EventRule struct {
-	Name   string     `json:"name"`
-	Topics [][]string `json:"topics"`
-	Data   [][]string `json:"data"`
+	Name       string     `json:"name"`
+	Topics     [][]string `json:"topics"`
+	Data       [][]string `json:"data"`
+	DataFormat string     `json:"data_format,omitempty"`
 }
+
+// eventDataFormats are the layouts sepmeta.EventSig.Format reports.
+var eventDataFormats = map[string]bool{"single-value": true, "vec": true, "map": true}
 
 // FnRule is one function a SEP specifies: the types accepted at each input
 // position and the output type.
@@ -175,6 +185,12 @@ func (r RuleFile) validate() error {
 		seenEvents[ev.Name] = true
 		if ev.Topics == nil || ev.Data == nil {
 			return fmt.Errorf("event %s: topics and data must be present", ev.Name)
+		}
+		if ev.DataFormat != "" && !eventDataFormats[ev.DataFormat] {
+			return fmt.Errorf("event %s: data_format %q is not single-value, vec or map", ev.Name, ev.DataFormat)
+		}
+		if ev.DataFormat == "single-value" && len(ev.Data) != 1 {
+			return fmt.Errorf("event %s: single-value data_format needs exactly one data entry", ev.Name)
 		}
 		for i, alts := range ev.Topics {
 			if len(alts) == 0 {

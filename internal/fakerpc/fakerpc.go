@@ -4,6 +4,9 @@
 // Retry-After, bursts of 5xx, responses slower than the client's timeout,
 // JSON-RPC errors, a retention window that moves, a protocol upgrade,
 // ledger metadata this build cannot decode, and a node on another network.
+// With Activity set, ledgers also carry contract changes: Wasm uploads,
+// contract creations and upgrades, Stellar Asset Contracts and CAP-85
+// executable references, so a sync run writes every index table.
 //
 // Most of the sync loop's resilience code is tested with in-process fakes.
 // This one is served over real HTTP, so a test that points the sync
@@ -15,6 +18,7 @@ package fakerpc
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -62,6 +66,8 @@ type Scenario struct {
 	// names the protocol: what a protocol upgrade the pinned SDK cannot
 	// decode looks like on the wire.
 	UndecodableFrom uint32 `json:"undecodable_from,omitempty"`
+	// Activity, if set, puts contract changes in the ledgers' metadata.
+	Activity *Activity `json:"activity,omitempty"`
 	// Faults script failures; the first fault matching a call applies.
 	Faults []Fault `json:"faults,omitempty"`
 	// SyncArgs are the sync flags the scenario is meant to be run with,
@@ -72,6 +78,32 @@ type Scenario struct {
 	// ignores it.
 	Expect Expect `json:"expect"`
 }
+
+// Activity scripts contract changes, deterministically by ledger, so two
+// runs against the same scenario see the same chain. Every Every-th ledger
+// holds one round. Round k (counting from 1) touches contract
+// (k-1) mod Contracts, in generation (k-1) div Contracts: generation 0
+// creates it and each later one updates it. By contract number c:
+//
+//   - c mod 4 = 3 is a Stellar Asset Contract, never upgraded;
+//   - c mod 4 = 2 runs the executable reference (contract 0, tag "fake");
+//   - any other c runs Wasm[(c+generation) mod len(Wasm)], so with more
+//     than one module every generation is an upgrade.
+//
+// Round 1 first uploads every module (CONTRACT_CODE created) and creates
+// the reference entry, pointing at Wasm[0]; each later round that touches
+// contract 0 points it at Wasm[generation mod len(Wasm)], which upgrades
+// every contract that references it. The changes ride in the ledger's
+// upgrade metadata, which ingest reads like transaction metadata: the fake
+// has no transactions to put them in.
+type Activity struct {
+	Every     uint32   `json:"every"`
+	Contracts uint32   `json:"contracts"`
+	Wasm      [][]byte `json:"wasm"` // base64 in JSON
+}
+
+// activityTag is the executable reference tag contract 0 owns.
+const activityTag = "fake"
 
 // Upgrade switches the protocol at a ledger.
 type Upgrade struct {
@@ -180,6 +212,11 @@ func (s *Scenario) normalize() error {
 	}
 	if s.UndecodableFrom > s.LatestLedger {
 		return fmt.Errorf("undecodable_from %d is after latest_ledger %d", s.UndecodableFrom, s.LatestLedger)
+	}
+	if a := s.Activity; a != nil {
+		if a.Every == 0 || a.Contracts == 0 || len(a.Wasm) == 0 {
+			return errors.New("activity needs every, contracts and wasm")
+		}
 	}
 	for i := range s.Faults {
 		if err := s.Faults[i].normalize(); err != nil {
@@ -390,11 +427,91 @@ func (s *Scenario) ledger(seq uint32) (rpc.Ledger, error) {
 		unknownArm := []byte{0, 0, 0, 99}
 		return rpc.Ledger{Sequence: seq, HeaderXDR: headerXDR, MetadataXDR: base64.StdEncoding.EncodeToString(unknownArm)}, nil
 	}
-	meta, err := xdr.MarshalBase64(xdr.LedgerCloseMeta{V: 0, V0: &xdr.LedgerCloseMetaV0{LedgerHeader: header}})
+	v0 := xdr.LedgerCloseMetaV0{LedgerHeader: header}
+	if changes := s.activityChanges(seq); len(changes) > 0 {
+		// The upgrade itself is a no-op base-reserve change; ingest reads
+		// only the entry changes that follow it.
+		reserve := xdr.Uint32(5_000_000)
+		v0.UpgradesProcessing = []xdr.UpgradeEntryMeta{{
+			Upgrade: xdr.LedgerUpgrade{Type: xdr.LedgerUpgradeTypeLedgerUpgradeBaseReserve, NewBaseReserve: &reserve},
+			Changes: changes,
+		}}
+	}
+	meta, err := xdr.MarshalBase64(xdr.LedgerCloseMeta{V: 0, V0: &v0})
 	if err != nil {
 		return rpc.Ledger{}, fmt.Errorf("marshal meta %d: %w", seq, err)
 	}
 	return rpc.Ledger{Sequence: seq, MetadataXDR: meta}, nil
+}
+
+// activityChanges returns the Activity round in ledger seq, in apply order,
+// or nil when seq holds none.
+func (s *Scenario) activityChanges(seq uint32) xdr.LedgerEntryChanges {
+	a := s.Activity
+	if a == nil || seq%a.Every != 0 {
+		return nil
+	}
+	k := seq / a.Every
+	c, gen := (k-1)%a.Contracts, (k-1)/a.Contracts
+	hashOf := func(i uint32) xdr.Hash { return xdr.Hash(sha256.Sum256(a.Wasm[int(i)%len(a.Wasm)])) }
+	entry := func(d xdr.LedgerEntryData) *xdr.LedgerEntry {
+		return &xdr.LedgerEntry{LastModifiedLedgerSeq: xdr.Uint32(seq), Data: d}
+	}
+	change := func(created bool, d xdr.LedgerEntryData) xdr.LedgerEntryChange {
+		if created {
+			return xdr.LedgerEntryChange{Type: xdr.LedgerEntryChangeTypeLedgerEntryCreated, Created: entry(d)}
+		}
+		return xdr.LedgerEntryChange{Type: xdr.LedgerEntryChangeTypeLedgerEntryUpdated, Updated: entry(d)}
+	}
+	var out xdr.LedgerEntryChanges
+	if k == 1 {
+		for _, code := range a.Wasm {
+			out = append(out, change(true, xdr.LedgerEntryData{Type: xdr.LedgerEntryTypeContractCode,
+				ContractCode: &xdr.ContractCodeEntry{Hash: xdr.Hash(sha256.Sum256(code)), Code: code}}))
+		}
+	}
+	if c == 0 {
+		h := hashOf(gen)
+		b := xdr.ScBytes(h[:])
+		tag := xdr.ScString(activityTag)
+		out = append(out, change(k == 1, xdr.LedgerEntryData{Type: xdr.LedgerEntryTypeContractData, ContractData: &xdr.ContractDataEntry{
+			Contract: activityAddress(0), Durability: xdr.ContractDataDurabilityPersistent,
+			Key: xdr.ScVal{Type: xdr.ScValTypeScvExecutableTag, ExecutableTag: &tag},
+			Val: xdr.ScVal{Type: xdr.ScValTypeScvBytes, Bytes: &b},
+		}}))
+	}
+	var inst xdr.ScContractInstance
+	switch c % 4 {
+	case 3:
+		inst.Executable = xdr.ContractExecutable{Type: xdr.ContractExecutableTypeContractExecutableStellarAsset}
+		name := xdr.ScString(fmt.Sprintf("FAKE%d:GFAKE", c))
+		meta := &xdr.ScMap{{Key: activitySym("name"), Val: xdr.ScVal{Type: xdr.ScValTypeScvString, Str: &name}}}
+		storage := xdr.ScMap{{Key: activitySym("METADATA"), Val: xdr.ScVal{Type: xdr.ScValTypeScvMap, Map: &meta}}}
+		inst.Storage = &storage
+	case 2:
+		inst.Executable = xdr.ContractExecutable{Type: xdr.ContractExecutableTypeContractExecutableExternalRef,
+			ExternalRef: &xdr.ContractExecutableExternalRef{ExecutableOwner: activityAddress(0), Tag: xdr.ScString(activityTag)}}
+	default:
+		h := hashOf(c + gen)
+		inst.Executable = xdr.ContractExecutable{Type: xdr.ContractExecutableTypeContractExecutableWasm, WasmHash: &h}
+	}
+	out = append(out, change(gen == 0, xdr.LedgerEntryData{Type: xdr.LedgerEntryTypeContractData, ContractData: &xdr.ContractDataEntry{
+		Contract: activityAddress(c), Durability: xdr.ContractDataDurabilityPersistent,
+		Key: xdr.ScVal{Type: xdr.ScValTypeScvLedgerKeyContractInstance},
+		Val: xdr.ScVal{Type: xdr.ScValTypeScvContractInstance, Instance: &inst},
+	}}))
+	return out
+}
+
+// activityAddress is the address of Activity contract c.
+func activityAddress(c uint32) xdr.ScAddress {
+	id := xdr.ContractId(sha256.Sum256([]byte(fmt.Sprintf("fakerpc activity contract %d", c))))
+	return xdr.ScAddress{Type: xdr.ScAddressTypeScAddressTypeContract, ContractId: &id}
+}
+
+func activitySym(s string) xdr.ScVal {
+	sym := xdr.ScSymbol(s)
+	return xdr.ScVal{Type: xdr.ScValTypeScvSymbol, Sym: &sym}
 }
 
 func writeJSON(w http.ResponseWriter, id json.RawMessage, result any, rpcErr *rpc.Error) {
