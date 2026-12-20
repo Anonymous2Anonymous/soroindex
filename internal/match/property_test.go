@@ -39,7 +39,7 @@ func propertyRand(t *testing.T) (*rand.Rand, uint64) {
 		seed = uint64(time.Now().UnixNano())
 	}
 	t.Logf("property seed %d (replay with -property.seed=%d)", seed, seed)
-	return rand.New(rand.NewPCG(seed, seed^0x9e3779b97f4a7c15)), seed
+	return rand.New(rand.NewPCG(seed, seed^0x9e3779b97f4a7c15)), seed // #nosec G404 -- deterministic random input is intentional for reproducible property tests
 }
 
 // scalarSpecTypes is every scalar the spec format defines, the set
@@ -559,7 +559,7 @@ func TestPropertyFunctionOrderNeverMatters(t *testing.T) {
 // mismatches of required functions (an optional one is listed but never
 // counted). Coverage repeats ok_count and must agree.
 func TestPropertyOKCountIsRequiredMinusMissingAndMismatched(t *testing.T) {
-	forEachCase(t, func(t *testing.T, g *typeGen, c propCase) {
+	forEachCase(t, func(t *testing.T, _ *typeGen, c propCase) {
 		res := c.match()
 		mismatchedRequired := 0
 		for _, m := range res.Mismatched {
