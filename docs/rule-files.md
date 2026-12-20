@@ -77,6 +77,19 @@ decision to retain 0.5 are recorded in
 
 On mainnet (7 October 2026), 34 live Wasm hashes score 8 of 10 for SEP-41. 30 of them lack exactly `burn` and `burn_from`; they are `partial`, not `match`, because SEP-41 v0.5.2 marks no function optional.
 
+## SEP-49: Upgradeable Contracts
+
+SEP-49 (Upgradeable Contracts) defines contract upgradeability and administration,
+not a contract interface specification. It describes how a contract can be upgraded,
+including admin key management, upgrade authority, and version tracking. Because it
+does not define contract functions (like `transfer`, `balance`, etc.) whose types
+the matcher can check, no `rules/sep-0049.json` rule file is needed or appropriate.
+
+The SEP-49 text reviewed was the version found on sep-49.org as of 7 October 2026;
+it addresses governance and upgrade mechanisms, not interface functions. The matcher
+therefore cannot (and should not) attempt to check SEP-49 by type, consistent with
+the project's design of only checking SEPs that define concrete interface functions.
+
 ## PR checklist for a new rule file
 
 - [ ] Fetched the SEP's current text and listed the commit you read.
