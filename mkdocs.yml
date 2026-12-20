@@ -52,6 +52,14 @@ nav:
   - How it works: how-it-works.md
   - Threat model: threat-model.md
   - Architecture: architecture.md
+  - Design decisions:
+      - Overview: decisions/index.md
+      - Keep trust tiers separate: decisions/trust-tiers.md
+      - Parse declarations leniently: decisions/sep47-parsing.md
+      - Match function types: decisions/interface-matching.md
+      - Use one SQLite file per network: decisions/sqlite-per-network.md
+      - Never execute Wasm: decisions/no-wasm-execution.md
+      - Track CAP-85 references: decisions/cap-85-references.md
   - CLI reference: cli.md
   - CLI error catalog: errors.md
   - HTTP API: api.md

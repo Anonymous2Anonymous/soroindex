@@ -230,6 +230,12 @@ when a review will take longer than expected.
    because the write lock is held means sync was still running; stop it and
    rerun, do not retry in a loop.
 
+6. At each release, add an API compatibility recording set captured with the
+   previous released binary, after verifying its published checksum. Keep the
+   recording script and its fixture requests with the snapshots. Run the
+   compatibility test against the new release candidate; it must reject
+   removed fields and changed JSON types while allowing additive fields.
+
 See CONTRIBUTING.md for pinned tooling/checks and docs/cli.md for command flags.
 If a patch raises the language floor or changes public API/schema semantics,
 record the reason and obtain the required operator review before implementation.
