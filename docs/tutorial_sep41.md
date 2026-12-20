@@ -192,6 +192,7 @@ Live: 6 Wasm, 0 Wasm references (0 unresolved), 1 SAC (protocol)
 Declared: 4/6 measured contracts, 4/5 used hashes
 Undeclared SEP-41 gap (inferred, sep41-v0.5.2): 2 contracts, 1 hashes
 Anomalies: map[]
+Wasm fetch retry queue: 0; oldest queued ledger: none
 Limits (recorded by the last sync): wasm 1MiB, section 256KiB, sections 10000, xdr depth 500, xdr base64 64MiB
 ```
 

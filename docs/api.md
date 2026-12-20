@@ -660,6 +660,7 @@ Adoption counters over measured contracts and used Wasm hashes; field names are 
 | `ruleset_versions` | object of string | yes |  |
 | `parser_version` | string | yes |  |
 | `queued_wasm_fetches` | integer | yes | Wasm fetches waiting to be retried |
+| `oldest_queued_wasm_ledger` | integer (int64) or null | yes | Lowest first-failure ledger among queued Wasm fetches; null when the queue is empty or any queued entry has an unknown originating ledger |
 
 #### `ToolchainStats`
 

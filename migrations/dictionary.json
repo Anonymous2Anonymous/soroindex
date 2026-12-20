@@ -316,7 +316,7 @@
       }
     },
     "wasm_fetch_queue": {
-      "description": "Wasm fetches that failed after RPC retries, so one unreachable entry neither stalls sync nor is silently skipped (migration 0004).",
+      "description": "Wasm fetches that failed after RPC retries, so one unreachable entry neither stalls sync nor is silently skipped (migration 0004); migration 0009 records the originating ledger when known.",
       "columns": {
         "hash": {
           "role": "identity",
@@ -325,6 +325,10 @@
         "first_failed_at": {
           "role": "bookkeeping",
           "description": "UTC RFC 3339 time of the first failure."
+        },
+        "first_failed_ledger": {
+          "role": "bookkeeping",
+          "description": "Ledger being indexed when the first fetch failed. NULL for rows created before migration 0009 or from a seed with no originating ledger."
         },
         "last_attempt_at": {
           "role": "bookkeeping",

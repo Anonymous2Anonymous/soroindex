@@ -31,6 +31,20 @@ jobs:
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version: ${{ env.GO_VERSION }}
+      - name: prohibit the non-testnet write override
+        shell: bash
+        run: |
+          set -euo pipefail
+          forbidden_flag='--allow-non-testnet-''write'
+          if git grep -n -F -- "$forbidden_flag" -- . ':!CLAUDE.md' ':!docs/threat-model.md'; then
+            echo "forbidden verifier write override found in tracked files" >&2
+            exit 1
+          else
+            status=$?
+            if [ "$status" -ne 1 ]; then
+              exit "$status"
+            fi
+          fi
       - name: go.mod and go.sum are tidy
         run: go mod tidy -diff
       - name: gofmt

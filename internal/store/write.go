@@ -472,17 +472,17 @@ type WasmFetchQueueRow struct {
 }
 
 // QueueWasmFetch adds a hash to the retry queue, or updates an existing
-// entry's error and next_retry_at. Called when FetchCode fails for a hash
-// after RPC retries are exhausted.
-func (t *Tx) QueueWasmFetch(ctx context.Context, hash, errorMsg, nextRetryAt string) error {
+// entry's error and next_retry_at. firstFailedLedger records the ledger being
+// indexed when the first fetch failed; zero means that the ledger is unknown.
+func (t *Tx) QueueWasmFetch(ctx context.Context, hash string, firstFailedLedger uint32, errorMsg, nextRetryAt string) error {
 	return t.exec(ctx, "queue wasm fetch "+hash, `
-INSERT INTO wasm_fetch_queue (hash, first_failed_at, last_attempt_at, attempt_count, next_retry_at, last_error)
-VALUES (?, ?, NULL, 1, ?, ?)
+INSERT INTO wasm_fetch_queue (hash, first_failed_at, first_failed_ledger, last_attempt_at, attempt_count, next_retry_at, last_error)
+VALUES (?, ?, ?, NULL, 1, ?, ?)
 ON CONFLICT (hash) DO UPDATE SET
   last_error = excluded.last_error,
   next_retry_at = excluded.next_retry_at,
   attempt_count = wasm_fetch_queue.attempt_count + 1`,
-		hash, timeNowRFC3339(), nextRetryAt, errorMsg)
+		hash, timeNowRFC3339(), nullLedger(firstFailedLedger), nextRetryAt, errorMsg)
 }
 
 // UpdateWasmFetchAttempt records a retry attempt for a queued hash.
