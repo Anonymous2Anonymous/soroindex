@@ -29,7 +29,7 @@ GOPROXY=https://proxy.golang.org,direct make test
 | `make test` | `go test ./...` | `test` (with `-race`) |
 | `make coverage` | Runs tests with `-race -coverprofile` and verifies per-package thresholds | `test` |
 | `make lint` | `golangci-lint run ./...` (govet, staticcheck, errcheck, gosec, revive) | `lint` |
-| `make rules-check` | Validates `rules/sep-*.json` against `rules/schema.json` | `lint` |
+| `make rules-check` | Validates `rules/sep-*.json` and `rules/history/*.json` against `rules/schema.json` with check-jsonschema (needs pipx). `go test ./internal/match` runs the same validation in Go (`TestRuleFilesMatchSchema`), so `make test` catches a broken rule file without Python | `lint` |
 | `make tidy-check` | Fails if `go.mod`/`go.sum` are not tidy | `lint` |
 | `make gofmt` | Fails if go source files are not gofmt'd | — |
 | `make check` | Runs `tidy-check`, `gofmt`, `vet`, `lint` and `test` in order | — |

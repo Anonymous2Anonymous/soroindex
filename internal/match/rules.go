@@ -54,8 +54,9 @@ type FnRule struct {
 	Output []string   `json:"output"`
 }
 
-// These mirror rules/schema.json, which CI checks with a JSON Schema
-// validator. Keep the two in step.
+// These mirror rules/schema.json, which every rule file is validated
+// against twice: by TestRuleFilesMatchSchema with internal/jsonschema in go
+// test, and by check-jsonschema in CI's lint job. Keep the two in step.
 var (
 	fnNameRe   = regexp.MustCompile(`^[A-Za-z0-9_]{1,32}$`)
 	typeRe     = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_:<>,()]*$`)
