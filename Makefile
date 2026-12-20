@@ -77,7 +77,7 @@ bench-budget-update:
 build:
 	$(GO) build -trimpath -ldflags '$(LDFLAGS)' -o $(BINARY) $(PKG)
 
-## fixtures: rebuild golden Wasm under testdata/wasm (needs Rust; CI never does)
+## fixtures: rebuild golden Wasm under testdata/wasm in the pinned image (needs Docker)
 fixtures:
 	./scripts/build-fixtures.sh
 

@@ -2,7 +2,48 @@
 
 Rust sources for the golden Wasm files in `../wasm/` (CLAUDE.md §5.4).
 `scripts/build-fixtures.sh` builds them. The `.wasm` outputs are committed, so
-Go builds and CI never need Rust.
+Go builds and CI's test jobs never need Rust.
+
+## Rebuilding the fixtures
+
+The build runs in a container image so that it does not depend on what the
+host has installed (#322). `Dockerfile` in this directory defines it:
+
+- the base image is `rust:1.98.1-slim-bookworm`, pinned by its multi-arch
+  index digest
+  (`sha256:ff521445a372125ed4f76e1453a1f8098f2d05332d1601d30db1c1f62757e730`,
+  read from Docker Hub on 20 December 2026), which brings the Rust in
+  `rust-toolchain.toml`;
+- `wasm32v1-none` is added by rustup, which checks it against the 1.98.1
+  manifest;
+- stellar-cli 28.0.0 and Go 1.27.5 are downloaded and checked against the
+  SHA-256 sums GitHub and go.dev publish for those files (amd64 and arm64)
+  before they are unpacked. A changed file fails the image build.
+
+To rebuild, with Docker installed:
+
+```sh
+./scripts/build-fixtures.sh    # or: make fixtures
+git diff --stat testdata/wasm  # empty when nothing in testdata/contracts changed
+```
+
+The script builds the image (it needs no build context), then runs itself in
+the image with the checkout mounted at `/work` and your uid, so the files it
+writes are yours. It replaces the `.wasm` files and `../wasm/SHA256SUMS`.
+
+`./scripts/build-fixtures.sh --host` skips the image and uses the host's
+rustup, stellar-cli 28.0.0 and Go, as before the image existed.
+
+The `fixtures` workflow (`.github/workflows/fixtures.yml`) runs the same
+script on every change to these sources, to `../wasm/`, or to the script, and
+fails unless every rebuilt file is byte-identical to the committed one. It
+uploads what it built as the `fixtures-wasm` artifact, so a contributor
+without Docker can see the bytes CI produced for a new fixture.
+
+To change a version, edit `Dockerfile` (and `rust-toolchain.toml` for Rust,
+`STELLAR_CLI_VERSION` in the script for stellar-cli), take the new digest or
+checksums from the publisher, rebuild, and commit the new `.wasm` files
+together with the change.
 
 ## Versions used
 

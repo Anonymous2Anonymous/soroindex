@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Build the golden Wasm fixtures in a container image:
+  `testdata/contracts/Dockerfile` pins `rust:1.98.1-slim-bookworm` by digest
+  and checks stellar-cli 28.0.0 and Go 1.27.5 against their published SHA-256
+  sums. `scripts/build-fixtures.sh` builds the image and runs in it (`--host`
+  keeps the old local-tools path), and the `fixtures` workflow does the same,
+  fails unless every rebuilt file is byte-identical, and uploads what it built
+  (#322).
 - Weight the testnet sample's strata in the by-contract declare rate and its
   95% Wilson interval. Every stratum gives the same quota whatever its size, so
   the pooled rate over-represented quiet strata. A simulation
