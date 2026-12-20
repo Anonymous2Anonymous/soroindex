@@ -19,25 +19,37 @@ paths:
       operationId: listContracts
       summary: List contracts satisfying the given filters
       description: |
-        Returns current (non-archived) contracts. The `tier` parameter selects the evidence
-        level. `implements` requires every listed SEP (AND); `implements_any` requires at
-        least one (OR). Both may be combined. `/contracts` is an alias for this endpoint.
+        Returns current (non-archived) contracts unless `archived` says otherwise. The `tier`
+        parameter selects the evidence level. `implements` requires every listed SEP (AND);
+        `implements_any` requires at least one (OR). Both together require the AND list and at
+        least one OR entry. `ids` switches to a bulk lookup of up to 100 contracts and cannot be
+        combined with any other parameter except `network`. `/contracts` is an alias for this
+        endpoint.
       parameters:
         - $ref: "#/components/parameters/implements"
         - $ref: "#/components/parameters/implements_any"
         - $ref: "#/components/parameters/tier"
         - $ref: "#/components/parameters/kind"
+        - $ref: "#/components/parameters/archived"
+        - $ref: "#/components/parameters/exec_ref_owner"
+        - $ref: "#/components/parameters/expiring_before"
         - $ref: "#/components/parameters/limit"
         - $ref: "#/components/parameters/cursor"
+        - $ref: "#/components/parameters/ids"
+        - $ref: "#/components/parameters/network"
       responses:
         "200":
-          description: Page of matching contracts
+          description: Page of matching contracts, or the bulk lookup result when `ids` is given
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ContractPage"
+                oneOf:
+                  - $ref: "#/components/schemas/ContractPage"
+                  - $ref: "#/components/schemas/ContractLookup"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/Internal"
 
@@ -45,22 +57,32 @@ paths:
     get:
       operationId: listContractsAlias
       summary: Alias for /v1/contracts
+      description: Same handler, parameters and responses as `/v1/contracts`.
       parameters:
         - $ref: "#/components/parameters/implements"
         - $ref: "#/components/parameters/implements_any"
         - $ref: "#/components/parameters/tier"
         - $ref: "#/components/parameters/kind"
+        - $ref: "#/components/parameters/archived"
+        - $ref: "#/components/parameters/exec_ref_owner"
+        - $ref: "#/components/parameters/expiring_before"
         - $ref: "#/components/parameters/limit"
         - $ref: "#/components/parameters/cursor"
+        - $ref: "#/components/parameters/ids"
+        - $ref: "#/components/parameters/network"
       responses:
         "200":
-          description: Page of matching contracts
+          description: Page of matching contracts, or the bulk lookup result when `ids` is given
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ContractPage"
+                oneOf:
+                  - $ref: "#/components/schemas/ContractPage"
+                  - $ref: "#/components/schemas/ContractLookup"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/Internal"
 
@@ -71,9 +93,10 @@ paths:
       description: |
         Returns the contract's current claims across all tiers, its full version history,
         archival status, and executable reference when `kind` is `wasm_ref`.
-        Takes no query parameters.
+        Takes only `network`.
       parameters:
         - $ref: "#/components/parameters/contractId"
+        - $ref: "#/components/parameters/network"
       responses:
         "200":
           description: Contract detail
@@ -85,6 +108,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/Internal"
 
@@ -99,6 +124,7 @@ paths:
         - $ref: "#/components/parameters/contractId"
         - $ref: "#/components/parameters/limit"
         - $ref: "#/components/parameters/cursor"
+        - $ref: "#/components/parameters/network"
       responses:
         "200":
           description: Paged version history
@@ -110,6 +136,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/Internal"
 
@@ -117,6 +145,8 @@ paths:
     get:
       operationId: getWasm
       summary: Parsed meta, claims, anomalies, and interface matches for one Wasm hash
+      description: |
+        `limit` and `cursor` page through `contracts`, the current live users of the Wasm.
       parameters:
         - name: hash
           in: path
@@ -127,6 +157,7 @@ paths:
             pattern: "^[0-9a-f]{64}$"
         - $ref: "#/components/parameters/limit"
         - $ref: "#/components/parameters/cursor"
+        - $ref: "#/components/parameters/network"
       responses:
         "200":
           description: Wasm evidence record
@@ -138,6 +169,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/Internal"
 
@@ -148,6 +181,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/limit"
         - $ref: "#/components/parameters/cursor"
+        - $ref: "#/components/parameters/network"
       responses:
         "200":
           description: SEP count rows
@@ -157,6 +191,8 @@ paths:
                 $ref: "#/components/schemas/SepPage"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/Internal"
 
@@ -164,7 +200,11 @@ paths:
     get:
       operationId: getStats
       summary: Stored adoption numbers, anomalies, and sync state
-      description: Takes no query parameters.
+      description: |
+        Stored adoption, undeclared gap, anomaly token counts, archival, the last indexed
+        ledger and its protocol. Takes only `network`.
+      parameters:
+        - $ref: "#/components/parameters/network"
       responses:
         "200":
           description: Adoption statistics
@@ -172,14 +212,47 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Stats"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/Internal"
+
+  /v1/stats/toolchains:
+    get:
+      operationId: getToolchainStats
+      summary: Toolchain versions of the measured code, with declaration and SEP-41 match rates
+      description: |
+        Buckets the measured code (the same population as `adoption` in `/v1/stats`) by the
+        `rsver`, `rssdkver` and `cliver` meta values the Soroban toolchain writes, counting
+        unique Wasm hashes and live contracts side by side. Takes only `network`.
+      parameters:
+        - $ref: "#/components/parameters/network"
+      responses:
+        "200":
+          description: Toolchain distribution
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToolchainStats"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/Internal"
 
   /v1/health:
     get:
       operationId: getHealth
-      summary: Network, last indexed ledger, and sync lag
-      description: Takes no query parameters.
+      summary: Network, last indexed ledger, fresh RPC tip, and sync lag
+      description: |
+        Reads the stored last ledger and asks the RPC for its tip on every request.
+        `status: ok` means both could be read; it does not assert a lag target.
+        Takes only `network`.
+      parameters:
+        - $ref: "#/components/parameters/network"
       responses:
         "200":
           description: Health record
@@ -187,6 +260,38 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Health"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/Internal"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
+  /v1/events/upgrades:
+    get:
+      operationId: streamUpgrades
+      summary: Server-Sent Events stream of contract version upgrades
+      description: |
+        Each event has `id` set to its ledger and `data` set to a `VersionChange` as JSON.
+        Resume with `since` or the `Last-Event-ID` header; the header takes precedence.
+        Connection limits and idle timeouts follow the server's settings.
+      parameters:
+        - $ref: "#/components/parameters/since"
+        - $ref: "#/components/parameters/lastEventId"
+        - $ref: "#/components/parameters/network"
+      responses:
+        "200":
+          description: Event stream
+          content:
+            text/event-stream:
+              schema:
+                $ref: "#/components/schemas/VersionChange"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/Internal"
 
@@ -257,6 +362,75 @@ components:
       schema:
         type: string
 
+    archived:
+      name: archived
+      in: query
+      required: false
+      description: "`true` lists archived contracts only; `false` (the default) lists live contracts only"
+      schema:
+        type: string
+        enum: ["true", "false"]
+        default: "false"
+
+    exec_ref_owner:
+      name: exec_ref_owner
+      in: query
+      required: false
+      description: Only contracts whose CAP-85 executable reference is owned by this contract (full C… strkey)
+      schema:
+        type: string
+        pattern: "^C[A-Z2-7]{55}$"
+
+    expiring_before:
+      name: expiring_before
+      in: query
+      required: false
+      description: Only contracts whose `live_until_ledger` is less than this ledger, that is, archived before it
+      schema:
+        type: integer
+        minimum: 0
+        maximum: 4294967295
+
+    ids:
+      name: ids
+      in: query
+      required: false
+      description: |
+        Comma-separated contract IDs (full C… strkeys) for a bulk lookup, at most 100.
+        One invalid entry fails the request with 400 naming its 1-based position.
+        Duplicates collapse to their first position.
+      schema:
+        type: string
+
+    network:
+      name: network
+      in: query
+      required: false
+      description: |
+        `mainnet` or `testnet`. Required, exactly once, when the server was started with
+        more than one database; a single-network server also accepts its own name.
+      schema:
+        type: string
+        enum: [mainnet, testnet]
+
+    since:
+      name: since
+      in: query
+      required: false
+      description: Replay upgrades from after this ledger
+      schema:
+        type: integer
+        minimum: 0
+        maximum: 4294967295
+
+    lastEventId:
+      name: Last-Event-ID
+      in: header
+      required: false
+      description: The last event `id` received; resumes after that ledger and takes precedence over `since`
+      schema:
+        type: string
+
   schemas:
     ContractSummary:
       type: object
@@ -305,6 +479,26 @@ components:
           description: Present when tier is `inferred`; maps SEP number to ruleset version
           additionalProperties:
             type: string
+
+    ContractLookup:
+      type: object
+      required: [contracts, not_found, parser_version, as_of_ledger]
+      properties:
+        contracts:
+          type: array
+          description: Found contracts in request order, archived ones included with `archived` true
+          items:
+            $ref: "#/components/schemas/ContractSummary"
+        not_found:
+          type: array
+          description: Every requested ID the index does not know
+          items:
+            type: string
+        parser_version:
+          type: string
+        as_of_ledger:
+          type: integer
+          format: int64
 
     InferredDetail:
       type: object
@@ -586,20 +780,82 @@ components:
         last_ledger:
           type: integer
           format: int64
+        last_protocol:
+          type: ["integer", "null"]
+          description: Protocol version `last_ledger` closed under; null before the first sync batch records one
         ruleset_versions:
           type: object
           additionalProperties:
             type: string
         parser_version:
           type: string
+        queued_wasm_fetches:
+          type: integer
+          description: Wasm fetches waiting to be retried
+
+    ToolchainStats:
+      type: object
+      required: [network, measured_hashes, measured_contracts, toolchains, sep41_ruleset_version, parser_version, as_of_ledger]
+      properties:
+        network:
+          type: string
+        measured_hashes:
+          type: integer
+        measured_contracts:
+          type: integer
+        toolchains:
+          type: object
+          description: Buckets keyed by meta key (`rsver`, `rssdkver`, `cliver`)
+          additionalProperties:
+            type: array
+            items:
+              $ref: "#/components/schemas/ToolchainBucket"
+        sep41_ruleset_version:
+          type: ["string", "null"]
+          description: SEP-41 rule file the match counts use; null when none is loaded
+        parser_version:
+          type: string
+        as_of_ledger:
+          type: integer
+          format: int64
+
+    ToolchainBucket:
+      type: object
+      required: [version, hashes, contracts, declaring_hashes, declaring_contracts, sep41_match_hashes, sep41_match_contracts, declaring_pct_by_hash, declaring_pct_by_contract, sep41_match_pct_by_hash, sep41_match_pct_by_contract]
+      properties:
+        version:
+          type: string
+          description: Value as written, including any `#commit` suffix; `unknown` or `multiple` when there is no single usable value
+        hashes:
+          type: integer
+        contracts:
+          type: integer
+        declaring_hashes:
+          type: integer
+        declaring_contracts:
+          type: integer
+        sep41_match_hashes:
+          type: integer
+        sep41_match_contracts:
+          type: integer
+        declaring_pct_by_hash:
+          type: number
+          description: Percentage of the bucket's hashes, rounded to two decimals
+        declaring_pct_by_contract:
+          type: number
+        sep41_match_pct_by_hash:
+          type: number
+        sep41_match_pct_by_contract:
+          type: number
 
     Health:
       type: object
-      required: [status, network, last_ledger, latest_ledger, lag]
+      required: [status, network, last_ledger, latest_ledger, lag, last_protocol]
       properties:
         status:
           type: string
-          enum: [ok, degraded]
+          enum: [ok, initializing]
+          description: "`initializing` until the first ledger is indexed"
         network:
           type: string
         last_ledger:
@@ -611,6 +867,28 @@ components:
         lag:
           type: integer
           format: int64
+        last_protocol:
+          type: ["integer", "null"]
+          description: Protocol version `last_ledger` closed under; null before the first sync batch records one
+
+    VersionChange:
+      type: object
+      required: [contract_id, previous_wasm_hash, new_wasm_hash, ledger, kind, exec_ref]
+      properties:
+        contract_id:
+          type: string
+        previous_wasm_hash:
+          type: ["string", "null"]
+        new_wasm_hash:
+          type: ["string", "null"]
+        ledger:
+          type: integer
+          format: int64
+        kind:
+          type: string
+          enum: [wasm, wasm_ref, sac]
+        exec_ref:
+          $ref: "#/components/schemas/ExecRef"
 
     Error:
       type: object
@@ -641,6 +919,23 @@ components:
             $ref: "#/components/schemas/Error"
     Internal:
       description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    TooManyRequests:
+      description: "`serve --rate-limit` is set and this client IP used its per-minute budget"
+      headers:
+        Retry-After:
+          description: Seconds to wait; always 60
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    ServiceUnavailable:
+      description: The RPC tip cannot be read, or is behind the index
       content:
         application/json:
           schema:

@@ -59,6 +59,34 @@ jobs:
       - name: verify per-package coverage thresholds
         run: go run ./scripts/check-coverage -profile coverage.out -thresholds scripts/coverage-thresholds.json
 
+  # Release binaries ship for darwin, and disk_other.go exists for platforms
+  # without statfs, so the unit tests also run on macOS and Windows. These
+  # jobs are deliberately not among the required checks above: their names
+  # ("test-macos", "test-windows") never match "test". Network tests stay
+  # behind the integration build tag, as on Linux.
+  test-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - name: go test
+        run: CGO_ENABLED=1 go test -race -count=1 ./...
+
+  test-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      # No -race: it needs cgo and a C toolchain the runner does not
+      # guarantee. The Linux and macOS jobs cover the race detector.
+      - name: go test
+        shell: bash
+        run: go test -count=1 ./...
+
   fuzz-smoke:
     runs-on: ubuntu-latest
     steps:
