@@ -256,6 +256,17 @@ func buildSnapshotFixture(t *testing.T) snapshotFixture {
 			t.Fatal(err)
 		}
 	}
+	tx, err = w.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.QueueWasmFetch(ctx, strings.Repeat("f", 64), fixtureLast, "snapshot fetch failure", "2026-11-21T00:00:30Z"); err != nil {
+		_ = tx.Rollback()
+		t.Fatal(err)
+	}
+	if err := tx.Commit(); err != nil {
+		t.Fatal(err)
+	}
 	if err := w.Close(); err != nil {
 		t.Fatal(err)
 	}

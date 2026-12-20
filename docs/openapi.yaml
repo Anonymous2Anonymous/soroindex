@@ -761,7 +761,7 @@ components:
 
     Stats:
       type: object
-      required: [network, adoption, anomalies, archived_contracts, total_contracts, last_ledger, parser_version]
+      required: [network, adoption, anomalies, archived_contracts, total_contracts, last_ledger, parser_version, queued_wasm_fetches, oldest_queued_wasm_ledger]
       properties:
         network:
           type: string
@@ -792,6 +792,10 @@ components:
         queued_wasm_fetches:
           type: integer
           description: Wasm fetches waiting to be retried
+        oldest_queued_wasm_ledger:
+          type: ["integer", "null"]
+          format: int64
+          description: Lowest first-failure ledger among queued Wasm fetches; null when the queue is empty or any queued entry has an unknown originating ledger
 
     ToolchainStats:
       type: object

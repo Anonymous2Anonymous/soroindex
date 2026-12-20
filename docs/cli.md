@@ -712,6 +712,11 @@ the last `sync` ran with, read from `sync_state`, with the same values under a
 nothing in that database says what its data was parsed with. The HTTP
 `GET /v1/stats` body is a fixed surface and does not carry them.
 
+The CLI also reports `queued_wasm_fetches` and `oldest_queued_wasm_ledger` in
+JSON, and prints both in text output. The lowest ledger is `null` when the queue
+is empty or any queued entry has no recorded ledger; seeded fetch failures
+also have no originating ledger. `/v1/stats` returns the same fields.
+
 ```text
 $ /workspace/scratch/stage-g/sep47idx stats --db /workspace/scratch/stage-g/testnet.db
 testnet: last indexed ledger 5097816; 200 stored contracts, 9 archived

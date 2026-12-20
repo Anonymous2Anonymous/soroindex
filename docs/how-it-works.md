@@ -70,6 +70,13 @@ The sync loop reads `getLedgers` in batches of up to 200 ledgers. It applies ins
 
 Each committed batch also records, in the same transaction, the protocol version of its last ledger (`last_protocol`) and that ledger's hash (`ledger_checkpoint`). `stats` and `/v1/health` report `last_protocol`, and sync logs a `protocol change` record when it changes.
 
+Wasm fetches that fail after RPC retries stay in a retry queue. `stats` and
+`/v1/stats` report the queue size and the lowest first-failure ledger. The
+ledger is `null` for an empty queue and whenever any queued entry has no
+recorded originating ledger, such as an entry from before migration 0009 or
+from a seed without a ledger. This avoids inferring the queue's oldest item
+from wall-clock timestamps.
+
 A seeded index resumes with `sync`; `--follow` polls after catching up. An index without a seed needs `--start-ledger`. If its next ledger is older than the RPC retention window, the loop returns an error before applying a batch. It rechecks the latest ledger before reporting `caught_up`.
 
 ### Protocol upgrades
