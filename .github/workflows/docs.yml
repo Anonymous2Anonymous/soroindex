@@ -65,7 +65,7 @@ permissions:
   contents: read
 
 env:
-  GO_VERSION: "1.27.4"
+  GO_VERSION: "1.27.5"
   # Stop setup-go from auto-switching toolchains: use exactly GO_VERSION.
   GOTOOLCHAIN: local
 
