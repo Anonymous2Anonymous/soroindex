@@ -2090,7 +2090,17 @@ GET /v1/contracts/CDYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALGRU/histo
           "source": "interface-match",
           "anomaly": null
         }
-      ]
+      ],
+      "changes": {
+        "inferred": {
+          "gained": [
+            41
+          ],
+          "lost": [
+            41
+          ]
+        }
+      }
     }
   ],
   "parser_version": "1",
