@@ -102,6 +102,8 @@ matched the digest GitHub publishes for the v30.0.1 asset.
 | `oracle_sep40.wasm` | `oracle_sep40/` | The 7 SEP-40 `PriceFeedTrait` functions with its `PriceData` struct and `Asset` union; `sep=40`. The only fixture whose SEP functions use user-defined types (`udt:Asset`, `Option<udt:PriceData>`, `Option<Vec<udt:PriceData>>`). |
 | `nft_sep50.wasm` | `nft_sep50/` | All 11 SEP-50 `NonFungibleToken` functions, `TokenID` and `Balance` as `u32`; `sep=50`. |
 | `nft_sep50_partial.wasm` | `nft_sep50_partial/` | `nft_sep50` without `approve_for_all` (10 of 11); `sep=50`. For partial-match tests. |
+| `nft_sep50_v2.wasm` | `nft_sep50_v2/` | The 11 SEP-50 functions and all six SEP-50 v0.2.0 events in 0.2.0's layouts (`approve` and `approve_for_all` as maps, new `metadata` and `batch_metadata`); `sep=50`. Self-contained, so no 0.1.0 event shape reaches its spec. Event matcher: `match` 6/6. |
+| `vault_sep56_bad_events.wasm` | `vault_sep56_bad_events/` | SEP-56's `deposit` without its `from` topic and `withdraw` with vec data instead of a map; `sep=56`. Only `deposit` and `withdraw`, which publish the events. Event matcher: `mismatch` 0/2 (`types`, `data_format`). |
 | `vault_sep56.wasm` | `vault_sep56/` | The 17 SEP-56 `TokenizedVault` functions plus all 10 SEP-41 functions for the share token; `sep=41,56`. |
 | `token_wrong_output.wasm` | `token_wrong_output/` | SEP-41 surface, `balance` returns `u128`. Matcher: `partial` 9/10, `balance` mismatched (`types`). |
 | `token_swapped_args.wasm` | `token_swapped_args/` | SEP-41 surface, `transfer(from, amount, to)`. Matcher: `partial` 9/10, `transfer` mismatched (`types`). |
@@ -130,6 +132,8 @@ stellar/stellar-protocol at commit `7a502f4a4ebdc9b6a8c2abf2509e74f8a385b77d`
 | --- | --- |
 | `oracle_sep40` | `ecosystem/sep-0040.md`, Version 0.1.0, Updated 2023-05-13 |
 | `nft_sep50`, `nft_sep50_partial` | `ecosystem/sep-0050.md`, Version 0.1.0, Updated 2025-03-10 |
+| `nft_sep50_v2` | `ecosystem/sep-0050.md`, Version 0.2.0, Updated 2026-12-11, read at commit `347763fe47` on 2026-12-20 |
+| `vault_sep56_bad_events` | `ecosystem/sep-0056.md`, Version 0.1.2, Updated 2026-11-16, read at commit `23d0cd3daa` on 2026-12-20 (deliberately wrong events) |
 | `vault_sep56` | `ecosystem/sep-0056.md`, Version 0.1.2, Updated 2026-11-16 (Final Comment Period) |
 
 **SEP-40.** The SEP writes `PriceData` and `Asset` without `pub` or derives.

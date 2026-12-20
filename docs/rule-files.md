@@ -27,6 +27,21 @@ A rule file lists the functions a SEP requires, by type. The matcher compares a 
 
 - The first type at each position is the type the SEP text names. Later types are accepted for compatibility with earlier versions of the SEP.
 
+### Events
+
+A rule file can also list the events its SEP specifies, in an optional `events` array. `rules/sep-0050.json` (SEP-50 v0.2.0) has six; two of them:
+
+```json
+"events": [
+  {"name": "transfer", "topics": [["Address"],["Address"]], "data": [["u32","u64","u128","u256"]], "data_format": "single-value"},
+  {"name": "approve",  "topics": [["Address"],["u32","u64","u128","u256"]], "data": [["Address"],["u32"]], "data_format": "map"}
+]
+```
+
+- `name` is the event's prefix topic. `topics` lists the types of the topics after it, and `data` the types of the data values, in the order the SEP gives them; each position lists the accepted types, as `inputs` does.
+- `data_format` is optional: `single-value`, `vec` or `map`, the layout `contractspecv0` records for the event. Set it when the SEP fixes the layout (a `#[contractevent]` struct in the SEP text is a map unless it says otherwise). An event with the right types in another layout is mismatched with reason `data_format`, because a reader that looks values up by key finds nothing in a vec. Leave it out when the SEP does not say; then only the types are compared.
+- Quote each event from the SEP's Events section and say so in `source`. Event matching is reported apart from functions and does not change the function `status`.
+
 [`rules/schema.json`](https://github.com/Soroban-CII/soroindex/blob/main/rules/schema.json) validates every rule file; CI runs it (`make rules-check`).
 
 ## Historical versions and `matched_version`

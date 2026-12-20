@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Add events to the SEP-50 and SEP-56 rule files, quoted from each SEP's
+  Events section. SEP-50 moves to v0.2.0 (`sep50-v0.2.0`): `transfer`, `mint`
+  and the new `metadata` carry a single value, `approve`, `approve_for_all` and
+  the new `batch_metadata` a map. SEP-56 gains `deposit` and `withdraw`
+  (`sep56-v0.1.2-r1`). Event rules take an optional `data_format`; an event with
+  the right types in another layout is mismatched with reason `data_format`.
+  New fixtures `nft_sep50_v2` (match) and `vault_sep56_bad_events` (mismatch).
+  `--recompute` now recomputes a Wasm for every rule file whose version moved:
+  it used to skip a Wasm for every SEP after the first one it was stale for
+  (#320).
 - Build the golden Wasm fixtures in a container image:
   `testdata/contracts/Dockerfile` pins `rust:1.98.1-slim-bookworm` by digest
   and checks stellar-cli 28.0.0 and Go 1.27.5 against their published SHA-256
