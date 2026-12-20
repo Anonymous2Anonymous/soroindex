@@ -1127,8 +1127,8 @@ GET /v1/contracts?implements=41&tier=inferred
   "ruleset_versions": {
     "40": "sep40-v0.1.0",
     "41": "sep41-v0.5.2",
-    "50": "sep50-v0.1.0",
-    "56": "sep56-v0.1.2"
+    "50": "sep50-v0.2.0",
+    "56": "sep56-v0.1.2-r1"
   }
 }
 ```
@@ -1255,7 +1255,7 @@ GET /v1/contracts/CDYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACHTU
       "declared": false,
       "inferred": {
         "status": "mismatch",
-        "ruleset_version": "sep50-v0.1.0",
+        "ruleset_version": "sep50-v0.2.0",
         "missing": [
           "approve_for_all",
           "get_approved",
@@ -1361,7 +1361,7 @@ GET /v1/contracts/CDYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACHTU
       "declared": false,
       "inferred": {
         "status": "mismatch",
-        "ruleset_version": "sep56-v0.1.2",
+        "ruleset_version": "sep56-v0.1.2-r1",
         "missing": [
           "convert_to_assets",
           "convert_to_shares",
@@ -1485,7 +1485,7 @@ GET /v1/contracts/CDYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPWAU
       "declared": false,
       "inferred": {
         "status": "mismatch",
-        "ruleset_version": "sep50-v0.1.0",
+        "ruleset_version": "sep50-v0.2.0",
         "missing": [
           "approve_for_all",
           "get_approved",
@@ -1591,7 +1591,7 @@ GET /v1/contracts/CDYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPWAU
       "declared": false,
       "inferred": {
         "status": "mismatch",
-        "ruleset_version": "sep56-v0.1.2",
+        "ruleset_version": "sep56-v0.1.2-r1",
         "missing": [
           "convert_to_assets",
           "convert_to_shares",
@@ -1723,7 +1723,7 @@ GET /v1/contracts/CDYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALGRU/histo
           "declared": false,
           "inferred": {
             "status": "mismatch",
-            "ruleset_version": "sep50-v0.1.0",
+            "ruleset_version": "sep50-v0.2.0",
             "missing": [
               "approve_for_all",
               "get_approved",
@@ -1829,7 +1829,7 @@ GET /v1/contracts/CDYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALGRU/histo
           "declared": false,
           "inferred": {
             "status": "mismatch",
-            "ruleset_version": "sep56-v0.1.2",
+            "ruleset_version": "sep56-v0.1.2-r1",
             "missing": [
               "convert_to_assets",
               "convert_to_shares",
@@ -1932,7 +1932,7 @@ GET /v1/contracts/CDYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALGRU/histo
           "declared": false,
           "inferred": {
             "status": "mismatch",
-            "ruleset_version": "sep50-v0.1.0",
+            "ruleset_version": "sep50-v0.2.0",
             "missing": [
               "approve_for_all",
               "get_approved",
@@ -2038,7 +2038,7 @@ GET /v1/contracts/CDYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALGRU/histo
           "declared": false,
           "inferred": {
             "status": "mismatch",
-            "ruleset_version": "sep56-v0.1.2",
+            "ruleset_version": "sep56-v0.1.2-r1",
             "missing": [
               "burn",
               "burn_from",
@@ -2201,7 +2201,7 @@ GET /v1/wasm/2cf19ac29ba8a9f53eda71c1b15a322d7704db28ed8d98d9e77ea8ce22fa5880
     },
     {
       "sep": 50,
-      "ruleset_version": "sep50-v0.1.0",
+      "ruleset_version": "sep50-v0.2.0",
       "status": "mismatch",
       "ok_count": 2,
       "missing": [
@@ -2314,7 +2314,7 @@ GET /v1/wasm/2cf19ac29ba8a9f53eda71c1b15a322d7704db28ed8d98d9e77ea8ce22fa5880
     },
     {
       "sep": 56,
-      "ruleset_version": "sep56-v0.1.2",
+      "ruleset_version": "sep56-v0.1.2-r1",
       "status": "mismatch",
       "ok_count": 8,
       "missing": [

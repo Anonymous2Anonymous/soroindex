@@ -45,9 +45,31 @@ fault fails to load instead of silently never firing.
 | `protocol` | integer | 0 | `ledgerVersion` in each ledger header until the first upgrade. 0 leaves it unset, and sync then records no protocol. |
 | `upgrades` | array of `{ledger, protocol}` | | Protocol from a ledger onward, in ascending ledger order. |
 | `undecodable_from` | integer | | From this ledger on, metadata is a `LedgerCloseMeta` arm no SDK knows, while `headerXdr` still names the protocol. |
+| `activity` | object | | Contract changes in the ledgers, below. Without it every ledger is empty. |
 | `faults` | array of faults | | Scripted failures, below. |
 | `sync_args` | array of strings | | Flags to run sync with, after `--network testnet --db <file> --rpc-url <fake>`. The fake prints the command line. |
 | `expect` | object | | The outcome `TestSyncScenarios` asserts, below. The fake ignores it. |
+
+### Activity
+
+`activity` makes ledgers carry contract changes, so sync writes contracts,
+version rows, Wasm analyses and executable references, not only
+`last_ledger`. The schedule is a function of the ledger number, so every run
+against a scenario sees the same chain. `TestSyncSurvivesSIGKILL` uses it.
+
+| Field | Meaning |
+| --- | --- |
+| `every` | One round of changes in every `every`-th ledger. |
+| `contracts` | How many contracts the rounds cycle through. Round `k` touches contract `(k-1) mod contracts`; its first round creates it and later rounds update it. |
+| `wasm` | Wasm modules, base64. Round 1 uploads all of them. |
+
+Contract `c` with `c mod 4 = 3` is a Stellar Asset Contract. With
+`c mod 4 = 2` it runs the executable reference that contract 0 owns (tag
+`fake`), which each round touching contract 0 repoints, upgrading every
+referencing contract. Any other contract runs `wasm[(c + generation) mod
+len(wasm)]`, so with two or more modules each generation upgrades it. The
+changes are in the ledger's upgrade metadata, which ingest reads like
+transaction metadata.
 
 ### Faults
 

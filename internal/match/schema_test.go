@@ -128,6 +128,9 @@ func TestRuleSchemaRejectsInvalidRuleFiles(t *testing.T) {
 		{"event missing data", func(d map[string]any) {
 			d["events"] = []any{map[string]any{"name": "transfer", "topics": []any{}}}
 		}, `/events/0: missing required property "data"`},
+		{"event data_format outside the enum", func(d map[string]any) {
+			d["events"] = []any{map[string]any{"name": "transfer", "topics": []any{}, "data": []any{}, "data_format": "tuple"}}
+		}, `/events/0/data_format: "tuple" is not one of ["single-value","vec","map"]`},
 		{"requires a SEP numbered zero", func(d map[string]any) { d["requires"] = []any{json.Number("0")} },
 			"/requires/0: 0 is less than the minimum 1"},
 	}
