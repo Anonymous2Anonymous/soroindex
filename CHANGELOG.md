@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Weight the testnet sample's strata in the by-contract declare rate and its
+  95% Wilson interval. Every stratum gives the same quota whatever its size, so
+  the pooled rate over-represented quiet strata. A simulation
+  (`TestSampleIntervalCoverage`) showed the old interval covering the true rate
+  in only 57.8% of runs when the rate differed between strata of unequal size.
+  Each sampled contract is now weighted by the contracts its stratum is
+  estimated to hold, and the interval is taken at Kish's effective sample
+  size; across nine simulated populations it covers the true rate in 94.0% to
+  100.0% of runs. The summary gains `declares_any.by_contract_weighted` and
+  per-stratum ledger and contract counts under `sample`. The committed
+  2026-10-07 testnet report is unchanged until the next run (#323).
 - Add `sep47idx diff <hashA> <hashB>`, which compares two stored Wasm: metadata
   keys, declared SEPs and anomalies, functions added, removed or changed, and the
   inferred verdict for each SEP. It reads only stored data, and `--json` sorts
