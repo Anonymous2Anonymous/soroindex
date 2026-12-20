@@ -3,8 +3,11 @@ package fakerpc
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -15,6 +18,7 @@ import (
 	"time"
 
 	"github.com/Soroban-CII/soroindex/internal/config"
+	"github.com/Soroban-CII/soroindex/internal/ingest"
 	"github.com/Soroban-CII/soroindex/internal/rpc"
 	"github.com/stellar/go-stellar-sdk/xdr"
 )
@@ -45,6 +49,9 @@ func TestParse_RejectsMalformedScenarios(t *testing.T) {
 		{"retry_after not seconds", `{"faults":[{"method":"getLedgers","calls":"1","status":429,"retry_after":"soon"}]}`, `retry_after "soon" is not a number of seconds`},
 		{"oldest_ledger on another method", `{"faults":[{"method":"getNetwork","calls":"1","oldest_ledger":5}]}`, "oldest_ledger applies to getLedgers"},
 		{"fault that changes nothing", `{"faults":[{"method":"getLedgers","calls":"1"}]}`, "fault changes nothing"},
+		{"activity without wasm", `{"activity":{"every":2,"contracts":4}}`, "activity needs every, contracts and wasm"},
+		{"activity every zero", `{"activity":{"every":0,"contracts":4,"wasm":["AGFzbQEAAAA="]}}`, "activity needs every, contracts and wasm"},
+		{"activity without contracts", `{"activity":{"every":2,"wasm":["AGFzbQEAAAA="]}}`, "activity needs every, contracts and wasm"},
 		{"min_calls unknown method", `{"expect":{"min_calls":{"getEvents":1}}}`, `expect.min_calls: unknown method "getEvents"`},
 	}
 	for _, tt := range tests {
@@ -260,6 +267,74 @@ func TestServer_LedgerMetadata(t *testing.T) {
 	var h xdr.LedgerHeaderHistoryEntry
 	if err := xdr.SafeUnmarshalBase64(undecodable.HeaderXDR, &h); err != nil || h.Header.LedgerVersion != 24 || h.Header.LedgerSeq != 8 {
 		t.Errorf("ledger 8 header = %+v, %v; want ledger 8 at protocol 24", h.Header, err)
+	}
+}
+
+// TestServer_ActivityChanges decodes the served ledgers with ingest, as sync
+// does, and checks each round against the schedule Activity documents:
+// uploads and the reference first, creations in generation 0, updates
+// after, an upgrade of every Wasm contract per generation, and nothing in
+// the ledgers between rounds.
+func TestServer_ActivityChanges(t *testing.T) {
+	mod := func(b byte) []byte { return []byte{0, 'a', 's', 'm', 1, 0, 0, 0, 0, 2, 'x', b} }
+	wasm := [][]byte{mod(1), mod(2)}
+	sc, err := json.Marshal(map[string]any{"latest_ledger": 24, "activity": map[string]any{"every": 3, "contracts": 4, "wasm": wasm}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, c, _ := serve(t, string(sc))
+	page, err := c.GetLedgers(context.Background(), rpc.LedgersRequest{StartLedger: 1, Limit: 200})
+	if err != nil {
+		t.Fatal(err)
+	}
+	hashOf := func(i int) string { h := sha256.Sum256(wasm[i%2]); return hex.EncodeToString(h[:]) }
+	var got []string
+	for _, l := range page.Ledgers {
+		var m xdr.LedgerCloseMeta
+		if err := xdr.SafeUnmarshalBase64(l.MetadataXDR, &m); err != nil {
+			t.Fatalf("ledger %d: %v", l.Sequence, err)
+		}
+		changes, err := ingest.Changes(m)
+		if err != nil {
+			t.Fatalf("ledger %d: %v", l.Sequence, err)
+		}
+		if len(changes) > 0 && l.Sequence%3 != 0 {
+			t.Errorf("ledger %d has %d changes; rounds are every 3rd ledger", l.Sequence, len(changes))
+		}
+		for _, ch := range changes {
+			d := ch.Entry.Data
+			kind := map[ingest.ChangeKind]string{ingest.Created: "created", ingest.Updated: "updated"}[ch.Kind]
+			switch {
+			case d.ContractCode != nil:
+				got = append(got, fmt.Sprintf("%d %s code %s", l.Sequence, kind, hex.EncodeToString(d.ContractCode.Hash[:])))
+			case ingest.IsExecRefKey(*d.ContractData):
+				ref, err := ingest.DecodeExecRef(*d.ContractData)
+				if err != nil {
+					t.Fatal(err)
+				}
+				got = append(got, fmt.Sprintf("%d %s ref %s", l.Sequence, kind, ref.WasmHash))
+			default:
+				in, err := ingest.DecodeInstance(*d.ContractData)
+				if err != nil {
+					t.Fatal(err)
+				}
+				got = append(got, fmt.Sprintf("%d %s %s %s %s", l.Sequence, kind, in.Kind, in.WasmHash, in.SACAsset))
+			}
+		}
+	}
+	h0, h1 := hashOf(0), hashOf(1)
+	want := []string{
+		"3 created code " + h0, "3 created code " + h1, "3 created ref " + h0, "3 created wasm " + h0 + " ",
+		"6 created wasm " + h1 + " ",
+		"9 created wasm_ref  ",
+		"12 created sac  FAKE3:GFAKE",
+		"15 updated ref " + h1, "15 updated wasm " + h1 + " ",
+		"18 updated wasm " + h0 + " ",
+		"21 updated wasm_ref  ",
+		"24 updated sac  FAKE3:GFAKE",
+	}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("changes:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
 	}
 }
 

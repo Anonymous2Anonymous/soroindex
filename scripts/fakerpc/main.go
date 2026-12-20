@@ -11,6 +11,7 @@ import (
 	"errors"
 	"flag"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"strings"
@@ -35,16 +36,22 @@ func main() {
 		}
 	}
 
-	log.Printf("fakerpc listening on %s: %s", *addr, scenario.Description)
+	// Listening before logging lets -addr name port 0: the log line then
+	// carries the port the system chose, which is how the kill-resume test
+	// finds a fake it started.
+	ln, err := net.Listen("tcp", *addr)
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("fakerpc listening on %s: %s", ln.Addr(), scenario.Description)
 	if len(scenario.SyncArgs) > 0 {
 		log.Printf("reproduce with: sep47idx sync --network testnet --db <file> --rpc-url http://<addr> %s", strings.Join(scenario.SyncArgs, " "))
 	}
 	srv := &http.Server{
-		Addr:              *addr,
 		Handler:           fakerpc.New(scenario),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
-	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+	if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Fatal(err)
 	}
 }

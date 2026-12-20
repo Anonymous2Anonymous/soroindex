@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Add `TestSyncSurvivesSIGKILL` (build tag `killresume`, `make kill-resume`),
+  run nightly by the `integration` workflow. It builds `sep47idx` and
+  `scripts/fakerpc`, kills `sync` with SIGKILL at 50 or more random moments
+  chosen from a logged seed, restarts it until it finishes, and checks every
+  table equals an uninterrupted run. `scripts/fakerpc` gains an `activity`
+  scenario field that puts Wasm uploads, contract creations, upgrades, Stellar
+  Asset Contracts and executable references in its ledgers, and logs the
+  address it bound, so `-addr 127.0.0.1:0` works (#321).
 - Add events to the SEP-50 and SEP-56 rule files, quoted from each SEP's
   Events section. SEP-50 moves to v0.2.0 (`sep50-v0.2.0`): `transfer`, `mint`
   and the new `metadata` carry a single value, `approve`, `approve_for_all` and

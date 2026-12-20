@@ -68,6 +68,14 @@ run reports them and keeps its original pass/fail conditions. MAINTAINING.md
 explains the thresholds, the artifacts and what the segmentation cannot
 prove.
 
+The nightly `integration` workflow also runs `make kill-resume`, which
+carries the `killresume` build tag because it takes minutes, not seconds. It
+builds `sep47idx` and `scripts/fakerpc`, SIGKILLs `sync` at 50 or more random
+moments, restarts it until it finishes, and compares each database with an
+uninterrupted run, table by table. The test logs its seed first; replay a
+failure with `go test -tags killresume -run TestSyncSurvivesSIGKILL
+./cmd/sep47idx -args -kill-seed=<seed>`.
+
 ## Rules for code
 
 - Treat Wasm and XDR from the network as hostile. Check every length against the bytes remaining and a limit before allocating.
