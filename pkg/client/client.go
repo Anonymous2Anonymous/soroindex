@@ -18,6 +18,9 @@ type Client struct {
 	baseURL    string
 	httpClient *http.Client
 	network    string
+	etag       string // cached ETag for conditional requests
+	cachedBody []byte // cached response body for 304 returns
+	lastEventID string // Last-Event-ID header value for upgrades stream resume
 }
 
 // Option configures the Client.
@@ -48,6 +51,23 @@ func WithNetwork(n string) Option {
 	}
 }
 
+// WithETag sets an ETag for conditional requests. The client will send
+// If-None-Match with this value on subsequent requests. If the server
+// responds with 304 Not Modified, the client returns the cached body.
+func WithETag(etag string) Option {
+	return func(c *Client) {
+		c.etag = etag
+	}
+}
+
+// WithLastEventID sets the Last-Event-ID header value for upgrades stream
+// resume. The header takes precedence over the `since` query parameter.
+func WithLastEventID(lastEventID string) Option {
+	return func(c *Client) {
+		c.lastEventID = lastEventID
+	}
+}
+
 // NewClient creates a new API client.
 // baseURL should be the root URL of the server, e.g. "http://localhost:8080".
 func NewClient(baseURL string, opts ...Option) *Client {
@@ -64,12 +84,16 @@ func NewClient(baseURL string, opts ...Option) *Client {
 }
 
 // doRequest executes an HTTP request and decodes the JSON response.
-// For non-2xx responses, it returns an APIError.
+// For non-2xx responses (except 304), it returns an APIError.
+// If the client has a cached ETag and the server returns 304, the cached
+// body is returned instead. After a successful 2xx response, the ETag and
+// body are cached for future conditional requests.
 func (c *Client) doRequest(ctx context.Context, method, path string, query url.Values, result any) error {
 	u := c.baseURL + path
 	if len(query) > 0 {
 		u += "?" + query.Encode()
 	}
+
 	req, err := http.NewRequestWithContext(ctx, method, u, nil)
 	if err != nil {
 		return err
@@ -79,6 +103,10 @@ func (c *Client) doRequest(ctx context.Context, method, path string, query url.V
 		q := req.URL.Query()
 		q.Set("network", c.network)
 		req.URL.RawQuery = q.Encode()
+	}
+	// Add If-None-Match header if the client has a cached ETag.
+	if c.etag != "" {
+		req.Header.Set("If-None-Match", c.etag)
 	}
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -91,12 +119,33 @@ func (c *Client) doRequest(ctx context.Context, method, path string, query url.V
 		return err
 	}
 
+	// Handle 304 Not Modified: return the cached body if available.
+	if resp.StatusCode == 304 {
+		if c.cachedBody != nil {
+			// Cached body is available; unmarshal it into result if possible.
+			if result != nil {
+				if err := json.Unmarshal(c.cachedBody, result); err != nil {
+					return fmt.Errorf("decode cached response: %w", err)
+				}
+			}
+			return nil
+		}
+		// No cached body; treat as an error.
+		return fmt.Errorf("HTTP %d: %s", resp.StatusCode, string(body))
+	}
+
 	if resp.StatusCode >= 400 {
 		var errResp ErrorResponse
 		if json.Unmarshal(body, &errResp) == nil && errResp.Error.Code != "" {
 			return &errResp.Error
 		}
 		return fmt.Errorf("HTTP %d: %s", resp.StatusCode, string(body))
+	}
+
+	// Cache the ETag and body for future conditional requests.
+	if resp.Header.Get("ETag") != "" {
+		c.etag = resp.Header.Get("ETag")
+		c.cachedBody = body
 	}
 
 	if result != nil {
@@ -111,14 +160,16 @@ func (c *Client) doRequest(ctx context.Context, method, path string, query url.V
 
 // ContractsFilter holds filter parameters for the contracts endpoint.
 type ContractsFilter struct {
-	Implements    []int  // AND list of SEP numbers
-	ImplementsAny []int  // OR list of SEP numbers
-	Tier          string // declared, inferred, verified, protocol
-	Kind          string // wasm, wasm_ref, sac
-	Archived      *bool  // nil = live only, true = archived only, false = live only
-	ExecRefOwner  string // filter by executable reference owner contract ID
-	Limit         int    // page size (1-500)
-	Cursor        string // opaque cursor from previous page
+	Implements    []int   // AND list of SEP numbers
+	ImplementsAny []int   // OR list of SEP numbers
+	Tier          string  // declared, inferred, verified, protocol
+	Kind          string  // wasm, wasm_ref, sac
+	Archived      *bool   // nil = live only, true = archived only, false = live only
+	ExecRefOwner  string  // filter by executable reference owner contract ID
+	Limit         int     // page size (1-500)
+	Cursor        string  // opaque cursor from previous page
+	ExpiringBefore int     // only contracts whose live_until_ledger is less than this ledger
+	IDS           []string // comma-separated contract IDs (at most 100)
 }
 
 // ContractsPage is the response from the contracts endpoint.
@@ -155,7 +206,12 @@ func (c *Client) Contracts(ctx context.Context, f ContractsFilter) (*ContractsPa
 	if f.Cursor != "" {
 		q.Set("cursor", f.Cursor)
 	}
-
+	if f.ExpiringBefore != 0 {
+		q.Set("expiring_before", fmt.Sprintf("%d", f.ExpiringBefore))
+	}
+	if len(f.IDS) > 0 {
+		q.Set("ids", strings.Join(f.IDS, ","))
+	}
 	var page ContractsPage
 	if err := c.doRequest(ctx, "GET", "/v1/contracts", q, &page); err != nil {
 		return nil, err
@@ -492,16 +548,16 @@ func (c *Client) GetHealth(ctx context.Context) (*HealthResponse, error) {
 	}
 	return &health, nil
 }
-
-// --- /v1/events/upgrades (SSE) ---
-
 // UpgradesStream streams contract version upgrade events via SSE.
 // The context controls the lifetime of the stream. Each event is sent
 // to the handler function. The handler should return quickly to avoid
 // blocking the stream. If the handler returns an error, the stream stops.
+// Since specifies the ledger number to start streaming from.
+// If the client has a Last-Event-ID set (via WithLastEventID), it will be
+// sent as a header and takes precedence over the `since` parameter.
 func (c *Client) UpgradesStream(ctx context.Context, since uint32, handler func(VersionChange) error) error {
 	q := url.Values{}
-	if since > 0 {
+	if since > 0 && c.lastEventID == "" {
 		q.Set("since", fmt.Sprintf("%d", since))
 	}
 	u := c.baseURL + "/v1/events/upgrades"
@@ -515,6 +571,9 @@ func (c *Client) UpgradesStream(ctx context.Context, since uint32, handler func(
 	req.Header.Set("Accept", "text/event-stream")
 	if c.network != "" {
 		req.Header.Set("network", c.network)
+	}
+	if c.lastEventID != "" {
+		req.Header.Set("Last-Event-ID", c.lastEventID)
 	}
 
 	resp, err := c.httpClient.Do(req)

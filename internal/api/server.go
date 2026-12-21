@@ -410,6 +410,8 @@ func (s *Server) upgradesSSE(w http.ResponseWriter, r *http.Request) {
 			if err != nil {
 				// Log error but keep connection alive.
 				slog.ErrorContext(ctx, "SSE version changes query failed", "error", err)
+				// Still flush to reset the write deadline.
+				flusher.Flush()
 				continue
 			}
 			for _, change := range changes {
