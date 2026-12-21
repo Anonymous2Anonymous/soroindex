@@ -1,0 +1,1806 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A public index of Soroban smart contracts by the SEPs they declare and the interfaces they match.">
+      
+      
+      
+        <link rel="canonical" href="https://soroban-cii.github.io/soroindex/dev/prior-art/">
+      
+      
+        <link rel="prev" href="../adoption/">
+      
+      
+        <link rel="next" href="../contributing/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Prior art - soroindex</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#prior-art" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  This is not the documentation of the latest release. It is either
+  <strong>dev</strong>, built from <code>main</code>, which can describe flags
+  and endpoints that no release has yet, or an older release.
+  <a href="../.."><strong>Read the latest release's docs.</strong></a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL(".."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="soroindex" class="md-header__button md-logo" aria-label="soroindex" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            soroindex
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Prior art
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Soroban-CII/soroindex" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Soroban-CII/soroindex
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="soroindex" class="md-nav__button md-logo" aria-label="soroindex" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    soroindex
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Soroban-CII/soroindex" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Soroban-CII/soroindex
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trust-tiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trust tiers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_sep41/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cookbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cookbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api_deprecation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-it-works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How it works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design decisions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design decisions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/trust-tiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Keep trust tiers separate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/sep47-parsing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parse declarations leniently
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/interface-matching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Match function types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/sqlite-per-network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use one SQLite file per network
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/no-wasm-execution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Never execute Wasm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/cap-85-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Track CAP-85 references
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI error catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Response schemas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contract-authors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    For contract authors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rule-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a rule file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../self-hosting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-hosting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../operating-at-scale/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operating at scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-dictionary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data dictionary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query-benchmark/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query-plans/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query plans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adoption report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prior art
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prior art
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#search-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Search method
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#projects-named-in-the-brief" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Projects named in the brief
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Projects named in the brief">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#stellarfoundrystellar-contract-platform-stellar-contract-observatory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StellarFoundry/stellar-contract-platform ("Stellar Contract Observatory")
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sorotrail-sorotrailsorotrail-sorolens-sorobeacon" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SoroTrail (sorotrail/SoroTrail, SoroLens, SoroBeacon)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#soroban-guard-npm-soroban-guard-sorobanguard-devsoroban-guard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        soroban-guard (npm soroban-guard, sorobanguard-dev/soroban-guard)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stardex-stardexhqstardex" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stardex (stardexhq/Stardex)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sierpe-sierpeprojectsierpe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sierpe (sierpeproject/sierpe)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#python-stellar-sdk-contractmetasupported_seps-stellarcnpy-stellar-base" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python stellar-sdk ContractMeta.supported_seps() (StellarCN/py-stellar-base)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#other-relevant-work-found" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Other relevant work found
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-this-project-adds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What this project adds
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_24" >
+        
+          
+          <label class="md-nav__link" for="__nav_24" id="__nav_24_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stellar Wave
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_24_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_24">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Stellar Wave
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wave/APPLICATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wave/DEMO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Demo script
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#search-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Search method
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#projects-named-in-the-brief" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Projects named in the brief
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Projects named in the brief">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#stellarfoundrystellar-contract-platform-stellar-contract-observatory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StellarFoundry/stellar-contract-platform ("Stellar Contract Observatory")
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sorotrail-sorotrailsorotrail-sorolens-sorobeacon" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SoroTrail (sorotrail/SoroTrail, SoroLens, SoroBeacon)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#soroban-guard-npm-soroban-guard-sorobanguard-devsoroban-guard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        soroban-guard (npm soroban-guard, sorobanguard-dev/soroban-guard)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stardex-stardexhqstardex" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stardex (stardexhq/Stardex)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sierpe-sierpeprojectsierpe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sierpe (sierpeproject/sierpe)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#python-stellar-sdk-contractmetasupported_seps-stellarcnpy-stellar-base" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python stellar-sdk ContractMeta.supported_seps() (StellarCN/py-stellar-base)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#other-relevant-work-found" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Other relevant work found
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-this-project-adds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What this project adds
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="prior-art">Prior art<a class="headerlink" href="#prior-art" title="Permanent link">&para;</a></h1>
+<p>Searched on 7 October 2026. This page records what already exists near this
+project and how each differs. Every entry was checked against its source code or
+README on that date, not only its description.</p>
+<p><strong>Result: no project found does network-wide SEP-47 indexing.</strong> Every tool that
+reads a contract's <code>sep</code> meta does so for one contract the user names. No tool
+answers "list every contract that declares SEP-41". The closest neighbours are
+explorers that index every contract but never read the <code>sep</code> key, and
+single-artifact inspectors that read the key but never scan the network.</p>
+<h2 id="search-method">Search method<a class="headerlink" href="#search-method" title="Permanent link">&para;</a></h2>
+<p>GitHub repository, code, and issue search for each term:</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Search</th>
+<th>Relevant result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SEP-47</code></td>
+<td>repos, issues (incl. label <code>Stellar Wave</code>)</td>
+<td>Repos: none. Issues: one open SDK issue (Beans-BV, below); no Wave issue about SEP-47 indexing.</td>
+</tr>
+<tr>
+<td><code>sep47</code></td>
+<td>repos, Wave issues</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>contractmetav0</code></td>
+<td>repos, code, Wave issues</td>
+<td>Code: 25 files across SDKs, explorers, verifiers and docs; each reads one contract or documents the section. Issues: 8, all single-contract meta parsing.</td>
+</tr>
+<tr>
+<td><code>"contract meta"</code></td>
+<td>repos, code (with <code>sep soroban</code>)</td>
+<td>Repos: Ethereum, Koinos and Everscale meta stores only. Code: no hits.</td>
+</tr>
+<tr>
+<td><code>"interface discovery"</code></td>
+<td>repos, issues</td>
+<td>Issues: SaboLabs/soroban-devkit (single-contract <code>inspect</code>), GasGuard (below).</td>
+</tr>
+<tr>
+<td><code>implements=</code></td>
+<td>code (<code>implements= soroban</code>, <code>implements=41</code>)</td>
+<td>No Soroban hits; only unrelated ANTLR grammar files.</td>
+</tr>
+<tr>
+<td><code>soroban indexer</code></td>
+<td>repos</td>
+<td>9 repos, all event or transaction indexers.</td>
+</tr>
+<tr>
+<td><code>supported_seps</code></td>
+<td>code</td>
+<td>20 files: the Python SDK, SDK compatibility matrices, one anchor table.</td>
+</tr>
+</tbody>
+</table>
+<p>The StellarExpert public API was also queried directly (below).</p>
+<h2 id="projects-named-in-the-brief">Projects named in the brief<a class="headerlink" href="#projects-named-in-the-brief" title="Permanent link">&para;</a></h2>
+<h3 id="stellarfoundrystellar-contract-platform-stellar-contract-observatory">StellarFoundry/stellar-contract-platform ("Stellar Contract Observatory")<a class="headerlink" href="#stellarfoundrystellar-contract-platform-stellar-contract-observatory" title="Permanent link">&para;</a></h3>
+<p>Rust toolkit, created 2026-09-22. Inspects <strong>one Wasm artifact</strong> offline:
+sections, <code>contractspecv0</code> interface model, interface diff and compatibility
+verdict, artifact and interface fingerprints, deployed-hash comparison. It reads
+<code>contractmetav0</code> only as build metadata, to compare two builds. It has no
+<code>sep</code> parsing, no network scan and, per its README, no live RPC transport yet.</p>
+<p><strong>Difference:</strong> single-artifact and offline. Its interface diff is related to
+how this project tracks inferred status across upgrades, but it keeps no index
+and records no declared tier.</p>
+<h3 id="sorotrail-sorotrailsorotrail-sorolens-sorobeacon">SoroTrail (sorotrail/SoroTrail, SoroLens, SoroBeacon)<a class="headerlink" href="#sorotrail-sorotrailsorotrail-sorolens-sorobeacon" title="Permanent link">&para;</a></h3>
+<p>Go contract <strong>event</strong> indexer: it stores events past RPC retention and serves
+them as JSON. SoroLens is its explorer UI and SoroBeacon its alerting layer. It
+parses Wasm only to decode event shapes from the spec
+(<code>internal/spec/wasm_parsing_test.go</code>).</p>
+<p><strong>Difference:</strong> events, not interfaces. Event indexing is a non-goal here.
+SoroTrail's retention-window handling is a useful reference for §5.9.</p>
+<h3 id="soroban-guard-npm-soroban-guard-sorobanguard-devsoroban-guard">soroban-guard (npm <code>soroban-guard</code>, sorobanguard-dev/soroban-guard)<a class="headerlink" href="#soroban-guard-npm-soroban-guard-sorobanguard-devsoroban-guard" title="Permanent link">&para;</a></h3>
+<p>Conformance test runner for <strong>one deployed SEP-41 token</strong>: <code>soroban-guard
+&lt;contract-id&gt; --format json</code>. It has 16 checks, each reported as pass, fail or
+<code>UNVERIFIABLE</code>, and three exit codes. Version 0.4.2 was published 2026-09-30.</p>
+<p><strong>Difference:</strong> it tests one contract on request. This project calls it for the
+<code>verified</code> tier (§5.13) and does not reimplement it.</p>
+<p>Not to be confused with Veritas-Vaults-Network/Soroban-Guard-Core, a static
+vulnerability analyzer that has a similar name but is unrelated.</p>
+<h3 id="stardex-stardexhqstardex">Stardex (stardexhq/Stardex)<a class="headerlink" href="#stardex-stardexhqstardex" title="Permanent link">&para;</a></h3>
+<p>Indexer and data API that records every contract event, with resumable
+ingestion and signed webhooks.</p>
+<p><strong>Difference:</strong> events and history. It reads no meta and builds no interface
+index.</p>
+<h3 id="sierpe-sierpeprojectsierpe">Sierpe (sierpeproject/sierpe)<a class="headerlink" href="#sierpe-sierpeprojectsierpe" title="Permanent link">&para;</a></h3>
+<p>Self-hosted indexer: you <strong>register</strong> your contracts and it backfills their
+event and state history into your Postgres. Its roadmap lists "contract-class
+discovery: register a wasm hash, index every contract deployed from it".</p>
+<p><strong>Difference:</strong> registration-based and event-focused. The roadmap item groups
+contracts by Wasm hash, as this project's <code>wasm</code> table does, but for event
+collection, not declared or inferred SEP support.</p>
+<h3 id="python-stellar-sdk-contractmetasupported_seps-stellarcnpy-stellar-base">Python stellar-sdk <code>ContractMeta.supported_seps()</code> (StellarCN/py-stellar-base)<a class="headerlink" href="#python-stellar-sdk-contractmetasupported_seps-stellarcnpy-stellar-base" title="Permanent link">&para;</a></h3>
+<p>Version 16.1.0, released 2026-09-03. Parses <code>sep</code> meta from <strong>one Wasm</strong>: it
+splits on <code>,</code>, strips whitespace, deduplicates in first-seen order and skips
+invalid tokens (or raises when <code>strict=True</code>).</p>
+<p><strong>Difference:</strong> a per-contract library. Three behaviours differ from this
+project's §5.2 rules, and all three are noted for the parser vectors:</p>
+<ul>
+<li><code>"041"</code> is accepted as 41 with no anomaly recorded. Here, lenient mode
+  accepts it and records <code>leading_zero</code>, and strict mode drops it.</li>
+<li><code>str.isdecimal()</code> accepts non-ASCII decimal digits, so <code>"٤١"</code>
+  (Arabic-Indic digits) parses as 41. Here it is <code>non_numeric</code>.</li>
+<li><code>str.strip()</code> removes Unicode whitespace, so <code>"41"</code> with a no-break
+  space around it parses as 41. Here only ASCII whitespace is trimmed, and
+  the token is <code>non_numeric</code>.</li>
+</ul>
+<h2 id="other-relevant-work-found">Other relevant work found<a class="headerlink" href="#other-relevant-work-found" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>What it does</th>
+<th>Why it is not this project</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>StellarExpert explorer (stellar-expert/stellar-expert-explorer, contract-wasm-interface-parser)</td>
+<td>Lists every contract on the network. The contract page parses <code>contractmetav0</code> and the spec <strong>in the browser</strong> for that one contract.</td>
+<td>The public API (<code>/explorer/public/contract</code>) has no SEP filter. <code>?sep=41</code> and <code>?search=sep</code> return the same records as no filter. Its OpenAPI document has no contract-meta query.</td>
+</tr>
+<tr>
+<td>Stellar CLI v28.1.0 (<code>stellar contract info meta</code>)</td>
+<td>Prints the meta of one contract or Wasm.</td>
+<td>One contract at a time, as CLAUDE.md §1 states.</td>
+</tr>
+<tr>
+<td>Stellar Lab (stellar/laboratory)</td>
+<td>Contract Explorer shows <code>contractmetav0</code> for one contract.</td>
+<td>One contract at a time.</td>
+</tr>
+<tr>
+<td>Soneso SDKs (Flutter, iOS/macOS, PHP, KMP), Java SDK, Beans-BV .NET SDK (open issue)</td>
+<td>SEP-46/47 meta parsing, published as SEP-0047 compatibility matrices.</td>
+<td>Libraries for one contract.</td>
+</tr>
+<tr>
+<td>ANTAPEX/Soroban-Registry</td>
+<td>Package registry. Its indexer detects every <code>createContract</code> operation (contract ID, deployer). Search uses publisher-supplied categories and source verification.</td>
+<td>Never reads <code>sep</code> meta. Classification is self-registered, a non-goal here (§1).</td>
+</tr>
+<tr>
+<td>Soroban-Smart-Block-Explorer backend</td>
+<td>Transaction and event explorer. <code>wasm-abi-extractor.ts</code> labels a contract SEP-41 when 4 of 6 export names match. That list includes <code>total_supply</code>, which is not in SEP-41.</td>
+<td>Heuristic on names only, with no types and no <code>sep</code> meta. Its <code>supported_seps</code> column belongs to an <strong>anchor</strong> table (stellar.toml), not contracts.</td>
+</tr>
+<tr>
+<td>MDTechLabs/GasGuard, issue "Contract Interface Registry"</td>
+<td>Proposes a registry where interfaces are registered, with lookup APIs.</td>
+<td>Self-registration, a non-goal here.</td>
+</tr>
+<tr>
+<td>blockchain-maxis/signet</td>
+<td>Developer profiles. It indexes contracts deployed by linked wallets and parses <code>contractmetav0</code> for build provenance.</td>
+<td>Scoped to one developer's deployments, with no SEP index.</td>
+</tr>
+<tr>
+<td>Galmanus/sorohunter</td>
+<td>Adversarial missing-auth probing by local fork simulation.</td>
+<td>Executes contracts, which this project never does.</td>
+</tr>
+<tr>
+<td>SEP-55, SEP-58 (Draft 0.6.0, updated 2026-07-15)</td>
+<td>Build verification by CI attestation (55) and build reproducibility vocabulary (58).</td>
+<td>Source and build verification are non-goals here (§1).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-this-project-adds">What this project adds<a class="headerlink" href="#what-this-project-adds" title="Permanent link">&para;</a></h2>
+<ol>
+<li>A <strong>network-wide</strong> scan: every contract and every Wasm hash, seeded from
+   Hubble and kept current from <code>getLedgers</code>.</li>
+<li>The <strong>declared</strong> tier from SEP-47 meta, with anomalies recorded rather than
+   silently dropped.</li>
+<li>An <strong>inferred</strong> tier from a typed check of <code>contractspecv0</code> against a
+   versioned rule file, which also finds contracts that match an interface
+   without declaring it.</li>
+<li>A <strong>verified</strong> tier on testnet that reuses soroban-guard.</li>
+<li>Tracking of all three across <strong>upgrades</strong>.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

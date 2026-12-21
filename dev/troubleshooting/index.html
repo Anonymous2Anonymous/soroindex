@@ -1,0 +1,1919 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A public index of Soroban smart contracts by the SEPs they declare and the interfaces they match.">
+      
+      
+      
+        <link rel="canonical" href="https://soroban-cii.github.io/soroindex/dev/troubleshooting/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Troubleshooting guide - soroindex</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#troubleshooting-guide" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  This is not the documentation of the latest release. It is either
+  <strong>dev</strong>, built from <code>main</code>, which can describe flags
+  and endpoints that no release has yet, or an older release.
+  <a href="../.."><strong>Read the latest release's docs.</strong></a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL(".."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="soroindex" class="md-header__button md-logo" aria-label="soroindex" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            soroindex
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Troubleshooting guide
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Soroban-CII/soroindex" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Soroban-CII/soroindex
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="soroindex" class="md-nav__button md-logo" aria-label="soroindex" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    soroindex
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Soroban-CII/soroindex" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Soroban-CII/soroindex
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trust-tiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trust tiers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_sep41/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cookbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cookbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api_deprecation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-it-works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How it works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design decisions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design decisions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/trust-tiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Keep trust tiers separate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/sep47-parsing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parse declarations leniently
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/interface-matching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Match function types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/sqlite-per-network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use one SQLite file per network
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/no-wasm-execution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Never execute Wasm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/cap-85-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Track CAP-85 references
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI error catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Response schemas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contract-authors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    For contract authors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rule-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a rule file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../self-hosting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-hosting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../operating-at-scale/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operating at scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-dictionary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data dictionary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query-benchmark/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query-plans/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query plans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adoption report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../prior-art/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prior art
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_24" >
+        
+          
+          <label class="md-nav__link" for="__nav_24" id="__nav_24_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stellar Wave
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_24_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_24">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Stellar Wave
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wave/APPLICATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wave/DEMO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Demo script
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#sentinel-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sentinel errors
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sentinel errors">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#errnotwasm-input-is-not-a-valid-wasm-v1-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ErrNotWasm — input is not a valid Wasm v1 module
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errtruncated-length-or-payload-ran-past-the-end-of-the-input" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ErrTruncated — length or payload ran past the end of the input
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errmalformed-bytes-are-structurally-invalid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ErrMalformed — bytes are structurally invalid
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errlimit-input-exceeded-a-configured-limit-with-detail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ErrLimit — input exceeded a configured limit, with detail
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errschematoonew-database-was-migrated-by-a-newer-binary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ErrSchemaTooNew — database was migrated by a newer binary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errschematooold-database-schema-is-older-than-this-binary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ErrSchemaTooOld — database schema is older than this binary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errnetworkmismatch-database-belongs-to-another-network" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ErrNetworkMismatch — database belongs to another network
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errnotfound-requested-row-does-not-exist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ErrNotFound — requested row does not exist
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errreadonlyuninitialized-read-only-store-has-no-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ErrReadOnlyUninitialized — read-only store has no schema
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errschematooold-duplicate-entry-see-errschematooold-above-for-completeness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ErrSchemaTooOld (duplicate entry — see ErrSchemaTooOld above) — for completeness
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errbadquery-invalid-public-query-input" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ErrBadQuery — invalid public query input
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errbadcheckpoint-invalid-ledger-checkpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ErrBadCheckpoint — invalid ledger checkpoint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errunsupportedmeta-unsupported-meta-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ErrUnsupportedMeta — unsupported meta version
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errunknownxdr-ledger-metadata-uses-xdr-this-build-cannot-decode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ErrUnknownXDR — ledger metadata uses XDR this build cannot decode
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errledgergap-ledgers-not-consecutive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ErrLedgerGap — ledgers not consecutive
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errinvalidrules-invalid-rule-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ErrInvalidRules — invalid rule file
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errunknownnetwork-unknown-network-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ErrUnknownNetwork — unknown network name
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errnotimplemented-claim-source-not-implemented" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ErrNotImplemented — claim source not implemented
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-failure-modes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common failure modes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Common failure modes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#retention-gap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retention gap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#network-mismatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Network mismatch
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#schema-version-mismatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Schema version mismatch
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rpc-on-another-network" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RPC on another network
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rate-limiting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rate limiting
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#protocol-decode-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Protocol decode errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reproducing-sync-failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reproducing sync failures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#error-catalog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Error catalog
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="troubleshooting-guide">Troubleshooting guide<a class="headerlink" href="#troubleshooting-guide" title="Permanent link">&para;</a></h1>
+<p>This page lists every sentinel error and common failure mode for soroindex, with real reproductions, exact messages, and concrete fixes.</p>
+<h2 id="sentinel-errors">Sentinel errors<a class="headerlink" href="#sentinel-errors" title="Permanent link">&para;</a></h2>
+<h3 id="errnotwasm-input-is-not-a-valid-wasm-v1-module"><code>ErrNotWasm</code> — input is not a valid Wasm v1 module<a class="headerlink" href="#errnotwasm-input-is-not-a-valid-wasm-v1-module" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>not a wasm v1 module</code></p>
+<p><strong>Reproduction:</strong> Reading a non-Wasm file as contract Wasm.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ReadCustomSections</span><span class="p">([]</span><span class="kt">byte</span><span class="p">(</span><span class="s">"not wasm data"</span><span class="p">),</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="nx">DefaultLimits</span><span class="p">)</span>
+</code></pre></div>
+<p><strong>Fix:</strong> Ensure the input bytes begin with the Wasm magic <code>\0asm</code> followed by version <code>1</code>. Use <code>ReadCustomSections</code> only on actual Wasm binaries, not arbitrary bytes.</p>
+<hr />
+<h3 id="errtruncated-length-or-payload-ran-past-the-end-of-the-input"><code>ErrTruncated</code> — length or payload ran past the end of the input<a class="headerlink" href="#errtruncated-length-or-payload-ran-past-the-end-of-the-input" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>truncated input</code></p>
+<p><strong>Reproduction:</strong> Decoding a meta section that is cut short, e.g. a Wasm file whose custom section was stripped or corrupted.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">DecodeMeta</span><span class="p">(</span><span class="nx">truncatedSection</span><span class="p">,</span><span class="w"> </span><span class="nx">DefaultLimits</span><span class="p">)</span>
+</code></pre></div>
+<p><strong>Fix:</strong> Check that the Wasm file is complete before decoding. If a section is truncated, the error will be returned — handle it gracefully rather than crashing.</p>
+<hr />
+<h3 id="errmalformed-bytes-are-structurally-invalid"><code>ErrMalformed</code> — bytes are structurally invalid<a class="headerlink" href="#errmalformed-bytes-are-structurally-invalid" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>malformed input</code></p>
+<p><strong>Reproduction:</strong> Decoding an XDR <code>SCMetaEntry</code> stream with corrupted data, or a custom section with a non-UTF-8 name.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">DecodeMeta</span><span class="p">(</span><span class="nx">malformedSection</span><span class="p">,</span><span class="w"> </span><span class="nx">DefaultLimits</span><span class="p">)</span>
+</code></pre></div>
+<p><strong>Fix:</strong> Validate input before decoding. If <code>ErrMalformed</code> is returned, the bytes cannot be trusted. Do not attempt recovery — the data is hostile untrusted input.</p>
+<hr />
+<h3 id="errlimit-input-exceeded-a-configured-limit-with-detail"><code>ErrLimit</code> — input exceeded a configured limit, with detail<a class="headerlink" href="#errlimit-input-exceeded-a-configured-limit-with-detail" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>limit exceeded: &lt;LimitName&gt;</code></p>
+<p><strong>Reproduction:</strong> Wasm file exceeds the default 1 MiB maximum, or a custom section exceeds 256 KiB, or there are more than 10,000 sections.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ReadCustomSections</span><span class="p">(</span><span class="nx">wasmBytes</span><span class="p">,</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">{</span><span class="s">"sep"</span><span class="p">},</span><span class="w"> </span><span class="nx">Limits</span><span class="p">{</span><span class="nx">MaxWasmBytes</span><span class="p">:</span><span class="w"> </span><span class="mi">1024</span><span class="p">})</span>
+</code></pre></div>
+<p><strong>Fix:</strong> Increase the relevant <code>Limits</code> value if the Wasm is legitimately large, or truncate/reject oversized input. The error type <code>*LimitError</code> matches <code>errors.Is(err, store.ErrLimit)</code> — use <code>errors.Is</code> to identify which limit was exceeded.</p>
+<hr />
+<h3 id="errschematoonew-database-was-migrated-by-a-newer-binary"><code>ErrSchemaTooNew</code> — database was migrated by a newer binary<a class="headerlink" href="#errschematoonew-database-was-migrated-by-a-newer-binary" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>database schema is newer than this binary</code></p>
+<p><strong>Reproduction:</strong> Opening a database file that was created with a newer version of soroindex.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">s</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">store</span><span class="p">.</span><span class="nx">Open</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="s">"data/mainnet.db"</span><span class="p">,</span><span class="w"> </span><span class="nx">store</span><span class="p">.</span><span class="nx">Options</span><span class="p">{</span><span class="nx">Passphrase</span><span class="p">:</span><span class="w"> </span><span class="nx">networkPassphrase</span><span class="p">})</span>
+</code></pre></div>
+<p><strong>Fix:</strong> Upgrade the binary to a newer version that knows the newer schema, or reset the database (delete it and re-run sync from scratch).</p>
+<hr />
+<h3 id="errschematooold-database-schema-is-older-than-this-binary"><code>ErrSchemaTooOld</code> — database schema is older than this binary<a class="headerlink" href="#errschematooold-database-schema-is-older-than-this-binary" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>database schema is older than this binary; run sync to migrate it</code></p>
+<p><strong>Reopening a database that was created by an older soroindex version.</strong></p>
+<div class="highlight"><pre><span></span><code><span class="nx">s</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">store</span><span class="p">.</span><span class="nx">Open</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="s">"data/mainnet.db"</span><span class="p">,</span><span class="w"> </span><span class="nx">store</span><span class="p">.</span><span class="nx">Options</span><span class="p">{</span><span class="nx">Passphrase</span><span class="p">:</span><span class="w"> </span><span class="nx">networkPassphrase</span><span class="p">})</span>
+</code></pre></div>
+<p><strong>Fix:</strong> Run <code>sep47idx sync</code> to apply pending migrations. The binary will automatically migrate the schema on first write.</p>
+<hr />
+<h3 id="errnetworkmismatch-database-belongs-to-another-network"><code>ErrNetworkMismatch</code> — database belongs to another network<a class="headerlink" href="#errnetworkmismatch-database-belongs-to-another-network" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>database network passphrase does not match</code></p>
+<p><strong>Reproduction:</strong> Opening a testnet database with a mainnet passphrase (or vice versa).</p>
+<div class="highlight"><pre><span></span><code><span class="nx">s</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">store</span><span class="p">.</span><span class="nx">Open</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="s">"data/testnet.db"</span><span class="p">,</span><span class="w"> </span><span class="nx">store</span><span class="p">.</span><span class="nx">Options</span><span class="p">{</span><span class="nx">Passphrase</span><span class="p">:</span><span class="w"> </span><span class="s">"Testbot"</span><span class="p">})</span>
+</code></pre></div>
+<p><strong>Fix:</strong> Use the correct passphrase for the database's network. The passphrase must match exactly — <code>Sepnet</code> for sepnet, <code>Testnet</code> for testnet, and the mainnet passphrase for mainnet.</p>
+<hr />
+<h3 id="errnotfound-requested-row-does-not-exist"><code>ErrNotFound</code> — requested row does not exist<a class="headerlink" href="#errnotfound-requested-row-does-not-exist" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>not found</code></p>
+<p><strong>Reproduction:</strong> Querying a contract ID that has never been indexed, or a Wasm hash that is not in the database.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">s</span><span class="p">.</span><span class="nx">Contract</span><span class="p">(</span><span class="nx">context</span><span class="p">.</span><span class="nx">Background</span><span class="p">(),</span><span class="w"> </span><span class="s">"CZ..."</span><span class="p">)</span><span class="w"> </span><span class="c1">// unknown contract</span>
+</code></pre></div>
+<p><strong>Fix:</strong> Validate that the contract exists in the index before querying. The API returns HTTP 404 with <code>{"error":{"code":"not_found","message":"not found"}}</code> for absent resources.</p>
+<hr />
+<h3 id="errreadonlyuninitialized-read-only-store-has-no-schema"><code>ErrReadOnlyUninitialized</code> — read-only store has no schema<a class="headerlink" href="#errreadonlyuninitialized-read-only-store-has-no-schema" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>database has no schema; run sync first</code></p>
+<p><strong>Reproduction:</strong> Opening a database in read-only mode that has never been synced.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">s</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">store</span><span class="p">.</span><span class="nx">Open</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="s">"data/testnet.db"</span><span class="p">,</span><span class="w"> </span><span class="nx">store</span><span class="p">.</span><span class="nx">Options</span><span class="p">{</span><span class="nx">Passphrase</span><span class="p">:</span><span class="w"> </span><span class="s">"Testnet"</span><span class="p">,</span><span class="w"> </span><span class="nx">ReadOnly</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">})</span>
+</code></pre></div>
+<p><strong>Fix:</strong> Run <code>sep47idx sync --db data/testnet.db --rpc-url &lt;url&gt; --start-ledger &lt;n&gt;</code> first to seed the database.</p>
+<hr />
+<h3 id="errschematooold-duplicate-entry-see-errschematooold-above-for-completeness"><code>ErrSchemaTooOld</code> (duplicate entry — see <code>ErrSchemaTooOld</code> above) — for completeness<a class="headerlink" href="#errschematooold-duplicate-entry-see-errschematooold-above-for-completeness" title="Permanent link">&para;</a></h3>
+<p>Already listed above. Same error, different context (read-write vs read-only open).</p>
+<hr />
+<h3 id="errbadquery-invalid-public-query-input"><code>ErrBadQuery</code> — invalid public query input<a class="headerlink" href="#errbadquery-invalid-public-query-input" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>invalid query</code></p>
+<p><strong>Reproduction:</strong> Supplying an invalid contract ID format or SEP list to an API endpoint.</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span><span class="s2">"http://localhost:8080/v1/contracts?implements=not_a_sep"</span>
+</code></pre></div>
+<p><strong>Fix:</strong> Validate query parameters before use. The API returns HTTP 400 with <code>{"error":{"code":"bad_request","message":"invalid query"}}</code> for bad input.</p>
+<hr />
+<h3 id="errbadcheckpoint-invalid-ledger-checkpoint"><code>ErrBadCheckpoint</code> — invalid ledger checkpoint<a class="headerlink" href="#errbadcheckpoint-invalid-ledger-checkpoint" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>invalid ledger checkpoint</code></p>
+<p><strong>Reproduction:</strong> Supplying a corrupted or tampered ledger checkpoint value.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">s</span><span class="p">.</span><span class="nx">SetState</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">store</span><span class="p">.</span><span class="nx">KeyLedgerCheckpoint</span><span class="p">,</span><span class="w"> </span><span class="s">"not-a-valid-checkpoint"</span><span class="p">)</span>
+</code></pre></div>
+<p><strong>Fix:</strong> Ensure the checkpoint is stored in the format <code>&lt;ledger&gt;:&lt;hash hex&gt;</code>. If the checkpoint is corrupted, clear it with <code>sep47idx sync --recompute</code> or by resetting the database.</p>
+<hr />
+<h3 id="errunsupportedmeta-unsupported-meta-version"><code>ErrUnsupportedMeta</code> — unsupported meta version<a class="headerlink" href="#errunsupportedmeta-unsupported-meta-version" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>unsupported meta version</code></p>
+<p><strong>Reproduction:</strong> Fetching a Wasm whose <code>contractmetav0</code> uses a version the parser does not handle.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">DecodeMeta</span><span class="p">(</span><span class="nx">wasmSection</span><span class="p">,</span><span class="w"> </span><span class="nx">Limits</span><span class="p">{})</span>
+</code></pre></div>
+<p><strong>Fix:</strong> Ensure the Go toolchain and <code>modernc.org/sqlite</code> version are recent enough. The meta version must match what the Soroban toolchain emits.</p>
+<hr />
+<h3 id="errunknownxdr-ledger-metadata-uses-xdr-this-build-cannot-decode"><code>ErrUnknownXDR</code> — ledger metadata uses XDR this build cannot decode<a class="headerlink" href="#errunknownxdr-ledger-metadata-uses-xdr-this-build-cannot-decode" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>ledger metadata uses XDR this build cannot decode</code></p>
+<p><strong>Reproduction:</strong> Syncing a network whose ledger format was introduced after this build's <code>go-stellar-sdk</code> version.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">decodeLedgerMeta</span><span class="p">(</span><span class="nx">data</span><span class="p">)</span>
+</code></pre></div>
+<p><strong>Fix:</strong> Update <code>github.com/stellar/go-stellar-sdk</code> to a newer version that supports the network's protocol version. Check the go-stellar-sdk changelog for the protocol version where XDR changes land.</p>
+<hr />
+<h3 id="errledgergap-ledgers-not-consecutive"><code>ErrLedgerGap</code> — ledgers not consecutive<a class="headerlink" href="#errledgergap-ledgers-not-consecutive" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>ledgers not consecutive</code></p>
+<p><strong>Reproduction:</strong> Syncing from an RPC node whose ledger history has gaps (missed ledgers).</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// This can happen when the RPC node is behind or has been reset.</span>
+</code></pre></div>
+<p><strong>Fix:</strong> Use <code>--seed</code> with a Hubble export, or ensure the RPC node has complete ledger history. The sync loop will exit with <code>ErrRetentionGap</code> if the resume point is older than the RPC's retained history.</p>
+<hr />
+<h3 id="errinvalidrules-invalid-rule-file"><code>ErrInvalidRules</code> — invalid rule file<a class="headerlink" href="#errinvalidrules-invalid-rule-file" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>invalid rule file</code></p>
+<p><strong>Reproduction:</strong> Loading a rule file that fails JSON Schema validation or has malformed content.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">LoadRules</span><span class="p">(</span><span class="nx">rules</span><span class="p">.</span><span class="nx">FS</span><span class="p">)</span><span class="w"> </span><span class="c1">// rule file doesn't match schema</span>
+</code></pre></div>
+<p><strong>Fix:</strong> Validate the rule file against <code>rules/schema.json</code>. Ensure <code>ruleset_version</code>, <code>sep</code>, <code>source</code>, <code>required</code>, and <code>optional</code> fields are correctly formatted.</p>
+<hr />
+<h3 id="errunknownnetwork-unknown-network-name"><code>ErrUnknownNetwork</code> — unknown network name<a class="headerlink" href="#errunknownnetwork-unknown-network-name" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>unknown network</code></p>
+<p><strong>Reproduction:</strong> Configuring a network name that is not <code>mainnet</code>, <code>testnet</code>, or <code>sepnet</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">cfg</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">config</span><span class="p">.</span><span class="nx">Common</span><span class="p">{</span><span class="nx">Network</span><span class="p">:</span><span class="w"> </span><span class="s">"unknownnet"</span><span class="p">}</span>
+</code></pre></div>
+<p><strong>Fix:</strong> Use only supported network names. Check the <code>--network</code> flag or <code>SEP47IDX_NETWORK</code> env var.</p>
+<hr />
+<h3 id="errnotimplemented-claim-source-not-implemented"><code>ErrNotImplemented</code> — claim source not implemented<a class="headerlink" href="#errnotimplemented-claim-source-not-implemented" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>claim source not implemented</code></p>
+<p><strong>Reproduction:</strong> Attempting to use <code>HomeDomainSource</code>, which is a stub that does not implement contract discovery.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">homeDomainSource</span><span class="p">.</span><span class="nx">Discover</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">wasm</span><span class="p">,</span><span class="w"> </span><span class="nx">contractRef</span><span class="p">)</span>
+</code></pre></div>
+<p><strong>Fix:</strong> <code>HomeDomainSource</code> is shipped as a stub with <code>NeedsInvocation() returning true</code>. It is <strong>not</strong> registered by default. If you need home domain resolution, implement a custom <code>ClaimSource</code> or wait for a future release.</p>
+<hr />
+<h2 id="common-failure-modes">Common failure modes<a class="headerlink" href="#common-failure-modes" title="Permanent link">&para;</a></h2>
+<h3 id="retention-gap">Retention gap<a class="headerlink" href="#retention-gap" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>resume point is outside RPC retention; seed or backfill the index</code></p>
+<p><strong>Cause:</strong> <code>sep47idx sync</code> resumes from <code>last_ledger + 1</code>, and that ledger is older than the oldest ledger the RPC node still retains. Sync exits 1 and writes nothing, so no ledger is skipped. The full line is <code>sep47idx sync: resume point is outside RPC retention; seed or backfill the index: last &lt;n&gt;, oldest &lt;m&gt;</code>.</p>
+<p><strong>Fix:</strong> Either:
+- Seed the index from Hubble (BigQuery) using <code>scripts/hubble-export.sql</code>, or
+- Backfill using a full archival RPC node, or
+- Start a new database with <code>--start-ledger</code> at or after the oldest retained ledger</p>
+<p><strong>Check:</strong> Run <code>sep47idx stats --network testnet</code> and verify <code>lag</code> is small (under 100 ledgers). If lag is large, you have a retention gap.</p>
+<p><strong>Reproduce:</strong> <a href="https://github.com/Soroban-CII/soroindex/blob/main/scripts/fakerpc/scenarios/retention-moved.json"><code>retention-moved.json</code></a>, below.</p>
+<hr />
+<h3 id="network-mismatch">Network mismatch<a class="headerlink" href="#network-mismatch" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>database network passphrase does not match</code></p>
+<p><strong>Reproduction:</strong> Opening a testnet database with <code>--network mainnet</code>, or the reverse. Captured on 29 November 2026 from a linux/amd64 build:</p>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>sep47idx<span class="w"> </span>stats<span class="w"> </span>--network<span class="w"> </span>mainnet<span class="w"> </span>--db<span class="w"> </span>data/testnet.db
+sep47idx<span class="w"> </span>stats:<span class="w"> </span>database<span class="w"> </span>network<span class="w"> </span>passphrase<span class="w"> </span>does<span class="w"> </span>not<span class="w"> </span>match:<span class="w"> </span>database<span class="w"> </span>is<span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="s2">"Test SDF Network ; September 2015"</span>,<span class="w"> </span>configured<span class="w"> </span>network<span class="w"> </span>is<span class="w"> </span><span class="s2">"Public Global Stellar Network ; September 2015"</span>
+</code></pre></div>
+<p><strong>Fix:</strong> Use the <code>--network</code> flag that matches the database's passphrase, or create a new database for the target network.</p>
+<hr />
+<h3 id="schema-version-mismatch">Schema version mismatch<a class="headerlink" href="#schema-version-mismatch" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>database schema is newer/older than this binary</code></p>
+<p><strong>Reproduction:</strong> Running a newer binary against an older database, or an older binary against a newer database.</p>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>sep47idx<span class="w"> </span>sync<span class="w"> </span>--db<span class="w"> </span>data/mainnet.db<span class="w"> </span>...
+sep47idx<span class="w"> </span>sync:<span class="w"> </span>database<span class="w"> </span>schema<span class="w"> </span>is<span class="w"> </span>newer<span class="w"> </span>than<span class="w"> </span>this<span class="w"> </span>binary
+<span class="c1"># or</span>
+sep47idx<span class="w"> </span>sync:<span class="w"> </span>database<span class="w"> </span>schema<span class="w"> </span>is<span class="w"> </span>older<span class="w"> </span>than<span class="w"> </span>this<span class="w"> </span>binary<span class="p">;</span><span class="w"> </span>run<span class="w"> </span>sync<span class="w"> </span>to<span class="w"> </span>migrate<span class="w"> </span>it
+</code></pre></div>
+<p><strong>Fix:</strong> Update the binary to a version that matches the database schema, or delete the database and re-sync from scratch.</p>
+<hr />
+<h3 id="rpc-on-another-network">RPC on another network<a class="headerlink" href="#rpc-on-another-network" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>RPC &lt;url&gt; serves "&lt;passphrase&gt;", not &lt;network&gt;</code></p>
+<p><strong>Reproduction:</strong> Pointing <code>sync</code> at an RPC for another network. Sync calls <code>getNetwork</code> first and stops before writing. Captured on 29 November 2026 against a local testnet RPC fixture (<code>scripts/fakerpc</code>):</p>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>sep47idx<span class="w"> </span>sync<span class="w"> </span>--network<span class="w"> </span>mainnet<span class="w"> </span>--db<span class="w"> </span>data/mainnet.db<span class="w"> </span>--rpc-url<span class="w"> </span>http://127.0.0.1:18545<span class="w"> </span>--start-ledger<span class="w"> </span><span class="m">10</span>
+sep47idx<span class="w"> </span>sync:<span class="w"> </span>RPC<span class="w"> </span>http://127.0.0.1:18545<span class="w"> </span>serves<span class="w"> </span><span class="s2">"Test SDF Network ; September 2015"</span>,<span class="w"> </span>not<span class="w"> </span>mainnet
+</code></pre></div>
+<p><strong>Fix:</strong> Point <code>SEP47IDX_RPC_URL</code> (or <code>--rpc-url</code>) at an RPC for the same network as <code>--network</code> and <code>--db</code>.</p>
+<p><strong>Reproduce:</strong> <a href="https://github.com/Soroban-CII/soroindex/blob/main/scripts/fakerpc/scenarios/wrong-passphrase.json"><code>wrong-passphrase.json</code></a>, below.</p>
+<hr />
+<h3 id="rate-limiting">Rate limiting<a class="headerlink" href="#rate-limiting" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>request limit exceeded</code> (HTTP 429)</p>
+<p><strong>Cause:</strong> <code>serve</code> was started with <code>--rate-limit &lt;n&gt;</code> and one client IP sent more than <code>n</code> requests in a minute. The limit is off (<code>0</code>) by default. A 429 response carries <code>Retry-After: 60</code>, and successful responses carry <code>RateLimit-Limit</code>, <code>RateLimit-Remaining</code> and <code>RateLimit-Reset</code> (seconds until the window ends).</p>
+<p><strong>Fix:</strong> Wait <code>Retry-After</code> seconds before retrying, or raise <code>--rate-limit</code> on the server.</p>
+<hr />
+<h3 id="protocol-decode-errors">Protocol decode errors<a class="headerlink" href="#protocol-decode-errors" title="Permanent link">&para;</a></h3>
+<p><strong>Message:</strong> <code>ledger metadata uses XDR this build cannot decode</code></p>
+<p><strong>Cause:</strong> The network moved to a protocol whose ledger metadata the pinned <code>go-stellar-sdk</code> cannot decode. Sync stops before writing the batch. The error names the ledger, the protocol and the SDK version.</p>
+<p><strong>Fix:</strong> Update <code>github.com/stellar/go-stellar-sdk</code> to a version that supports the network's protocol. Check the go-stellar-sdk CHANGES for protocol version requirements.</p>
+<p><strong>Reproduce:</strong> <a href="https://github.com/Soroban-CII/soroindex/blob/main/scripts/fakerpc/scenarios/protocol-undecodable.json"><code>protocol-undecodable.json</code></a>, below.</p>
+<hr />
+<h2 id="reproducing-sync-failures">Reproducing sync failures<a class="headerlink" href="#reproducing-sync-failures" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Soroban-CII/soroindex/blob/main/scripts/fakerpc"><code>scripts/fakerpc</code></a> serves a scripted RPC node, and each file in <a href="https://github.com/Soroban-CII/soroindex/blob/main/scripts/fakerpc/scenarios"><code>scripts/fakerpc/scenarios</code></a> scripts one failure by method and call count. The <a href="https://github.com/Soroban-CII/soroindex/blob/main/scripts/fakerpc/README.md">scenario format</a> is documented next to them. <code>TestSyncScenarios</code> runs <code>sync</code> against every scenario over real HTTP and checks the exit status, the <code>--json</code> error code and what was left in the database, so the examples below stay true.</p>
+<p>To reproduce one, start the fake with a scenario and run the command it prints:</p>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./scripts/fakerpc<span class="w"> </span>-addr<span class="w"> </span><span class="m">127</span>.0.0.1:18545<span class="w"> </span>-scenario<span class="w"> </span>scripts/fakerpc/scenarios/retention-moved.json
+$<span class="w"> </span>sep47idx<span class="w"> </span>sync<span class="w"> </span>--network<span class="w"> </span>testnet<span class="w"> </span>--db<span class="w"> </span>retention-moved.db<span class="w"> </span>--rpc-url<span class="w"> </span>http://127.0.0.1:18545<span class="w"> </span>--start-ledger<span class="w"> </span><span class="m">1</span>
+</code></pre></div>
+<p>The output below was captured on 20 December 2026 from a darwin/arm64 build, one fake per scenario. Port numbers differ per run.</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>What the node does</th>
+<th>What sync does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/Soroban-CII/soroindex/blob/main/scripts/fakerpc/scenarios/rate-limited.json"><code>rate-limited.json</code></a></td>
+<td><code>getLedgers</code> answers 429 with <code>Retry-After: 1</code>, twice</td>
+<td>waits 1s before each retry, finishes, exit 0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Soroban-CII/soroindex/blob/main/scripts/fakerpc/scenarios/server-errors.json"><code>server-errors.json</code></a></td>
+<td><code>getLatestLedger</code> answers 503, 503, 502</td>
+<td>retries with jittered backoff, finishes, exit 0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Soroban-CII/soroindex/blob/main/scripts/fakerpc/scenarios/server-errors-exhausted.json"><code>server-errors-exhausted.json</code></a></td>
+<td><code>getNetwork</code> answers 503 on every call</td>
+<td>stops after six attempts, exit 1, <code>rpc_unavailable</code>, no database created</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Soroban-CII/soroindex/blob/main/scripts/fakerpc/scenarios/timeouts.json"><code>timeouts.json</code></a></td>
+<td>two <code>getLedgers</code> responses take 5s, with <code>--rpc-timeout 250ms</code></td>
+<td>each attempt times out and is retried, exit 0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Soroban-CII/soroindex/blob/main/scripts/fakerpc/scenarios/retention-moved.json"><code>retention-moved.json</code></a></td>
+<td>prunes ledgers below 300 after sync commits 1..200</td>
+<td>keeps 1..200, will not skip 201..299, exit 1, <code>retention_gap</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/Soroban-CII/soroindex/blob/main/scripts/fakerpc/scenarios/protocol-upgrade.json"><code>protocol-upgrade.json</code></a></td>
+<td>upgrades from protocol 22 to 23 at ledger 6</td>
+<td>logs the change, records <code>last_protocol</code> 23, exit 0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Soroban-CII/soroindex/blob/main/scripts/fakerpc/scenarios/protocol-undecodable.json"><code>protocol-undecodable.json</code></a></td>
+<td>upgrades to protocol 99 at ledger 201, with metadata the pinned SDK cannot decode</td>
+<td>keeps 1..200, writes nothing of the next batch, exit 1</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Soroban-CII/soroindex/blob/main/scripts/fakerpc/scenarios/wrong-passphrase.json"><code>wrong-passphrase.json</code></a></td>
+<td>serves mainnet</td>
+<td>stops before opening the database, exit 1, <code>network_mismatch</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/Soroban-CII/soroindex/blob/main/scripts/fakerpc/scenarios/rpc-error.json"><code>rpc-error.json</code></a></td>
+<td>answers the batch fetch with JSON-RPC error -32603</td>
+<td>does not retry it, writes no ledger, exit 1, <code>internal</code></td>
+</tr>
+</tbody>
+</table>
+<p>The retries show in the JSON log on stderr. From <code>rate-limited.json</code>, the wait is the server's <code>Retry-After</code> (in nanoseconds):</p>
+<div class="highlight"><pre><span></span><code>"msg":"rpc retry","method":"getLedgers","attempt":1,"wait":1000000000,"err":"rpc http error: status 429"
+"msg":"rpc retry","method":"getLedgers","attempt":2,"wait":1000000000,"err":"rpc http error: status 429"
+</code></pre></div>
+<p>From <code>timeouts.json</code>:</p>
+<div class="highlight"><pre><span></span><code>"msg":"rpc retry","method":"getLedgers","attempt":1,"wait":143716797,"err":"Post \"http://127.0.0.1:18553\": context deadline exceeded"
+</code></pre></div>
+<p>From <code>protocol-upgrade.json</code>:</p>
+<div class="highlight"><pre><span></span><code>"msg":"protocol change","ledger":6,"from_protocol":22,"to_protocol":23
+</code></pre></div>
+<p>The final lines of the failing scenarios:</p>
+<div class="highlight"><pre><span></span><code># server-errors-exhausted.json
+sep47idx sync: getNetwork: getNetwork: rpc http error: status 503
+# retention-moved.json
+sep47idx sync: resume point is outside RPC retention; seed or backfill the index: last 200, oldest 300
+# protocol-undecodable.json
+sep47idx sync: ledger metadata uses XDR this build cannot decode: ledger 201, protocol 99: upgrade github.com/stellar/go-stellar-sdk (pinned v0.8.0) to a version that supports protocol 99: union LedgerCloseMeta has invalid V (int32) switch value '99'
+# wrong-passphrase.json
+sep47idx sync: RPC http://127.0.0.1:18554 serves "Public Global Stellar Network ; September 2015", not testnet
+# rpc-error.json
+sep47idx sync: getLedgers from 1: getLedgers: rpc error -32603: scripted internal error
+</code></pre></div>
+<hr />
+<h2 id="error-catalog">Error catalog<a class="headerlink" href="#error-catalog" title="Permanent link">&para;</a></h2>
+<p>Every CLI failure has a stable code. The <a href="../errors/">CLI error catalog</a> is generated from <code>internal/clierr</code>, so it always matches the binary: it lists each code, its exit status and the sentinel error it maps from. The HTTP API uses the codes <code>not_found</code>, <code>bad_request</code>, <code>rate_limited</code> and <code>internal</code>, in <code>{"error":{"code":"...","message":"..."}}</code>.</p>
+<p><code>/v1/health</code> reports <code>lag</code> (<code>latest_ledger - last_ledger</code>). A lag that keeps growing means sync is stopped or slower than the network. Read the sync log for the reason.</p>
+<hr />
+<p><strong>Need more help?</strong> Open a GitHub issue or ask on the Stellar developer community.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

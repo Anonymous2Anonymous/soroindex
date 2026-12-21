@@ -1,0 +1,2067 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A public index of Soroban smart contracts by the SEPs they declare and the interfaces they match.">
+      
+      
+      
+        <link rel="canonical" href="https://soroban-cii.github.io/soroindex/dev/wave/APPLICATION/">
+      
+      
+        <link rel="prev" href="../../contributing/">
+      
+      
+        <link rel="next" href="../DEMO/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Application - soroindex</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#stellar-wave-application" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  This is not the documentation of the latest release. It is either
+  <strong>dev</strong>, built from <code>main</code>, which can describe flags
+  and endpoints that no release has yet, or an older release.
+  <a href="../../.."><strong>Read the latest release's docs.</strong></a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="soroindex" class="md-header__button md-logo" aria-label="soroindex" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            soroindex
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Application
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Soroban-CII/soroindex" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Soroban-CII/soroindex
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="soroindex" class="md-nav__button md-logo" aria-label="soroindex" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    soroindex
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Soroban-CII/soroindex" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Soroban-CII/soroindex
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../trust-tiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trust tiers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial_sep41/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cookbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cookbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api_deprecation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how-it-works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How it works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design decisions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design decisions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/trust-tiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Keep trust tiers separate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/sep47-parsing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parse declarations leniently
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/interface-matching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Match function types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/sqlite-per-network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use one SQLite file per network
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/no-wasm-execution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Never execute Wasm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/cap-85-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Track CAP-85 references
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI error catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../schemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Response schemas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contract-authors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    For contract authors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../rule-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a rule file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../self-hosting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-hosting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operating-at-scale/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operating at scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../data-dictionary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data dictionary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../query-benchmark/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../query-plans/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query plans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adoption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adoption report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../prior-art/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prior art
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_24" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_24" id="__nav_24_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stellar Wave
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_24_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_24">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Stellar Wave
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#project-description" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Project description
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#built-and-planned" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Built and planned
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#links-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Links checklist
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#planned-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Planned issues
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Planned issues">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        api
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cli
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#docs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        docs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#parser" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        parser
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reports
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        security
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#store" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        store
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sync" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sync
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tooling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tooling
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#operator-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Operator checklist
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DEMO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Demo script
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#project-description" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Project description
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#built-and-planned" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Built and planned
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#links-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Links checklist
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#planned-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Planned issues
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Planned issues">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        api
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cli
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#docs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        docs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#parser" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        parser
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reports
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        security
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#store" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        store
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sync" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sync
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tooling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tooling
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#operator-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Operator checklist
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="stellar-wave-application">Stellar Wave application<a class="headerlink" href="#stellar-wave-application" title="Permanent link">&para;</a></h1>
+<p>Updated 9 November 2026 for the <a href="https://www.drips.network/wave/stellar">Stellar Wave program</a>. This replaces the 9 October draft, which predated the public release.</p>
+<h2 id="project-description">Project description<a class="headerlink" href="#project-description" title="Permanent link">&para;</a></h2>
+<p><strong>soroindex</strong> (<a href="https://github.com/Soroban-CII/soroindex">Soroban-CII/soroindex</a>) is a public index of Soroban smart contracts. It records the SEPs each contract declares, the interfaces it matches, and how both change across upgrades. SEP-47 metadata can be read one contract at a time. The index answers network-wide questions: which contracts declare SEP-41, which actually match its typed interface, and how those facts change across observed upgrades, including CAP-85 executable references.</p>
+<p>The dated 7 October 2026 census covered 156,173 mainnet contracts. 13 of 2,178 live Wasm hashes (0.60%) declared any SEP. 120 hashes (1,141 contracts) matched SEP-41, and 109 matching hashes declared nothing.</p>
+<p>Go parsers inspect Wasm without executing it, SQLite stores versioned claims, and a read-only HTTP API and CLI expose the results. Declarations and interface matches carry separate trust tiers. A verified tier is reserved for future testnet conformance work and is not a security audit.</p>
+<h2 id="built-and-planned">Built and planned<a class="headerlink" href="#built-and-planned" title="Permanent link">&para;</a></h2>
+<p><strong>Built and tested on <code>main</code>:</strong>
+- bounded SEP-47 metadata and spec parsing (four fuzz targets);
+- versioned SEP-41 interface matching;
+- the Phase 0 census and report;
+- idempotent seeding;
+- incremental ledger sync, including Protocol 30 ledgers, with retention-gap detection;
+- CAP-85 reference fan-out, archival handling and history;
+- a read-only API with pagination and rate limits;
+- the CLI: <code>query</code> (including CSV export), <code>gap</code>, <code>contract</code>, <code>wasm</code> (naming missing and mismatched functions), <code>stats</code> (with an optional <code>--lag</code> sync check), <code>serve</code> and <code>sync</code>;
+- a non-root static Docker image, measured at 27,772,533 bytes;
+- a tag-triggered release workflow that drafts releases and pushes a GHCR image.</p>
+<p><strong>Published:</strong>
+- the <a href="https://github.com/Soroban-CII/soroindex/releases/tag/v0.1.0">v0.1.0 release</a> on 9 November 2026: four static archives with <code>SHA256SUMS</code> and <code>BUILD.json</code>, built from <code>3abe5a3</code>;
+- the <a href="https://soroban-cii.github.io/soroindex/">documentation site</a>, on GitHub Pages.</p>
+<p><strong>Not claimed:</strong>
+- No container image is published yet. The release workflow can push one on request.
+- No hosted API.
+- No demo video yet.
+- The verified tier is deferred, because measured declaration adoption is below the 1% gate in CLAUDE.md.
+- The deployed-fixture upgrade check was waived by the operator. Offline tests cover upgrades.</p>
+<h2 id="links-checklist">Links checklist<a class="headerlink" href="#links-checklist" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Link</th>
+<th>Status on 9 November 2026</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Repository</td>
+<td><a href="https://github.com/Soroban-CII/soroindex">Soroban-CII/soroindex</a></td>
+<td>Public. CI (<code>lint</code>, <code>test</code>, <code>fuzz-smoke</code>, <code>build</code>), security and docs workflows green on <code>main</code>.</td>
+</tr>
+<tr>
+<td>Docs</td>
+<td><a href="https://soroban-cii.github.io/soroindex/">soroban-cii.github.io/soroindex</a></td>
+<td>Deployed by the <code>docs</code> workflow.</td>
+</tr>
+<tr>
+<td>Release</td>
+<td><a href="https://github.com/Soroban-CII/soroindex/releases/tag/v0.1.0">v0.1.0</a></td>
+<td>Published. Asset digests match the local build.</td>
+</tr>
+<tr>
+<td>Adoption report</td>
+<td><a href="https://github.com/Soroban-CII/soroindex/blob/main/report/ADOPTION.md">report/ADOPTION.md</a></td>
+<td>Census of 7 October 2026.</td>
+</tr>
+<tr>
+<td>Issues</td>
+<td><a href="https://github.com/Soroban-CII/soroindex/issues?q=is%3Aopen+label%3A%22Stellar+Wave%22">Stellar Wave issues</a></td>
+<td>145 open issues worth 25,000 points. 21 issues were closed between 8 and 9 November 2026, each with evidence.</td>
+</tr>
+<tr>
+<td>Docker image</td>
+<td><code>ghcr.io/soroban-cii/soroindex:v0.1.0</code></td>
+<td>Not yet published. Actions → release → Run workflow with <code>v0.1.0</code>, then make the package public.</td>
+</tr>
+<tr>
+<td>Demo video</td>
+<td>none yet</td>
+<td>The operator records <a href="../DEMO/">the demo</a>.</td>
+</tr>
+<tr>
+<td>Live API</td>
+<td>none</td>
+<td>Hosting is optional and absent.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="planned-issues">Planned issues<a class="headerlink" href="#planned-issues" title="Permanent link">&para;</a></h2>
+<p>Generated from <a href="https://github.com/Soroban-CII/soroindex/blob/main/scripts/wave-issues.json"><code>scripts/wave-issues.json</code></a>, the list <code>scripts/create-issues.sh</code> validates. All 145 issues are open on GitHub with the <code>Stellar Wave</code> label, a <code>complexity:*</code> label that sets their points, and an <code>area:*</code> label. They total <strong>25,000 points</strong>: 95 high × 200, 20 medium × 150 and 30 trivial × 100. Each body has a description, why it matters, checkbox acceptance criteria, implementation guidance with file pointers, and its complexity and points.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th style="text-align: right;">Issues</th>
+<th>Trivial / medium / high</th>
+<th style="text-align: right;">Points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>api</td>
+<td style="text-align: right;">19</td>
+<td>0 / 4 / 15</td>
+<td style="text-align: right;">3,600</td>
+</tr>
+<tr>
+<td>cli</td>
+<td style="text-align: right;">15</td>
+<td>6 / 0 / 9</td>
+<td style="text-align: right;">2,400</td>
+</tr>
+<tr>
+<td>docs</td>
+<td style="text-align: right;">21</td>
+<td>13 / 6 / 2</td>
+<td style="text-align: right;">2,600</td>
+</tr>
+<tr>
+<td>parser</td>
+<td style="text-align: right;">18</td>
+<td>5 / 2 / 11</td>
+<td style="text-align: right;">3,000</td>
+</tr>
+<tr>
+<td>reports</td>
+<td style="text-align: right;">9</td>
+<td>0 / 0 / 9</td>
+<td style="text-align: right;">1,800</td>
+</tr>
+<tr>
+<td>rules</td>
+<td style="text-align: right;">12</td>
+<td>1 / 1 / 10</td>
+<td style="text-align: right;">2,250</td>
+</tr>
+<tr>
+<td>security</td>
+<td style="text-align: right;">6</td>
+<td>0 / 0 / 6</td>
+<td style="text-align: right;">1,200</td>
+</tr>
+<tr>
+<td>store</td>
+<td style="text-align: right;">10</td>
+<td>0 / 0 / 10</td>
+<td style="text-align: right;">2,000</td>
+</tr>
+<tr>
+<td>sync</td>
+<td style="text-align: right;">17</td>
+<td>0 / 2 / 15</td>
+<td style="text-align: right;">3,300</td>
+</tr>
+<tr>
+<td>tooling</td>
+<td style="text-align: right;">18</td>
+<td>5 / 5 / 8</td>
+<td style="text-align: right;">2,850</td>
+</tr>
+</tbody>
+</table>
+<h3 id="api">api<a class="headerlink" href="#api" title="Permanent link">&para;</a></h3>
+<ul>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/15">#15</a> docs(api): publish validated OpenAPI 3.1 specification — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/40">#40</a> feat(api): propose declared and inferred disagreement filters — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/41">#41</a> feat(api): propose historical ledger query filters — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/42">#42</a> test(api): exercise concurrent WAL readers during sync — medium, 150 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/101">#101</a> feat(api): serve several networks from one process — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/104">#104</a> feat(api): ETag and If-None-Match on every GET endpoint — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/105">#105</a> feat(api): request IDs, access logs and a Prometheus-text /metrics endpoint — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/106">#106</a> test(api): fuzz every query-parameter parser — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/107">#107</a> feat(api): versioned, tamper-evident cursors with stable ordering during sync — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/108">#108</a> feat(api): archived and executable-reference filters for /v1/contracts — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/109">#109</a> feat(api): Server-Sent Events stream of contract upgrades — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/111">#111</a> feat(pkg): typed Go client for the /v1 API — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/112">#112</a> test(api): golden response snapshots for every endpoint — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/113">#113</a> feat(api): toolchain statistics endpoint — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/114">#114</a> feat(api): bulk contract lookup — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/144">#144</a> test(e2e): offline end-to-end test of sync, serve and every endpoint — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/148">#148</a> feat(api): configurable CORS allowed origins — medium, 150 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/150">#150</a> feat(api): gzip response compression — medium, 150 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/151">#151</a> feat(api): rate-limit response headers — medium, 150 points</li>
+</ul>
+<h3 id="cli">cli<a class="headerlink" href="#cli" title="Permanent link">&para;</a></h3>
+<ul>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/17">#17</a> feat(cli): decide and implement query exit codes for empty results — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/43">#43</a> feat(cli): show interface evidence in contract output — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/115">#115</a> feat(cli): inspect a local Wasm file without a database — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/116">#116</a> feat(cli): doctor command for index and environment checks — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/117">#117</a> feat(cli): export the index as a CSV bundle with a manifest — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/118">#118</a> feat(cli): diff two Wasm hashes — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/119">#119</a> feat(cli): configuration file support for every command — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/120">#120</a> feat(cli): a GitHub Action that checks a contract's declared SEPs — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/121">#121</a> feat(cli): machine-readable errors and a documented error catalog — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/122">#122</a> feat(cli): outreach report for undeclared interfaces — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/123">#123</a> feat(cli): validate a seed file against the RPC before syncing — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/155">#155</a> feat(cli): version --json — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/159">#159</a> test(config): every flag overrides its environment variable — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/164">#164</a> feat(cli): --version flag as an alias for version — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/176">#176</a> test(cli): every command accepts -h — trivial, 100 points</li>
+</ul>
+<h3 id="docs">docs<a class="headerlink" href="#docs" title="Permanent link">&para;</a></h3>
+<ul>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/30">#30</a> docs(phase0): chart declared versus inferred adoption — medium, 150 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/31">#31</a> feat(phase0): retain dated adoption snapshots and trends — medium, 150 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/47">#47</a> docs(api): add a typed Python client example — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/48">#48</a> docs(api): add a browser client with pagination and tier labels — medium, 150 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/142">#142</a> docs: end-to-end tutorial "find every SEP-41 token" — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/143">#143</a> docs: troubleshooting guide for every error — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/146">#146</a> docs: architecture page with diagrams — medium, 150 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/149">#149</a> docs(api): /v1 compatibility and deprecation policy — medium, 150 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/152">#152</a> docs(self-hosting): systemd units for sync and serve — medium, 150 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/153">#153</a> docs(changelog): add Unreleased entries for post-release features — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/154">#154</a> docs(repo): move internal stage reports to docs/archive — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/157">#157</a> chore(repo): add CITATION.cff — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/163">#163</a> docs(api): error code table — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/165">#165</a> docs: FAQ page — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/169">#169</a> docs(contributing): document the release workflow for maintainers — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/170">#170</a> docs(cli): capture a real stats --lag run — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/171">#171</a> docs(mkdocs): add the changelog to the docs site — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/172">#172</a> docs(api): capture real error responses — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/175">#175</a> docs(contract-authors): multi-crate projects — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/177">#177</a> docs(api): document cursor lifetime — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/178">#178</a> docs(trust-tiers): worked example of the undeclared gap — trivial, 100 points</li>
+</ul>
+<h3 id="parser">parser<a class="headerlink" href="#parser" title="Permanent link">&para;</a></h3>
+<ul>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/23">#23</a> test(sepmeta): add Unicode whitespace boundary vectors — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/24">#24</a> test(sepmeta): seed fuzzing with real mainnet custom sections — medium, 150 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/39">#39</a> test(sepmeta): add nested UDT and union spec vectors — medium, 150 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/59">#59</a> feat(sepmeta): decode contract event specs and expose Events() — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/60">#60</a> feat(sepmeta): resolve user-defined types into a type table — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/61">#61</a> feat(sepmeta): decode contractenvmetav0 and record each Wasm's interface version — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/62">#62</a> feat(sepmeta): read custom sections from an io.ReaderAt with bounded memory — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/63">#63</a> test(sepmeta): cross-implementation conformance suite against stellar-cli and py-stellar-sdk — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/64">#64</a> test(sepmeta): structure-aware fuzzing for SCMetaEntry and ScSpecEntry streams — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/65">#65</a> perf(sepmeta): benchmark suite with allocation budgets enforced in CI — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/66">#66</a> test(fixtures): add a SEP-40 oracle consumer fixture contract — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/67">#67</a> test(fixtures): add a SEP-50 non-fungible token fixture contract — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/68">#68</a> test(fixtures): add a SEP-56 tokenized vault fixture contract — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/69">#69</a> test(fixtures): add negative token fixtures for matcher edge cases — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/160">#160</a> test(sepmeta): runnable example for Functions — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/161">#161</a> test(sepmeta): runnable example for handling ErrLimit — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/166">#166</a> test(sepmeta): vectors for ASCII control whitespace around tokens — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/167">#167</a> test(sepmeta): vectors for the six-digit boundary — trivial, 100 points</li>
+</ul>
+<h3 id="reports">reports<a class="headerlink" href="#reports" title="Permanent link">&para;</a></h3>
+<ul>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/124">#124</a> feat(phase0): toolchain census and declaration rate by SDK version — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/125">#125</a> feat(phase0): factory deployment analysis — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/126">#126</a> feat(phase0): declared-versus-inferred disagreement section — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/127">#127</a> feat(phase0): automate the Hubble census with a cost guard — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/128">#128</a> feat(phase0): full testnet census across the retention window — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/129">#129</a> feat(docs): static adoption page generated from an index — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/130">#130</a> feat(phase0): Wasm age cohorts — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/131">#131</a> feat(phase0): CAP-85 executable-reference report — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/132">#132</a> ci(phase0): monthly adoption report automation — high, 200 points</li>
+</ul>
+<h3 id="rules">rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h3>
+<ul>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/20">#20</a> feat(rules): add reviewed SEP-40 oracle consumer rules — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/21">#21</a> feat(rules): add reviewed SEP-50 non-fungible tokens rules — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/22">#22</a> feat(rules): add reviewed SEP-56 tokenized vaults rules — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/71">#71</a> feat(rules): match event specs in rule files, starting with SEP-41 — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/72">#72</a> feat(match): structural matching for user-defined types — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/73">#73</a> feat(match): composite rules — a SEP-56 vault requires a SEP-41 share interface — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/74">#74</a> test(match): property and fuzz tests for the matcher — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/75">#75</a> feat(rules): draft a rule file from a SEP's Rust trait definition — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/77">#77</a> feat(match): report extra functions and interface coverage per Wasm — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/78">#78</a> feat(rules): keep historical SEP-41 rulesets and report which version a Wasm matches — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/145">#145</a> docs(rules): calibrate the partial threshold from census data — medium, 150 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/162">#162</a> test(match): runnable example for Match — trivial, 100 points</li>
+</ul>
+<h3 id="security">security<a class="headerlink" href="#security" title="Permanent link">&para;</a></h3>
+<ul>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/82">#82</a> feat(ingest): verify fetched code against its ledger key hash — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/95">#95</a> feat(rpc): authenticated RPC providers without logging secrets — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/110">#110</a> feat(api): HTTP server hardening with timeouts, header limits and slow-client tests — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/139">#139</a> feat(security): configurable Wasm and XDR limits with validated bounds — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/140">#140</a> test(security): bound RPC response sizes and JSON decoding — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/141">#141</a> docs(security): threat model — high, 200 points</li>
+</ul>
+<h3 id="store">store<a class="headerlink" href="#store" title="Permanent link">&para;</a></h3>
+<ul>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/76">#76</a> feat(store): record each rule file's SHA-256 with every interface match — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/84">#84</a> test(store): fault-injection harness that fails every write point — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/93">#93</a> feat(store): track live_until_ledger and expose entries close to archival — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/96">#96</a> feat(cli): migration status and dry run with checksums — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/97">#97</a> test(store): upgrade-path harness across every historical migration — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/98">#98</a> test(store): query-plan regression tests for every API query — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/99">#99</a> perf(store): 10M-claim benchmark and materialization decision record — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/100">#100</a> feat(cli): maintenance command for ANALYZE, vacuum and integrity checks — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/102">#102</a> feat(store): data-quality checker against the RPC — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/103">#103</a> feat(store): publish nightly read-only database snapshots — high, 200 points</li>
+</ul>
+<h3 id="sync">sync<a class="headerlink" href="#sync" title="Permanent link">&para;</a></h3>
+<ul>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/28">#28</a> feat(ingest): implement data-lake BackfillSource — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/29">#29</a> feat(rpc): fail over across network-verified providers — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/44">#44</a> feat(store): add a consistent online backup command — medium, 150 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/45">#45</a> feat(sync): expose throughput and RPC retry metrics — medium, 150 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/46">#46</a> feat(ingest): stream large seed CSV inputs in bounded batches — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/79">#79</a> feat(sync): detect a testnet reset and refuse to continue — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/80">#80</a> feat(sync): record ledger protocol versions and fail clearly on unknown XDR — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/81">#81</a> feat(ingest): fetch Wasm in parallel with a bounded worker pool and ordered commits — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/83">#83</a> test(sync): property-based replay over random fact sequences — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/86">#86</a> feat(config): futurenet network support — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/87">#87</a> perf(sync): throughput benchmark on a recorded ledger corpus — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/88">#88</a> test(ingest): record a corpus of real testnet ledgers covering every change type — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/89">#89</a> test(ingest): fuzz change extraction over mutated LedgerCloseMeta — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/90">#90</a> feat(ingest): retry queue for Wasm whose fetch failed — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/91">#91</a> feat(sync): optional cross-provider ledger-hash verification — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/92">#92</a> feat(sync): --stop-ledger for bounded, reproducible replays — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/94">#94</a> feat(ingest): record transaction provenance for creations and upgrades — high, 200 points</li>
+</ul>
+<h3 id="tooling">tooling<a class="headerlink" href="#tooling" title="Permanent link">&para;</a></h3>
+<ul>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/49">#49</a> ci(repo): produce release SBOM and signed provenance — medium, 150 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/50">#50</a> ci(repo): build and smoke-test arm64 container images — medium, 150 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/51">#51</a> ci(repo): test the declared Go language floor — medium, 150 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/52">#52</a> ci(repo): propose reviewed dependency patch automation — medium, 150 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/70">#70</a> ci(fixtures): verify golden Wasm reproduce from their Rust sources — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/85">#85</a> ci(sync): nightly read-only mainnet follow job — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/133">#133</a> ci(repo): verify tagged release builds are reproducible — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/134">#134</a> ci(repo): nightly long fuzz runs with corpus caching — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/135">#135</a> ci(repo): coverage reporting with per-package thresholds — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/136">#136</a> ci(repo): OpenSSF Scorecard and fixes for its findings — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/137">#137</a> feat(deploy): docker-compose stack for sync and serve — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/138">#138</a> test(sync): 24-hour testnet soak run with lag and memory limits — high, 200 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/147">#147</a> ci(release): preflight GHCR permissions and document package setup — medium, 150 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/156">#156</a> build(make): add a make check target — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/158">#158</a> chore(repo): add .editorconfig — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/168">#168</a> build(make): add a make vuln target — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/173">#173</a> chore(repo): add CODEOWNERS for rules and migrations — trivial, 100 points</li>
+<li><a href="https://github.com/Soroban-CII/soroindex/issues/174">#174</a> chore(repo): add .gitattributes for binary fixtures and generated reports — trivial, 100 points</li>
+</ul>
+<h2 id="operator-checklist">Operator checklist<a class="headerlink" href="#operator-checklist" title="Permanent link">&para;</a></h2>
+<p>Done on 9 November 2026:
+- The Wave backlog was published: 145 issues (#15–#178 range) worth 25,000 points, created and re-styled on 16 November 2026.
+- <code>main</code> is protected.
+- Topics and the website are set.</p>
+<p>Remaining:
+1. Confirm private vulnerability reporting is enabled: https://github.com/Soroban-CII/soroindex/security/advisories/new should show a report form.
+2. Publish the image: Actions → release → Run workflow with <code>v0.1.0</code>, then set the GHCR package to public.
+3. Record the demo from <a href="../DEMO/">DEMO.md</a> and add its public URL above.
+4. Recheck the approved-repository list, then submit from the operator's account. The agent does not submit or operate that account.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,2002 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A public index of Soroban smart contracts by the SEPs they declare and the interfaces they match.">
+      
+      
+      
+        <link rel="canonical" href="https://soroban-cii.github.io/soroindex/dev/operating-at-scale/">
+      
+      
+        <link rel="prev" href="../self-hosting/">
+      
+      
+        <link rel="next" href="../data-dictionary/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Operating at scale - soroindex</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#operating-at-scale" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  This is not the documentation of the latest release. It is either
+  <strong>dev</strong>, built from <code>main</code>, which can describe flags
+  and endpoints that no release has yet, or an older release.
+  <a href="../.."><strong>Read the latest release's docs.</strong></a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL(".."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="soroindex" class="md-header__button md-logo" aria-label="soroindex" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            soroindex
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Operating at scale
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Soroban-CII/soroindex" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Soroban-CII/soroindex
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="soroindex" class="md-nav__button md-logo" aria-label="soroindex" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    soroindex
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Soroban-CII/soroindex" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Soroban-CII/soroindex
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trust-tiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trust tiers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_sep41/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cookbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cookbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api_deprecation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-it-works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How it works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design decisions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design decisions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/trust-tiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Keep trust tiers separate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/sep47-parsing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parse declarations leniently
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/interface-matching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Match function types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/sqlite-per-network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use one SQLite file per network
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/no-wasm-execution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Never execute Wasm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/cap-85-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Track CAP-85 references
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI error catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Response schemas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contract-authors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    For contract authors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rule-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a rule file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../self-hosting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-hosting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operating at scale
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operating at scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        At a glance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-these-numbers-were-measured" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How these numbers were measured
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-census-population" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The census population
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#seeding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Seeding
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#following" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Following
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catching-up-after-downtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Catching up after downtime
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#backups-and-maintenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backups and maintenance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api-load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API load
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#advice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Advice
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-dictionary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data dictionary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query-benchmark/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query-plans/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query plans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adoption report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../prior-art/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prior art
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_24" >
+        
+          
+          <label class="md-nav__link" for="__nav_24" id="__nav_24_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stellar Wave
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_24_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_24">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Stellar Wave
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wave/APPLICATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wave/DEMO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Demo script
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        At a glance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-these-numbers-were-measured" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How these numbers were measured
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-census-population" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The census population
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#seeding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Seeding
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#following" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Following
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catching-up-after-downtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Catching up after downtime
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#backups-and-maintenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backups and maintenance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api-load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API load
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#advice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Advice
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="operating-at-scale">Operating at scale<a class="headerlink" href="#operating-at-scale" title="Permanent link">&para;</a></h1>
+<p>What a full mainnet index costs in time, disk, memory, RPC requests and bandwidth, so you can size a machine and an RPC plan before you start. It covers seeding, following, catching up, backups and API load, and ends with the advice that follows from the numbers.</p>
+<p>Every number on this page comes from a run on 19 December 2026 listed under <a href="#how-these-numbers-were-measured">how these numbers were measured</a>. Mainnet grows every day, and providers differ: re-measure with your own hardware and provider before you commit to a plan.</p>
+<h2 id="at-a-glance">At a glance<a class="headerlink" href="#at-a-glance" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Wall time</th>
+<th>RPC requests</th>
+<th>Received from RPC</th>
+<th>Peak memory</th>
+<th>Disk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List every mainnet contract from the history archive</td>
+<td>15 min 46 s</td>
+<td>none (5.02 GB from the archive)</td>
+<td>none</td>
+<td>301 MB</td>
+<td>23.8 MB CSV</td>
+</tr>
+<tr>
+<td>Seed all 179,144 contracts into a new database</td>
+<td>2 min 27 s</td>
+<td>1,786</td>
+<td>81.4 MB</td>
+<td>102 MB</td>
+<td>116.8 MB database</td>
+</tr>
+<tr>
+<td>Follow mainnet, first 31 minutes</td>
+<td>live, lag 0 to 1 ledger</td>
+<td>1,308</td>
+<td>429.7 MB</td>
+<td>78 MB</td>
+<td>+8 KiB (and 4.1 MB of WAL)</td>
+</tr>
+<tr>
+<td>Catch up a 100-ledger gap</td>
+<td>11.0 s</td>
+<td>5</td>
+<td>28.2 MB</td>
+<td>702 MB</td>
+<td>0.26 MB new database</td>
+</tr>
+<tr>
+<td>Back up the seeded database</td>
+<td>0.79 s</td>
+<td>none</td>
+<td>none</td>
+<td>30 MB</td>
+<td>110.7 MB snapshot</td>
+</tr>
+<tr>
+<td><code>maintenance</code> on the snapshot</td>
+<td>0.92 s</td>
+<td>none</td>
+<td>none</td>
+<td>26 MB</td>
+<td>110.8 MB after</td>
+</tr>
+</tbody>
+</table>
+<p>"Received" is the HTTP body size on the wire, which the providers compressed; the client decodes more than that. Peak memory is the maximum resident set size.</p>
+<h2 id="how-these-numbers-were-measured">How these numbers were measured<a class="headerlink" href="#how-these-numbers-were-measured" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Machine</td>
+<td>Apple M4, 10 cores, 24 GiB RAM, internal SSD, macOS 26.2, consumer broadband</td>
+</tr>
+<tr>
+<td>Binary</td>
+<td><code>sep47idx</code> built from commit <code>120b05c</code> with Go 1.27.4 (darwin/arm64), default limits and <code>--rpc-concurrency 4</code></td>
+</tr>
+<tr>
+<td>RPC</td>
+<td><code>https://soroban-rpc.mainnet.stellar.gateway.fm</code> for the seed and the follow; <code>https://mainnet.sorobanrpc.com</code> for the catch-up and the re-seed, because gateway.fm refuses 200-ledger pages (see <a href="#catching-up-after-downtime">catching up</a>)</td>
+</tr>
+<tr>
+<td>Requests and bytes</td>
+<td><a href="https://github.com/Soroban-CII/soroindex/tree/main/scripts/rpccount"><code>scripts/rpccount</code></a> in front of the RPC, counting every request by method</td>
+</tr>
+<tr>
+<td>Time and memory</td>
+<td><code>/usr/bin/time -l</code> (wall time and maximum resident set size); during the follow, <code>ps -o rss=</code> every 5 minutes</td>
+</tr>
+<tr>
+<td>API load</td>
+<td>ApacheBench 2.3 (<code>ab -k</code>) on the same machine as <code>serve</code></td>
+</tr>
+<tr>
+<td>Date</td>
+<td>19 December 2026, 16:05 to 16:57 UTC</td>
+</tr>
+</tbody>
+</table>
+<p>The commands are shown in each section as they were run. <code>--rpc-url http://127.0.0.1:854N</code> is <code>rpccount</code>, forwarding to the provider named for that run; give your provider's URL instead. Each <code>rpccount</code> ran as <code>go run ./scripts/rpccount -listen 127.0.0.1:854N -upstream &lt;provider&gt; -out &lt;file&gt;.json</code>.</p>
+<h2 id="the-census-population">The census population<a class="headerlink" href="#the-census-population" title="Permanent link">&para;</a></h2>
+<p>A full index starts from every contract instance on the network. <a href="https://github.com/Soroban-CII/soroindex/blob/main/scripts/hubble-export.sql"><code>scripts/hubble-export.sql</code></a> gets the list from BigQuery, which needs a Google Cloud account. <a href="https://github.com/Soroban-CII/soroindex/tree/main/scripts/archivecensus"><code>scripts/archivecensus</code></a> gets it from Stellar's public history archive instead, with no account: it reads the latest checkpoint's live bucket list and hot archive, checks each bucket's SHA-256, and keeps the newest record of each persistent contract-instance key. Its CSV is a valid seed.</p>
+<div class="highlight"><pre><span></span><code>$ go run ./scripts/archivecensus -network mainnet -out mainnet-contracts.csv
+{
+  "archive": "https://history.stellar.org/prd/core-live/core_live_001",
+  "checkpoint_ledger": 66080959,
+  "live_buckets": 21,
+  "hot_archive_buckets": 21,
+  "compressed_bytes": 5024239589,
+  "uncompressed_bytes": 15634241104,
+  "records": 132437009,
+  "contracts": 179144,
+  "live": 72305,
+  "archived": 106839,
+  "by_kind": {
+    "sac": 4249,
+    "wasm": 174895
+  },
+  "distinct_wasm_hashes": 4754,
+  "elapsed": "15m46s"
+}
+</code></pre></div>
+<p>It downloaded 5.02 GB, decompressed 15.6 GB, read 132 million records and peaked at 301 MB. The network, not the CPU, set the time: it used 142 s of CPU (user plus system) in 15 min 46 s. 106,839 of the 179,144 instances (60%) were archived, which matters below. The <a href="../adoption/">adoption report</a> of 7 October 2026 counted 156,173 contracts from Hubble.</p>
+<h2 id="seeding">Seeding<a class="headerlink" href="#seeding" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>$ sep47idx sync --network mainnet --rpc-url http://127.0.0.1:8546 --db mainnet.db --seed mainnet-contracts.csv
+seeded 179144 of 179144 contracts (0 not found, 107343 archived, 0 hash hints differed); fetched 4754 wasm; last_ledger 66081204
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wall time</td>
+<td>146.6 s (2 min 27 s), 40.9 s of CPU</td>
+</tr>
+<tr>
+<td>RPC requests</td>
+<td>1,786: 1,785 <code>getLedgerEntries</code>, 1 <code>getNetwork</code>; all HTTP 200</td>
+</tr>
+<tr>
+<td>Sent / received</td>
+<td>12.4 MB / 81.4 MB</td>
+</tr>
+<tr>
+<td>Peak memory</td>
+<td>101.9 MB</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>116.8 MB, schema version 8</td>
+</tr>
+</tbody>
+</table>
+<p>The seed read the 179,144 instances in 896 batches of up to 200 keys, then fetched the code of all 4,754 distinct Wasm hashes. The provider returned archived entries, so every contract was found, and 107,343 were stored as archived with their last known data. Per contract the seed cost about 0.01 requests and 0.65 KB of disk.</p>
+<p><code>stats</code> on the result:</p>
+<div class="highlight"><pre><span></span><code>$ sep47idx stats --network mainnet --db mainnet.db
+mainnet: last indexed ledger 66081204; 179144 stored contracts, 107343 archived
+Live: 71233 Wasm, 0 Wasm references (0 unresolved), 568 SAC (protocol)
+Declared: 23/71073 measured contracts, 11/1757 used hashes
+Undeclared SEP-41 gap (inferred, sep41-v0.5.2): 1890 contracts, 75 hashes
+Anomalies: map[]
+Limits (recorded by the last sync): wasm 1MiB, section 256KiB, sections 10000, xdr depth 500, xdr base64 64MiB
+</code></pre></div>
+<p>Seeding a database that already holds a seed is not a way to move it forward. The same list seeded again into a copy of the database took 222.6 s through <code>mainnet.sorobanrpc.com</code>, which answered 76 of its 973 requests with HTTP 429 (the client retried them all), refreshed every contract, and left <code>last_ledger</code> at 66081204.</p>
+<h2 id="following">Following<a class="headerlink" href="#following" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>$ sep47idx sync --network mainnet --rpc-url http://127.0.0.1:8547 --db mainnet.db --follow
+</code></pre></div>
+<p><code>--follow</code> polls every 5 seconds (<code>--interval</code>). Started right after the seed, it caught up the 37 ledgers that closed during the seed in its first poll, and has stayed at the tip since. The first 31 minutes of the run, from 16:26:11 to 16:57:11 UTC:</p>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ledgers indexed</td>
+<td>407: the 37 that closed during the seed, in one batch of 6.5 s, then 370 more as they closed, one every 5.0 s</td>
+</tr>
+<tr>
+<td>Lag</td>
+<td>0 at every logged batch; 0 or 1 ledger in each of the 5-minute samples after the first</td>
+</tr>
+<tr>
+<td>Batches</td>
+<td>281; p50 547 ms, p95 1,390 ms, max 6,455 ms (the first)</td>
+</tr>
+<tr>
+<td>RPC requests</td>
+<td>1,308: 794 <code>getLedgers</code>, 513 <code>getLatestLedger</code>, 1 <code>getNetwork</code>; all HTTP 200, no retries</td>
+</tr>
+<tr>
+<td>Sent / received</td>
+<td>0.11 MB / 429.7 MB</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>30 MB at start, 66 to 78 MB in every later sample</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>main file +8 KiB; the WAL held 4.1 MB not yet checkpointed</td>
+</tr>
+</tbody>
+</table>
+<p>That is 2,532 requests and 832 MB received an hour. Almost all of the bandwidth is ledger metadata: a 10-ledger <code>getLedgers</code> page from ledger 66081000 was 12.1 MB uncompressed. Each poll costs one <code>getLatestLedger</code> and, when a ledger has closed, one or two <code>getLedgers</code>.</p>
+<h2 id="catching-up-after-downtime">Catching up after downtime<a class="headerlink" href="#catching-up-after-downtime" title="Permanent link">&para;</a></h2>
+<p>When <code>sync</code> restarts behind the tip, it pages through the gap with <code>getLedgers</code>, 200 ledgers per call. On mainnet that page is too big:</p>
+<ul>
+<li><code>getLedgers</code> with a 200-ledger page answered HTTP 503 on gateway.fm, six times in a row, and <code>sync</code> exited 1. A 50-ledger page from the same ledger returned 85.8 MB with HTTP 200.</li>
+<li><code>mainnet.sorobanrpc.com</code> and <code>rpc.lightsail.network</code> started answering the same 200-ledger page with HTTP 200. Through <code>mainnet.sorobanrpc.com</code>, the decoded body was over the client's 256 MiB response cap, so <code>sync</code> stopped with <code>rpc response too large: over 268435456 bytes</code>. The cap (<code>rpc.DefaultMaxResponseBytes</code>) has no flag.</li>
+</ul>
+<div class="highlight"><pre><span></span><code>$ sep47idx sync --network mainnet --rpc-url http://127.0.0.1:8548 --db replay.db --start-ledger 66080484 --stop-ledger 66081203
+sep47idx sync: getLedgers from 66080484: getLedgers: rpc response too large: over 268435456 bytes
+</code></pre></div>
+<p>A smaller gap works, because the RPC returns only the ledgers that exist. A 100-ledger gap on a new database caught up in one batch of 9.6 s:</p>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Range</td>
+<td>66081190 to 66081289 (<code>--start-ledger</code>, <code>--stop-ledger</code>)</td>
+</tr>
+<tr>
+<td>Wall time</td>
+<td>11.0 s</td>
+</tr>
+<tr>
+<td>RPC requests</td>
+<td>5: 1 <code>getNetwork</code>, 1 <code>getLatestLedger</code>, 2 <code>getLedgers</code>, 1 <code>getLedgerEntries</code></td>
+</tr>
+<tr>
+<td>Received</td>
+<td>28.2 MB</td>
+</tr>
+<tr>
+<td>Peak memory</td>
+<td>702 MB</td>
+</tr>
+</tbody>
+</table>
+<p>The batch is held and decoded in memory, so memory grows with the gap: 702 MB for 100 ledgers, against 30 to 80 MB while following.</p>
+<h2 id="backups-and-maintenance">Backups and maintenance<a class="headerlink" href="#backups-and-maintenance" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>$ sep47idx backup --network mainnet --db mainnet.db --out mainnet-backup.db
+backup written to mainnet-backup.db (schema_version=8, last_ledger=66081204, elapsed=776ms)
+</code></pre></div>
+<p>The snapshot of the seeded database took 0.79 s and 30 MB of memory, and is 110.7 MB, 6.1 MB smaller than the live file because <code>VACUUM INTO</code> writes it compacted. <code>maintenance</code> on a copy of the snapshot took 0.92 s and 26 MB; <code>ANALYZE</code> took 117 ms, and the file grew by 36 KiB of statistics.</p>
+<p>A backup restores the index only as far as <code>sync</code> can then catch up. With the page size above, a backup 200 or more ledgers old cannot be caught up on mainnet; see the advice below.</p>
+<h2 id="api-load">API load<a class="headerlink" href="#api-load" title="Permanent link">&para;</a></h2>
+<p><code>serve</code> opened a copy of the seeded database (<code>mainnet-backup.db</code>) read-only, and ApacheBench ran on the same machine with keep-alive. Latency is in milliseconds.</p>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Clients</th>
+<th>Requests</th>
+<th>Requests/s</th>
+<th>p50</th>
+<th>p95</th>
+<th>p99</th>
+<th>Errors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/v1/contracts/{id}</code></td>
+<td>1</td>
+<td>2,000</td>
+<td>1,158</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>/v1/contracts/{id}</code></td>
+<td>16</td>
+<td>4,000</td>
+<td>1,435</td>
+<td>9</td>
+<td>27</td>
+<td>44</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>/v1/contracts?implements=41&amp;tier=inferred</code></td>
+<td>1</td>
+<td>2,000</td>
+<td>214</td>
+<td>5</td>
+<td>5</td>
+<td>7</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>/v1/contracts?implements=41&amp;tier=inferred</code></td>
+<td>16</td>
+<td>4,000</td>
+<td>175</td>
+<td>90</td>
+<td>106</td>
+<td>117</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>/v1/contracts?implements=41&amp;tier=declared</code></td>
+<td>1</td>
+<td>2,000</td>
+<td>13.5</td>
+<td>71</td>
+<td>92</td>
+<td>115</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>/v1/contracts?implements=41&amp;tier=declared</code></td>
+<td>16</td>
+<td>4,000</td>
+<td>26.1</td>
+<td>561</td>
+<td>997</td>
+<td>1,225</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>/v1/seps</code></td>
+<td>1</td>
+<td>2,000</td>
+<td>26.0</td>
+<td>35</td>
+<td>58</td>
+<td>72</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>/v1/seps</code></td>
+<td>16</td>
+<td>4,000</td>
+<td>44.3</td>
+<td>356</td>
+<td>437</td>
+<td>510</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>/v1/wasm/{hash}</code> (139,935 contracts run it)</td>
+<td>1</td>
+<td>2,000</td>
+<td>11.0</td>
+<td>84</td>
+<td>122</td>
+<td>152</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>/v1/wasm/{hash}</code> (same)</td>
+<td>16</td>
+<td>4,000</td>
+<td>13.2</td>
+<td>1,204</td>
+<td>1,323</td>
+<td>1,471</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>/v1/stats</code></td>
+<td>1</td>
+<td>30</td>
+<td>1.1</td>
+<td>863</td>
+<td>1,266</td>
+<td>1,282</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>/v1/stats</code></td>
+<td>16</td>
+<td>64</td>
+<td>1.1</td>
+<td>15,001</td>
+<td>15,002</td>
+<td>15,003</td>
+<td>63</td>
+</tr>
+</tbody>
+</table>
+<p>The contract was <code>CCRTH4IJKVIBU6VQLRHFKDQYWXBEBJJXKDFNWVETLKUJJ7U62HBAZOIH</code>; the hash was <code>07097f83dae3b746db7dba3263d9cc334efb88a9a7d5450fb96ca19f33d284b0</code>, the most-run Wasm on mainnet. Under 16 clients, 63 of the 64 <code>/v1/stats</code> requests ended with HTTP 500 after 15 s; the other endpoints returned no error. <code>serve</code> grew from 24 MB to 212 MB over the run.</p>
+<div class="highlight"><pre><span></span><code>ab<span class="w"> </span>-k<span class="w"> </span>-n<span class="w"> </span><span class="m">4000</span><span class="w"> </span>-c<span class="w"> </span><span class="m">16</span><span class="w"> </span><span class="s1">'http://127.0.0.1:18081/v1/contracts?implements=41&amp;tier=inferred'</span>
+</code></pre></div>
+<h2 id="advice">Advice<a class="headerlink" href="#advice" title="Permanent link">&para;</a></h2>
+<p>Each point follows from a number above.</p>
+<ul>
+<li><strong>Memory.</strong> Size for catching up, not for following: a 100-ledger catch-up peaked at 702 MB, following stayed under 78 MB, and <code>serve</code> reached 212 MB under load. 2 GB covers <code>sync</code> and <code>serve</code> together with room to spare.</li>
+<li><strong>Disk.</strong> The seeded mainnet database is 117 MB. Keep three times that free for a backup and a fresh seed side by side, plus what following adds (8 KiB and 4.1 MB of WAL in the first 31 minutes).</li>
+<li><strong>RPC plan.</strong> A full seed is 1,786 requests and 81 MB; following measured 2,532 requests and 832 MB an hour, almost all of it ledger metadata. Pick a provider that serves large <code>getLedgers</code> pages: gateway.fm answered 503 to a 200-ledger page.</li>
+<li><strong>Keep sync running.</strong> Run it under a supervisor that restarts it (the <a href="../self-hosting/#systemd-units">systemd unit</a> has <code>Restart=on-failure</code>). A gap of 200 or more ledgers needs a full 200-ledger page, which was over the cap; a 100-ledger gap caught up in 11 s. At 5.0 s a ledger, 100 ledgers is about 8 minutes of downtime.</li>
+<li><strong>After a long gap,</strong> seed a new database from a fresh census list and follow from there; it took 2 min 27 s. Seeding the old file again does not move its <code>last_ledger</code>. Keep the old file: it holds the version history before the gap.</li>
+<li><strong>Backups</strong> are cheap (under a second, 111 MB), so take them often, but treat them as history, not as a fast restore: an old backup has the same gap problem.</li>
+<li><strong>API.</strong> Detail lookups and the inferred list are cheap. <code>/v1/stats</code> costs about 0.9 s a request and failed under 16 concurrent clients, and <code>/v1/wasm/{hash}</code> for a factory hash about 85 ms. Cache them for a minute at a reverse proxy, or set <code>--rate-limit</code>, before you expose <code>serve</code> publicly.</li>
+<li><strong>Re-measure</strong> when mainnet grows: seed time and size scale with the number of contracts, and catch-up memory with ledger size.</li>
+</ul>
+<p>See also <a href="../self-hosting/">self-hosting</a> for the setup itself and the <a href="../sync-benchmark/">sync benchmark</a> for CPU profiles of ledger processing.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

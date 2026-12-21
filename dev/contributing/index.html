@@ -1,0 +1,1892 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A public index of Soroban smart contracts by the SEPs they declare and the interfaces they match.">
+      
+      
+      
+        <link rel="canonical" href="https://soroban-cii.github.io/soroindex/dev/contributing/">
+      
+      
+        <link rel="prev" href="../prior-art/">
+      
+      
+        <link rel="next" href="../wave/APPLICATION/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Contributing - soroindex</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#contributing" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  This is not the documentation of the latest release. It is either
+  <strong>dev</strong>, built from <code>main</code>, which can describe flags
+  and endpoints that no release has yet, or an older release.
+  <a href="../.."><strong>Read the latest release's docs.</strong></a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL(".."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="soroindex" class="md-header__button md-logo" aria-label="soroindex" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            soroindex
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Contributing
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Soroban-CII/soroindex" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Soroban-CII/soroindex
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="soroindex" class="md-nav__button md-logo" aria-label="soroindex" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    soroindex
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Soroban-CII/soroindex" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Soroban-CII/soroindex
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trust-tiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trust tiers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_sep41/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cookbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cookbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api_deprecation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-it-works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How it works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design decisions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design decisions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/trust-tiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Keep trust tiers separate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/sep47-parsing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parse declarations leniently
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/interface-matching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Match function types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/sqlite-per-network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use one SQLite file per network
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/no-wasm-execution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Never execute Wasm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/cap-85-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Track CAP-85 references
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI error catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Response schemas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contract-authors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    For contract authors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rule-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a rule file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../self-hosting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-hosting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../operating-at-scale/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operating at scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-dictionary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data dictionary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query-benchmark/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query-plans/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query plans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adoption report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../prior-art/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prior art
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#make-targets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Make targets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code-coverage-and-thresholds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code coverage and thresholds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rules-for-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rules for code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#commits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Commits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stellar-wave-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stellar Wave issues
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-file-pull-requests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule-file pull requests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Versions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#wave-backlog-and-operator-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Wave backlog and operator tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_24" >
+        
+          
+          <label class="md-nav__link" for="__nav_24" id="__nav_24_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stellar Wave
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_24_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_24">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Stellar Wave
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wave/APPLICATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wave/DEMO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Demo script
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#make-targets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Make targets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code-coverage-and-thresholds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code coverage and thresholds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rules-for-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rules for code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#commits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Commits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stellar-wave-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stellar Wave issues
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-file-pull-requests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule-file pull requests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Versions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#wave-backlog-and-operator-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Wave backlog and operator tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="contributing">Contributing<a class="headerlink" href="#contributing" title="Permanent link">&para;</a></h1>
+<p>Thanks for helping. This page covers setup, the checks your change must pass, how commits are written, and how Stellar Wave issues work.</p>
+<h2 id="setup">Setup<a class="headerlink" href="#setup" title="Permanent link">&para;</a></h2>
+<p>You need Go 1.27.5. <code>go.mod</code> pins it with <code>toolchain go1.27.5</code>, so an older supported Go can download it automatically. Nothing else is needed for normal work: no CGO, no Rust, no database server.</p>
+<p><a href="https://github.com/Soroban-CII/soroindex/blob/main/docs/architecture.md">Architecture diagrams</a>
+show the RPC-to-index data flow, batch transaction boundary and CAP-85
+executable-reference fan-out.</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Soroban-CII/soroindex
+<span class="nb">cd</span><span class="w"> </span>soroindex
+make<span class="w"> </span><span class="nb">test</span>
+</code></pre></div>
+<p>If <code>go</code> fails to download modules with "unknown revision" errors, your <code>GOPROXY</code> is probably <code>direct</code>. Some dependencies resolve only through the module proxy:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">GOPROXY</span><span class="o">=</span>https://proxy.golang.org,direct<span class="w"> </span>make<span class="w"> </span><span class="nb">test</span>
+</code></pre></div>
+<h2 id="make-targets">Make targets<a class="headerlink" href="#make-targets" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th>What it runs</th>
+<th>CI job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>make test</code></td>
+<td><code>go test ./...</code></td>
+<td><code>test</code> (with <code>-race</code>)</td>
+</tr>
+<tr>
+<td><code>make coverage</code></td>
+<td>Runs tests with <code>-race -coverprofile</code> and verifies per-package thresholds</td>
+<td><code>test</code></td>
+</tr>
+<tr>
+<td><code>make lint</code></td>
+<td><code>golangci-lint run ./...</code> (govet, staticcheck, errcheck, gosec, revive)</td>
+<td><code>lint</code></td>
+</tr>
+<tr>
+<td><code>make rules-check</code></td>
+<td>Validates <code>rules/sep-*.json</code> and <code>rules/history/*.json</code> against <code>rules/schema.json</code> with check-jsonschema (needs pipx). <code>go test ./internal/match</code> runs the same validation in Go (<code>TestRuleFilesMatchSchema</code>), so <code>make test</code> catches a broken rule file without Python</td>
+<td><code>lint</code></td>
+</tr>
+<tr>
+<td><code>make tidy-check</code></td>
+<td>Fails if <code>go.mod</code>/<code>go.sum</code> are not tidy</td>
+<td><code>lint</code></td>
+</tr>
+<tr>
+<td><code>make gofmt</code></td>
+<td>Fails if go source files are not gofmt'd</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>make check</code></td>
+<td>Runs <code>tidy-check</code>, <code>gofmt</code>, <code>vet</code>, <code>lint</code> and <code>test</code> in order</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>make fuzz-smoke</code></td>
+<td>Each fuzz target for 30 s</td>
+<td><code>fuzz-smoke</code></td>
+</tr>
+<tr>
+<td><code>make fuzz-nightly</code></td>
+<td>Each fuzz target for 10 minutes</td>
+<td><code>fuzz</code> (nightly workflow)</td>
+</tr>
+<tr>
+<td><code>make fuzz FUZZTIME=10m</code></td>
+<td>Each fuzz target for 10 minutes</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>make build</code></td>
+<td>Static binary, <code>CGO_ENABLED=0</code></td>
+<td><code>build</code> (linux/darwin × amd64/arm64)</td>
+</tr>
+<tr>
+<td><code>make fixtures</code></td>
+<td>Rebuilds <code>testdata/wasm</code> from Rust sources (needs Rust and stellar-cli)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>make man</code></td>
+<td>Generates one man page per CLI command from its built-in flag help</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>make docs</code></td>
+<td><code>mkdocs build --strict</code></td>
+<td><code>docs</code> workflow</td>
+</tr>
+<tr>
+<td><code>python3 scripts/check_tutorial.py</code></td>
+<td>Reruns the offline steps of <code>docs/tutorial_sep41.md</code> against <code>scripts/tutorialrpc</code> and fails on any changed output; <code>--update</code> rewrites them</td>
+<td><code>docs</code> workflow (<code>tutorial</code>)</td>
+</tr>
+<tr>
+<td><code>make api-reference</code></td>
+<td>Regenerates the reference section of <code>docs/api.md</code> from <code>docs/openapi.yaml</code>; <code>TestReferenceIsCurrent</code> fails when it is stale</td>
+<td><code>test</code></td>
+</tr>
+<tr>
+<td><code>make data-dictionary</code></td>
+<td>Regenerates <code>docs/data-dictionary.md</code> from a freshly migrated database and <code>migrations/dictionary.json</code>; <code>TestDataDictionary</code> fails when a column has no description or the page is stale</td>
+<td><code>test</code></td>
+</tr>
+<tr>
+<td><code>make bench</code></td>
+<td>p50/p95 for every API query and the materialized alternative, 1M-claim fixture</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>make bench-10m</code></td>
+<td>The same at 10M claims and 1M contracts (about 4 GB of disk, about an hour; see <code>docs/query-benchmark.md</code>)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>make bench-budget</code></td>
+<td><code>pkg/sepmeta</code> benchmarks over every fixture; fails if allocs/op or B/op exceeds <code>pkg/sepmeta/testdata/alloc-budgets.txt</code></td>
+<td><code>bench-budget</code> (not required)</td>
+</tr>
+<tr>
+<td><code>make bench-budget-update</code></td>
+<td>Rewrites the budgets from a fresh run; say why in the commit body</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>The docs site is versioned with mike: every push to <code>main</code> publishes <code>dev</code>, and every release tag publishes its own version, the newest taking the <code>latest</code> alias that the site opens on. A release cut before versioned docs is published once with Actions → docs → Run workflow, giving its tag (for example <code>v0.1.0</code>). <code>scripts/docs-publish.sh</code> does the publishing and runs locally without <code>--push</code>.</p>
+<p>The generated pages in <code>man/</code> are included under <code>man/man1/</code> in each release archive.
+Run <code>make man</code> after changing a command's flags or summary.</p>
+<p>The required checks are <code>lint</code>, <code>test</code>, <code>fuzz-smoke</code> and <code>build</code>. Security, scorecard, fuzz, and docs workflows provide additional review evidence.</p>
+<h2 id="code-coverage-and-thresholds">Code coverage and thresholds<a class="headerlink" href="#code-coverage-and-thresholds" title="Permanent link">&para;</a></h2>
+<p>Coverage is collected in CI during the <code>test</code> job and verified by <code>scripts/check-coverage</code> against committed minimum statement coverage thresholds in <code>scripts/coverage-thresholds.json</code>.</p>
+<ul>
+<li>Every package with tests has a committed minimum threshold starting at current measured values.</li>
+<li>If a pull request causes any package's coverage to fall below its threshold, the check fails.</li>
+<li>Run <code>make coverage</code> locally to verify coverage across all packages before opening a pull request. No third-party service or authentication token is required.</li>
+</ul>
+<p>Two workflows run the testnet follow check, which needs the network and so
+carries the <code>integration</code> build tag: <code>integration</code> follows for 30 minutes
+nightly, and <code>soak</code> runs the same test for 24 hours in five chained segments,
+weekly and on dispatch. Both are read-only against testnet. Only the soak
+enforces the lag and memory thresholds (<code>SEP47IDX_SOAK_ENFORCE</code>); the nightly
+run reports them and keeps its original pass/fail conditions. MAINTAINING.md
+explains the thresholds, the artifacts and what the segmentation cannot
+prove.</p>
+<p>The nightly <code>integration</code> workflow also runs <code>make kill-resume</code>, which
+carries the <code>killresume</code> build tag because it takes minutes, not seconds. It
+builds <code>sep47idx</code> and <code>scripts/fakerpc</code>, SIGKILLs <code>sync</code> at 50 or more random
+moments, restarts it until it finishes, and compares each database with an
+uninterrupted run, table by table. The test logs its seed first; replay a
+failure with <code>go test -tags killresume -run TestSyncSurvivesSIGKILL
+./cmd/sep47idx -args -kill-seed=&lt;seed&gt;</code>.</p>
+<h2 id="rules-for-code">Rules for code<a class="headerlink" href="#rules-for-code" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Treat Wasm and XDR from the network as hostile. Check every length against the bytes remaining and a limit before allocating.</li>
+<li>The limits themselves are operator configuration (<code>internal/config.Limits</code>, <code>sepmeta.Limits</code>, <code>ingest.XDRBudget</code>), validated once at startup against hard caps. Do not re-introduce a hard-coded limit at a call site: take it from the <code>Limits</code> or <code>XDRBudget</code> the caller was given, and keep a zero value meaning "the shipped default".</li>
+<li>No panics outside <code>main</code> setup and tests. Malformed input becomes a recorded error.</li>
+<li>Every I/O function takes a <code>context.Context</code> first, and every RPC call has a timeout.</li>
+<li>SQL is parameterized. Database writes are idempotent.</li>
+<li>Every exported identifier has a doc comment that says why.</li>
+<li>Tests are table-driven, with <code>t.Run</code> names that state the expected behavior. Tests do not touch the network unless they carry the <code>integration</code> build tag.</li>
+<li>New dependencies need a stated reason in the commit and a maintainer's agreement. The allowed set today is <code>github.com/stellar/go-stellar-sdk</code> (the <code>xdr</code> and <code>strkey</code> packages) and <code>modernc.org/sqlite</code>.</li>
+<li>Where a requirement is ambiguous, choose the reading that claims less trust about a contract.</li>
+</ul>
+<h2 id="commits">Commits<a class="headerlink" href="#commits" title="Permanent link">&para;</a></h2>
+<ul>
+<li>One commit per logical change: one function with its tests, one migration, one endpoint, one doc page.</li>
+<li><a href="https://www.conventionalcommits.org/">Conventional commits</a>, lowercase, imperative: <code>type(scope): description</code>.</li>
+<li>Types: <code>feat fix test docs chore ci refactor perf build</code>.</li>
+<li>Scopes: <code>sepmeta rpc ingest claims match store sync api cli verify phase0 docs repo</code>.</li>
+<li>Stage files by name; do not commit with <code>git add .</code>.</li>
+<li>A fix to something already merged is its own commit. Its body says what was wrong and how you showed it: a test that fails before the fix and passes after.</li>
+<li>Never commit secrets, <code>.env</code> files or databases (<code>.gitignore</code> covers them).</li>
+</ul>
+<h2 id="stellar-wave-issues">Stellar Wave issues<a class="headerlink" href="#stellar-wave-issues" title="Permanent link">&para;</a></h2>
+<p>Issues open for <a href="https://www.drips.network/wave/stellar">Stellar Wave</a> contributors carry the label <strong><code>Stellar Wave</code></strong>, plus:</p>
+<ul>
+<li>a complexity, which sets the Wave points: <code>complexity:trivial</code> (100 points), <code>complexity:medium</code> (150) or <code>complexity:high</code> (200). Trivial issues also carry <code>good first issue</code>;</li>
+<li>an area: <code>area:parser</code>, <code>area:rules</code>, <code>area:sync</code>, <code>area:store</code>, <code>area:api</code>, <code>area:cli</code>, <code>area:reports</code>, <code>area:docs</code>, <code>area:tooling</code>, <code>area:security</code>.</li>
+</ul>
+<p>Each issue body ends with its complexity and points, for example <strong>Complexity: High (200 points)</strong>.</p>
+<p>To take one, comment on the issue and wait for a maintainer to assign it to you; one assignee per issue. Each issue lists acceptance criteria as checkboxes; a pull request should tick all of them, link the issue, and pass CI. Maintainers review Wave pull requests within 48 hours.</p>
+<h2 id="rule-file-pull-requests">Rule-file pull requests<a class="headerlink" href="#rule-file-pull-requests" title="Permanent link">&para;</a></h2>
+<p>A new or changed <code>rules/sep-NNNN.json</code>:</p>
+<ul>
+<li>[ ] Fetched the SEP's current text and named the commit you read in the PR description.</li>
+<li>[ ] Every required function and type matches the text; nothing optional is marked required.</li>
+<li>[ ] <code>source</code> names the SEP file, its version, its updated date, and the date you diffed it.</li>
+<li>[ ] <code>ruleset_version</code> changed if any rule changed.</li>
+<li>[ ] <code>make rules-check</code> passes.</li>
+<li>[ ] A test in <code>internal/match</code> covers at least one matching and one mismatching spec.</li>
+</ul>
+<h2 id="versions">Versions<a class="headerlink" href="#versions" title="Permanent link">&para;</a></h2>
+<p>Baseline checked on 7 October 2026. Go was refreshed on 26 October 2026 to
+1.27.3 after the release scan found GO-2026-6809 in 1.27.2, and on 16 November 2026
+to 1.27.4 after the security workflow found GO-2026-6859 (net/http MaxBytesReader
+header race) in 1.27.3, and on 19 December 2026 to 1.27.5 after the security workflow found
+five standard-library advisories in 1.27.4, including GO-2026-7038 (excessive
+memory consumption from unused JSON errors in <code>encoding/json</code>) and GO-2026-7037
+(excessive allocations in media type parsing in <code>net/http</code>).
+The Docker image index digest was verified each time. The language floor is unchanged.
+A bump is its own commit, with a test run.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Version</th>
+<th>Pinned in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Go toolchain (build)</td>
+<td>go1.27.5 (GO-2026-7037/7038 and three more fixed; bumped 19 December 2026)</td>
+<td><code>go.mod</code> <code>toolchain</code>, <code>ci.yml</code>, <code>Dockerfile</code></td>
+</tr>
+<tr>
+<td>Go language floor</td>
+<td>1.26 (the highest <code>go</code> directive in the dependency tree: modernc.org/sqlite v1.60.1)</td>
+<td><code>go.mod</code> <code>go</code></td>
+</tr>
+<tr>
+<td>github.com/stellar/go-stellar-sdk</td>
+<td>v0.8.0 (Protocol 30 XDR; bumped 8 November 2026 after testnet moved to Protocol 30)</td>
+<td><code>go.mod</code></td>
+</tr>
+<tr>
+<td>modernc.org/sqlite</td>
+<td>v1.60.1</td>
+<td><code>go.mod</code></td>
+</tr>
+<tr>
+<td>github.com/klauspost/compress (transitive)</td>
+<td>v1.20.3</td>
+<td><code>go.mod</code>; moved off 1.18 on 8 November 2026 for GO-2026-6865 (no patched 1.18 release)</td>
+</tr>
+<tr>
+<td>govulncheck</td>
+<td>v1.8.0</td>
+<td><code>.github/workflows/security.yml</code>; checked on 9 October 2026</td>
+</tr>
+<tr>
+<td>golangci-lint</td>
+<td>v2.14.0</td>
+<td><code>.github/workflows/ci.yml</code></td>
+</tr>
+<tr>
+<td>check-jsonschema</td>
+<td>0.38.2</td>
+<td><code>ci.yml</code>, <code>Makefile</code></td>
+</tr>
+<tr>
+<td>MkDocs / Material</td>
+<td>1.6.1 / 9.7.7</td>
+<td><code>docs/requirements.txt</code></td>
+</tr>
+<tr>
+<td>mike (versioned docs)</td>
+<td>2.2.0 (added 19 December 2026)</td>
+<td><code>docs/requirements.txt</code></td>
+</tr>
+<tr>
+<td>Rust (fixtures only)</td>
+<td>1.98.1</td>
+<td><code>testdata/contracts/rust-toolchain.toml</code></td>
+</tr>
+<tr>
+<td>soroban-sdk, soroban-token-sdk (fixtures only)</td>
+<td>28.0.0</td>
+<td><code>testdata/contracts/Cargo.toml</code></td>
+</tr>
+<tr>
+<td>stellar-cli (fixtures only)</td>
+<td>28.0.0</td>
+<td><code>scripts/build-fixtures.sh</code>, <code>testdata/contracts/Dockerfile</code> (SHA-256 checked)</td>
+</tr>
+<tr>
+<td>Fixture build image</td>
+<td><code>rust:1.98.1-slim-bookworm@sha256:ff521445a372125ed4f76e1453a1f8098f2d05332d1601d30db1c1f62757e730</code>, plus Go 1.27.5 (SHA-256 checked); added 20 December 2026</td>
+<td><code>testdata/contracts/Dockerfile</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="wave-backlog-and-operator-tools">Wave backlog and operator tools<a class="headerlink" href="#wave-backlog-and-operator-tools" title="Permanent link">&para;</a></h2>
+<p><code>scripts/wave-issues.json</code> is the reviewed remaining-work list: every Wave issue with
+its complexity, area, acceptance criteria and GitHub issue number, plus the points
+budget it must add up to. The application summary is generated from that source.</p>
+<p><code>./scripts/create-issues.sh</code> is a dry run by default: it validates the file (pointers
+exist, titles are unique, points equal the budget) and prints totals, with no GitHub
+calls. <code>--emit FILE</code> writes the rendered issue bodies. A maintainer publishes with
+<code>--create</code> (missing issues) or <code>--sync-existing</code> (re-style linked issues) after
+reviewing the dry run. Do not add work already implemented or proposed changes that
+bypass the fixed API/schema review.</p>
+<p>Preview settings with <code>DRY_RUN=1 ./scripts/repo-settings.sh</code>. Only the operator
+runs the actual settings script. Both scripts default to <code>Soroban-CII/soroindex</code>;
+<code>REPO=owner/name</code> overrides the target explicitly.</p>
+<p>Build local release archives with <code>./scripts/build-release.sh v0.1.0</code> after
+activating Go 1.27.5. This requires Bash, Python 3, Git and Go; it does not publish.
+The archives include checksums, provenance and dependency license notices.
+<code>scripts/publish-release.sh</code> previews the publication sequence. Only the operator
+runs it with <code>--publish</code>, after merging and reviewing a clean <code>main</code>, configuring
+registry access and inspecting the release body. It never overwrites an existing
+tag pointing at a different commit. A tag, image, GitHub release and docs site
+must be checked while logged out before the Wave application is submitted.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

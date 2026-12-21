@@ -1,0 +1,3471 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A public index of Soroban smart contracts by the SEPs they declare and the interfaces they match.">
+      
+      
+      
+        <link rel="canonical" href="https://soroban-cii.github.io/soroindex/dev/threat-model/">
+      
+      
+        <link rel="prev" href="../how-it-works/">
+      
+      
+        <link rel="next" href="../architecture/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Threat model - soroindex</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#threat-model" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  This is not the documentation of the latest release. It is either
+  <strong>dev</strong>, built from <code>main</code>, which can describe flags
+  and endpoints that no release has yet, or an older release.
+  <a href="../.."><strong>Read the latest release's docs.</strong></a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL(".."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="soroindex" class="md-header__button md-logo" aria-label="soroindex" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            soroindex
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Threat model
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Soroban-CII/soroindex" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Soroban-CII/soroindex
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="soroindex" class="md-nav__button md-logo" aria-label="soroindex" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    soroindex
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Soroban-CII/soroindex" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Soroban-CII/soroindex
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trust-tiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trust tiers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_sep41/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cookbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cookbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api_deprecation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-it-works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How it works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Method
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Method">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-each-entry-says" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What each entry says
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#assets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Assets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#out-of-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Out of scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-untrusted-wasm-and-xdr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Untrusted Wasm and XDR
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Untrusted Wasm and XDR">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#t11-contract-wasm-executed-or-interpreted" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T1.1 Contract Wasm executed or interpreted
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t12-oversized-module-or-section-exhausts-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T1.2 Oversized module or section exhausts memory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t13-a-declared-length-larger-than-the-input" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T1.3 A declared length larger than the input
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t14-repeated-custom-sections-used-to-multiply-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T1.4 Repeated custom sections used to multiply work
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t15-malformed-or-deeply-nested-xdr-in-a-meta-or-spec-section" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T1.5 Malformed or deeply nested XDR in a meta or spec section
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t16-hostile-meta-values-copied-into-every-row-and-response" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T1.6 Hostile meta values copied into every row and response
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t17-non-utf-8-or-confusable-section-names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T1.7 Non-UTF-8 or confusable section names
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t18-hostile-ledger-metadata-and-ledger-entries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T1.8 Hostile ledger metadata and ledger entries
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t19-xdr-from-a-future-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T1.9 XDR from a future protocol
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-rpc-provider-trust" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. RPC provider trust
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. RPC provider trust">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#t21-oversized-response-body" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T2.1 Oversized response body
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t22-deeply-nested-json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T2.2 Deeply nested JSON
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t23-invalid-utf-8-in-a-response" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T2.3 Invalid UTF-8 in a response
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t24-slow-trickle-a-response-that-never-ends" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T2.4 Slow trickle (a response that never ends)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t25-wrong-network" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T2.5 Wrong network
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t26-responserequest-confusion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T2.6 Response/request confusion
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t27-withheld-skipped-or-rewritten-history" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T2.7 Withheld, skipped or rewritten history
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t28-plain-http-or-credentialed-rpc-url" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T2.8 Plain-HTTP or credentialed RPC URL
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t29-retry-storm-amplifying-a-provider-outage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T2.9 Retry storm amplifying a provider outage
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-the-public-read-only-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. The public read-only API
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. The public read-only API">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#t31-sql-injection-through-a-query-parameter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T3.1 SQL injection through a query parameter
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t32-writes-through-the-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T3.2 Writes through the API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t33-expensive-aggregate-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T3.3 Expensive aggregate endpoints
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t34-unbounded-result-sets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T3.4 Unbounded result sets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t35-cursor-tampering" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T3.5 Cursor tampering
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t36-rate-limit-evasion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T3.6 Rate-limit evasion
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t37-cors-allows-every-origin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T3.7 CORS allows every origin
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t38-information-disclosure-through-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T3.8 Information disclosure through errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t39-slowloris-and-header-floods" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T3.9 Slowloris and header floods
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-release-pipeline-and-artifact-integrity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Release pipeline and artifact integrity
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Release pipeline and artifact integrity">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#t41-a-third-party-github-action-is-backdoored" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T4.1 A third-party GitHub Action is backdoored
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t42-over-broad-workflow-permissions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T4.2 Over-broad workflow permissions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t43-a-substituted-or-non-reproducible-release-artifact" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T4.3 A substituted or non-reproducible release artifact
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t44-a-compromised-dependency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T4.4 A compromised dependency
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t45-no-signatures-sbom-or-provenance-attestation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T4.5 No signatures, SBOM or provenance attestation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t46-a-compromised-container-image-at-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T4.6 A compromised container image at runtime
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-the-verified-tiers-subprocess" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. The verified tier's subprocess
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-trust-tier-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Trust-tier boundaries
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Trust-tier boundaries">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#t61-a-stellar-asset-contract-presented-as-declaring-a-sep" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T6.1 A Stellar Asset Contract presented as declaring a SEP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t62-a-declared-claim-read-as-a-safety-statement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T6.2 A declared claim read as a safety statement
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t63-a-stale-verification-presented-as-current" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T6.3 A stale verification presented as current
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t64-a-failed-verification-counted-as-a-pass" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T6.4 A failed verification counted as a pass
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t65-an-inferred-match-from-a-rule-file-that-has-since-changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T6.5 An inferred match from a rule file that has since changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t66-a-lenient-parse-inflating-the-declared-tier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T6.6 A lenient parse inflating the declared tier
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t67-an-unresolved-executable-reference-silently-keeping-old-claims" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T6.7 An unresolved executable reference silently keeping old claims
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gap-register" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gap register
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-this-model-is-weakest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where this model is weakest
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design decisions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design decisions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/trust-tiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Keep trust tiers separate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/sep47-parsing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parse declarations leniently
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/interface-matching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Match function types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/sqlite-per-network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use one SQLite file per network
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/no-wasm-execution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Never execute Wasm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/cap-85-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Track CAP-85 references
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI error catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Response schemas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contract-authors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    For contract authors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rule-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a rule file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../self-hosting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-hosting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../operating-at-scale/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operating at scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-dictionary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data dictionary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query-benchmark/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query-plans/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query plans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adoption report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../prior-art/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prior art
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_24" >
+        
+          
+          <label class="md-nav__link" for="__nav_24" id="__nav_24_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stellar Wave
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_24_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_24">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Stellar Wave
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wave/APPLICATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wave/DEMO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Demo script
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Method
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Method">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-each-entry-says" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What each entry says
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#assets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Assets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#out-of-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Out of scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-untrusted-wasm-and-xdr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Untrusted Wasm and XDR
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Untrusted Wasm and XDR">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#t11-contract-wasm-executed-or-interpreted" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T1.1 Contract Wasm executed or interpreted
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t12-oversized-module-or-section-exhausts-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T1.2 Oversized module or section exhausts memory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t13-a-declared-length-larger-than-the-input" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T1.3 A declared length larger than the input
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t14-repeated-custom-sections-used-to-multiply-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T1.4 Repeated custom sections used to multiply work
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t15-malformed-or-deeply-nested-xdr-in-a-meta-or-spec-section" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T1.5 Malformed or deeply nested XDR in a meta or spec section
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t16-hostile-meta-values-copied-into-every-row-and-response" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T1.6 Hostile meta values copied into every row and response
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t17-non-utf-8-or-confusable-section-names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T1.7 Non-UTF-8 or confusable section names
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t18-hostile-ledger-metadata-and-ledger-entries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T1.8 Hostile ledger metadata and ledger entries
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t19-xdr-from-a-future-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T1.9 XDR from a future protocol
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-rpc-provider-trust" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. RPC provider trust
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. RPC provider trust">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#t21-oversized-response-body" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T2.1 Oversized response body
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t22-deeply-nested-json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T2.2 Deeply nested JSON
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t23-invalid-utf-8-in-a-response" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T2.3 Invalid UTF-8 in a response
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t24-slow-trickle-a-response-that-never-ends" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T2.4 Slow trickle (a response that never ends)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t25-wrong-network" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T2.5 Wrong network
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t26-responserequest-confusion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T2.6 Response/request confusion
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t27-withheld-skipped-or-rewritten-history" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T2.7 Withheld, skipped or rewritten history
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t28-plain-http-or-credentialed-rpc-url" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T2.8 Plain-HTTP or credentialed RPC URL
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t29-retry-storm-amplifying-a-provider-outage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T2.9 Retry storm amplifying a provider outage
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-the-public-read-only-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. The public read-only API
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. The public read-only API">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#t31-sql-injection-through-a-query-parameter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T3.1 SQL injection through a query parameter
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t32-writes-through-the-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T3.2 Writes through the API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t33-expensive-aggregate-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T3.3 Expensive aggregate endpoints
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t34-unbounded-result-sets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T3.4 Unbounded result sets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t35-cursor-tampering" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T3.5 Cursor tampering
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t36-rate-limit-evasion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T3.6 Rate-limit evasion
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t37-cors-allows-every-origin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T3.7 CORS allows every origin
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t38-information-disclosure-through-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T3.8 Information disclosure through errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t39-slowloris-and-header-floods" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T3.9 Slowloris and header floods
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-release-pipeline-and-artifact-integrity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Release pipeline and artifact integrity
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Release pipeline and artifact integrity">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#t41-a-third-party-github-action-is-backdoored" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T4.1 A third-party GitHub Action is backdoored
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t42-over-broad-workflow-permissions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T4.2 Over-broad workflow permissions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t43-a-substituted-or-non-reproducible-release-artifact" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T4.3 A substituted or non-reproducible release artifact
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t44-a-compromised-dependency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T4.4 A compromised dependency
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t45-no-signatures-sbom-or-provenance-attestation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T4.5 No signatures, SBOM or provenance attestation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t46-a-compromised-container-image-at-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T4.6 A compromised container image at runtime
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-the-verified-tiers-subprocess" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. The verified tier's subprocess
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-trust-tier-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Trust-tier boundaries
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Trust-tier boundaries">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#t61-a-stellar-asset-contract-presented-as-declaring-a-sep" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T6.1 A Stellar Asset Contract presented as declaring a SEP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t62-a-declared-claim-read-as-a-safety-statement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T6.2 A declared claim read as a safety statement
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t63-a-stale-verification-presented-as-current" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T6.3 A stale verification presented as current
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t64-a-failed-verification-counted-as-a-pass" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T6.4 A failed verification counted as a pass
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t65-an-inferred-match-from-a-rule-file-that-has-since-changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T6.5 An inferred match from a rule file that has since changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t66-a-lenient-parse-inflating-the-declared-tier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T6.6 A lenient parse inflating the declared tier
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t67-an-unresolved-executable-reference-silently-keeping-old-claims" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T6.7 An unresolved executable reference silently keeping old claims
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gap-register" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gap register
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-this-model-is-weakest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where this model is weakest
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="threat-model">Threat model<a class="headerlink" href="#threat-model" title="Permanent link">&para;</a></h1>
+<p>soroindex makes strong safety claims: it never executes contract Wasm, it bounds every length it reads from
+untrusted bytes, and it never mixes trust tiers. This page checks each claim against the code and names the
+function or test that enforces it. The scope of this page is limited to controls and gaps suitable for public review.</p>
+<h2 id="method">Method<a class="headerlink" href="#method" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Reviewed against the source at commit <code>305de6d</code> on <strong>26 November 2026</strong>. The first pass read <code>98a6c41</code> on
+  25 November 2026; this pass re-read every entry affected by <code>#208</code>, which landed in between and changed the
+  parser: a second entry point (<code>ReadCustomSectionsAt</code>), two structure-aware fuzz targets, and over-depth XDR
+  reclassified from <code>ErrMalformed</code> to <code>ErrLimit</code>. The affected entries are T1.2, T1.3, T1.4 and T1.5. The review
+  read the code, not <code>CLAUDE.md</code>: where the design document or another docs page describes a control the code
+  does not implement, that is recorded as a gap.</li>
+<li>Existing mitigations cite code or tests. The review ran <code>go test ./...</code> on 26 November 2026 at <code>305de6d</code>.</li>
+<li>Confidential findings are pending private handling. Tracking for some public gaps is still pending.</li>
+<li>Report a vulnerability through the private route in
+  <a href="https://github.com/Soroban-CII/soroindex/blob/main/SECURITY.md">SECURITY.md</a>. <strong>The project is unaudited.</strong></li>
+</ul>
+<h3 id="what-each-entry-says">What each entry says<a class="headerlink" href="#what-each-entry-says" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Attacker</td>
+<td>Who can do this, and what they must already control.</td>
+</tr>
+<tr>
+<td>Impact</td>
+<td>What goes wrong if it works.</td>
+</tr>
+<tr>
+<td>Mitigation</td>
+<td>What the code does today. Nothing here is aspirational.</td>
+</tr>
+<tr>
+<td>Enforced by</td>
+<td>The file and identifier that implements or tests it.</td>
+</tr>
+<tr>
+<td>Residual risk</td>
+<td>What is still possible with the mitigation in place.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="assets">Assets<a class="headerlink" href="#assets" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>The index's integrity</strong>: the claims, matches and version history it reports. The project's whole value is
+   that a reader can trust the tier label.</li>
+<li><strong>Availability of the read-only API</strong> to its consumers.</li>
+<li><strong>The operator's host</strong>: the sync process parses hostile bytes from the network on it.</li>
+<li><strong>Release artifacts</strong>: binaries and the container image that operators run.</li>
+<li><strong>Operator secrets</strong>: RPC credentials and, when the verified tier is built, test-account keys.</li>
+</ol>
+<h3 id="out-of-scope">Out of scope<a class="headerlink" href="#out-of-scope" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The security of the contracts the index describes. The index reports declarations and interface shape; neither
+  is a safety statement. See <a href="../trust-tiers/">Trust tiers</a>.</li>
+<li>Source or build verification of contracts (SEP-55 style), an explicit non-goal.</li>
+<li>Third-party RPC providers' own security. Their output is treated as hostile; see
+  <a href="#2-rpc-provider-trust">RPC provider trust</a>.</li>
+<li>The deployed public instance's infrastructure. No instance is hosted yet.</li>
+</ul>
+<hr />
+<h2 id="1-untrusted-wasm-and-xdr">1. Untrusted Wasm and XDR<a class="headerlink" href="#1-untrusted-wasm-and-xdr" title="Permanent link">&para;</a></h2>
+<p><code>pkg/sepmeta</code> and <code>internal/ingest</code> parse bytes that any account on the network can publish for a few XLM. The
+parser is the largest attack surface in the project.</p>
+<h3 id="t11-contract-wasm-executed-or-interpreted">T1.1 Contract Wasm executed or interpreted<a class="headerlink" href="#t11-contract-wasm-executed-or-interpreted" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: anyone who can deploy a contract.</li>
+<li><strong>Impact</strong>: arbitrary code execution on the indexer host. This is the worst case for the project.</li>
+<li><strong>Mitigation</strong>: nothing in the codebase executes, interprets or simulates Wasm. <code>ReadCustomSections</code> walks
+  section headers and copies only the custom sections it was asked for; <code>if id != customSectionID { continue }</code>
+  skips every other section, including <code>code</code>, without decoding it. No Wasm runtime is in the dependency graph,
+  and <code>simulateTransaction</code> appears in exactly one place: a comment on the unregistered <code>HomeDomainSource</code> stub.</li>
+<li><strong>Enforced by</strong>: <code>pkg/sepmeta/wasm.go</code> (<code>ReadCustomSections</code>, <code>customSectionID</code>);
+  <code>internal/claims/claims.go</code> (<code>HomeDomainSource.NeedsInvocation</code>, <code>Registry.Active</code>);
+  <code>internal/claims/claims_test.go</code> (<code>TestHomeDomainSourceIsAStub</code>, <code>TestInvocationGuard</code>).
+  <code>go list -deps ./...</code> names no Wasm runtime (checked 25 November 2026).</li>
+<li><strong>Residual risk</strong>: the <code>--allow-invocation</code> flag exists in <code>cmd/sep47idx/cmd_sync.go</code> for a future source that
+  would simulate a call. No shipped source sets <code>NeedsInvocation() == true</code> except the stub, which returns
+  <code>ErrNotImplemented</code>, so the flag enables nothing today. The guard is tested, not merely documented.</li>
+</ul>
+<h3 id="t12-oversized-module-or-section-exhausts-memory">T1.2 Oversized module or section exhausts memory<a class="headerlink" href="#t12-oversized-module-or-section-exhausts-memory" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: anyone who can deploy a contract, or an RPC provider returning a larger body than the network
+  would accept.</li>
+<li><strong>Impact</strong>: the sync process is killed by the OOM killer; the index stops advancing.</li>
+<li><strong>Mitigation</strong>: <code>ReadCustomSections</code> checks <code>len(wasm)</code> against <code>MaxWasmBytes</code> (1 MiB) before it looks at the
+  header, caps each requested section's concatenated payload at <code>MaxSectionBytes</code> (256 KiB), and caps the number
+  of sections at <code>MaxSections</code> (10,000). A zero field means "use the default", never "unlimited". Exceeding a
+  limit returns a <code>*LimitError</code> naming the field. <code>ReadCustomSectionsAt</code>, the <code>io.ReaderAt</code> entry point added by
+  <code>#208</code>, applies the <strong>same</strong> <code>Limits</code> through the same <code>withDefaults</code>: it rejects a <code>size</code> over
+  <code>MaxWasmBytes</code> before reading a byte, counts sections against <code>MaxSections</code>, and checks the running
+  concatenated total against <code>MaxSectionBytes</code>. It never holds the module, so its own overhead does not scale
+  with module size.</li>
+<li><strong>Enforced by</strong>: <code>pkg/sepmeta/wasm.go</code> (<code>Limits</code>, <code>DefaultLimits</code>, <code>withDefaults</code>, <code>LimitError</code>);
+  <code>pkg/sepmeta/wasm_test.go</code> (<code>TestReadCustomSectionsLimits</code>, including the subtests
+  <code>module over MaxWasmBytes is rejected before parsing</code>, <code>repeated sections are limited by their concatenated
+  size</code>, <code>section count over MaxSections is rejected</code> and <code>zero Limits fields take their defaults instead of
+  allowing nothing</code>); <code>pkg/sepmeta/wasm_at.go</code> (the <code>size &gt; int64(lim.MaxWasmBytes)</code>, <code>count &gt;= lim.MaxSections</code>
+  and <code>total &gt; lim.MaxSectionBytes</code> checks) and <code>pkg/sepmeta/wasm_at_test.go</code>
+  (<code>TestReadCustomSectionsAtLimits</code>, <code>TestReadCustomSectionsAtAllocationBound</code>,
+  <code>TestReadCustomSectionsAtSkipsUnrequestedBytes</code>). <code>make bench-budget</code> holds every
+  <code>pkg/sepmeta</code> benchmark to a committed allocation budget (<code>pkg/sepmeta/testdata/alloc-budgets.txt</code>,
+  84 benchmarks), which is the project's regression detector for an allocation that grows with input size.</li>
+<li><strong>Residual risk</strong>: the limits are <strong>not configurable</strong> at the command line. <code>DefaultLimits()</code> is hard-coded at
+  every call site (<code>cmd_sync.go</code>, <code>cmd_phase0.go</code>, <code>cmd_inspect.go</code>). <code>CLAUDE.md</code> §5.1 says the total-size limit
+  is "configurable (default 1 MiB)"; it is not, at this commit. An operator who meets a legitimate module above
+  1 MiB must rebuild. Tracked as
+  <a href="https://github.com/Soroban-CII/soroindex/issues/139">#139</a> (open, not implemented at <code>305de6d</code>).
+  Separately, neither entry point validates the <code>Limits</code> it is handed — <code>withDefaults</code> fills a zero field but
+  nothing rejects an absurdly large one. No in-tree caller passes anything but <code>DefaultLimits()</code>, so this is a
+  hazard for a future caller rather than a live weakness, and <code>#139</code> is where the validation belongs.</li>
+</ul>
+<h3 id="t13-a-declared-length-larger-than-the-input">T1.3 A declared length larger than the input<a class="headerlink" href="#t13-a-declared-length-larger-than-the-input" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: anyone who can deploy a contract.</li>
+<li><strong>Impact</strong>: a <code>make([]byte, n)</code> on an attacker-chosen <code>n</code> is an instant OOM, or a slice out of range is a panic.</li>
+<li><strong>Mitigation</strong>: <code>reader.sized</code> reads the LEB128 length, compares it with <code>r.remaining()</code> as <code>int64</code>, and only
+  then returns a <strong>subslice</strong> of the input. It never allocates. <code>reader.u32</code> rejects a LEB128 longer than five
+  bytes and a fifth byte whose high nibble is set, so the length cannot exceed 32 bits.</li>
+<li><strong>Enforced by</strong>: <code>pkg/sepmeta/wasm.go</code> (<code>reader.sized</code>, <code>reader.u32</code>, <code>reader.remaining</code>);
+  <code>pkg/sepmeta/wasm_test.go</code> (<code>TestReadCustomSections</code> subtests <code>max u32 section size on short input is
+  truncated, not allocated</code>, <code>LEB128 with a fifth byte over 32 bits is malformed</code>, <code>section size past end is
+  truncated</code>) and <code>TestLEB128u32</code>. The <code>io.ReaderAt</code> path cannot subslice an input it does not hold, so it
+  reads through a bounded <code>streamReader</code> (<code>streamReader.readAt</code>) and allocates a payload only after its
+  declared length has been checked against both the remaining size and <code>MaxSectionBytes</code>:
+  <code>pkg/sepmeta/wasm_at_test.go</code> (<code>TestReadCustomSectionsAtShortRead</code>,
+  <code>TestReadCustomSectionsAtAllocationBound</code> — on a 1 MiB module it allocates the requested payloads plus under
+  16 KiB).</li>
+<li><strong>Residual risk</strong>: none known for this path. It is covered by <code>FuzzReadCustomSections</code>, which since <code>#208</code>
+  also checks the two entry points against each other on every input, so a bounds bug in either that the other
+  does not share is a fuzz failure.</li>
+</ul>
+<h3 id="t14-repeated-custom-sections-used-to-multiply-work">T1.4 Repeated custom sections used to multiply work<a class="headerlink" href="#t14-repeated-custom-sections-used-to-multiply-work" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: anyone who can deploy a contract.</li>
+<li><strong>Impact</strong>: a module with thousands of <code>contractmetav0</code> sections could grow one buffer without bound, if
+  concatenation were unbounded. SEP-47 requires concatenation, so it cannot simply be refused.</li>
+<li><strong>Mitigation</strong>: repeated sections are appended in file order, and the <strong>running total</strong> is checked against
+  <code>MaxSectionBytes</code> before each append. Sections whose names were not requested are skipped without being
+  copied, and do not count against the limit.</li>
+<li><strong>Enforced by</strong>: <code>pkg/sepmeta/wasm.go</code> (the <code>total := len(out[name]) + len(body)</code> check);
+  <code>pkg/sepmeta/wasm_test.go</code> (<code>repeated sections are limited by their concatenated size</code>, <code>unrequested sections
+  do not count against MaxSectionBytes</code>); <code>pkg/sepmeta/wasm_at.go</code> (the same running total) and
+  <code>pkg/sepmeta/wasm_at_test.go</code> (<code>TestReadCustomSectionsAtMatchesReferenceOnFixtures</code>,
+  <code>TestReadCustomSectionsAtMatchesReferenceOnCraftedModules</code>), which pin the two readers to the same
+  concatenation order and the same limit.</li>
+<li><strong>Residual risk</strong>: none known.</li>
+</ul>
+<h3 id="t15-malformed-or-deeply-nested-xdr-in-a-meta-or-spec-section">T1.5 Malformed or deeply nested XDR in a meta or spec section<a class="headerlink" href="#t15-malformed-or-deeply-nested-xdr-in-a-meta-or-spec-section" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: anyone who can deploy a contract.</li>
+<li><strong>Impact</strong>: stack exhaustion from recursive XDR, an unbounded allocation, or a panic that stops sync.</li>
+<li><strong>Mitigation</strong>: <code>decodeStream</code> decodes back-to-back XDR values with
+  <code>xdr.DecodeOptions{MaxDepth: lim.MaxXDRDepth, MaxInputLen: inputLen}</code>, so nesting is bounded at 500 and every
+  declared length is bounded by the bytes that remain. A failure returns the entries decoded so far plus an
+  error, recorded as a parse status and never a crash. Since <code>#208</code> the error distinguishes the two causes: an
+  entry nested deeper than <code>MaxXDRDepth</code> is <code>ErrLimit</code> with a <code>*LimitError</code> naming <code>MaxXDRDepth</code>, while a
+  cut or corrupt entry stays <code>ErrTruncated</code> or <code>ErrMalformed</code>. That matters because the two call for different
+  responses — a limit says the input exceeded a configured bound, malformed says the bytes are wrong — and
+  before <code>#208</code> a cut entry under a small <code>MaxXDRDepth</code> was misreported as malformed.</li>
+<li><strong>Enforced by</strong>: <code>pkg/sepmeta/meta.go</code> (<code>decodeStream</code>, <code>decodeOptions</code>, <code>completesWithPadding</code>, and the
+  <code>LimitError{Limit: "MaxXDRDepth"}</code> branch); <code>pkg/sepmeta/meta_test.go</code> (<code>TestDecodeMeta</code>,
+  <code>TestDecodeMetaEveryPrefix</code>, <code>TestDecodeMetaLimits</code>); <code>pkg/sepmeta/spec_test.go</code>
+  (<code>TestDecodeSpecEveryPrefix</code>, <code>TestDecodeSpecErrors</code>). <code>FuzzDecodeMeta</code>, <code>FuzzDecodeSpec</code> and, since <code>#208</code>,
+  the structure-aware <code>FuzzDecodeMetaStructured</code> and <code>FuzzDecodeSpecStructured</code> each run 30 s in the CI
+  <code>fuzz-smoke</code> job (<code>make fuzz-smoke</code>); the structured targets build valid streams from fuzzer choices and
+  check decode, re-encode, <code>Functions</code> and truncation invariants, which is how the misreported-truncation bug
+  above was found. One regression case is committed
+  (<code>pkg/sepmeta/testdata/fuzz/FuzzDecodeSpecStructured/7248f90c35232d6b</code>).</li>
+<li><strong>Residual risk</strong>: the depth and length bounds are enforced by the pinned <code>go-stellar-sdk</code> decoder. An SDK
+  regression would weaken them; the pin and <code>govulncheck</code> (<code>.github/workflows/security.yml</code>) are the only
+  defence. <code>TestDecodeMetaEveryPrefix</code> and <code>TestDecodeSpecEveryPrefix</code> decode every prefix of a fixture, and the
+  structured fuzz targets re-encode what they decode, which together are the cheapest regression detectors the
+  project has for this.</li>
+</ul>
+<h3 id="t16-hostile-meta-values-copied-into-every-row-and-response">T1.6 Hostile meta values copied into every row and response<a class="headerlink" href="#t16-hostile-meta-values-copied-into-every-row-and-response" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: anyone who can deploy a contract with a 4 KiB <code>sep</code> value or a 7-digit token.</li>
+<li><strong>Impact</strong>: database and API amplification: a long raw token stored on every claim row and echoed in every
+  response.</li>
+<li><strong>Mitigation</strong>: a <code>sep</code> value over 4,096 bytes is not split at all; it becomes one token with the <code>oversized</code>
+  anomaly, and its raw text is capped at 64 bytes plus an ellipsis, on a rune boundary. Tokens over six digits
+  are <code>oversized</code> and produce no SEP.</li>
+<li><strong>Enforced by</strong>: <code>pkg/sepmeta/sep47.go</code> (<code>maxValueBytes</code>, <code>maxRawBytes</code>, <code>maxDigits</code>, <code>capRaw</code>, <code>classify</code>);
+  <code>pkg/sepmeta/sep47_test.go</code> (<code>TestOversizedRawIsCapped</code>, subtests <code>raw text is capped at 64 bytes plus an
+  ellipsis</code> and <code>cap does not split a multi-byte character</code>), <code>TestParseSEP47Rules</code>, <code>TestVectors</code>.</li>
+<li><strong>Residual risk</strong>: a contract can still produce many distinct short anomalous tokens, one row each in
+  <code>parse_anomalies</code>. The table is keyed <code>(wasm_hash, raw_token)</code>, so the per-Wasm row count is bounded by the
+  distinct tokens in a 4 KiB value — a few hundred, not unbounded.</li>
+</ul>
+<h3 id="t17-non-utf-8-or-confusable-section-names">T1.7 Non-UTF-8 or confusable section names<a class="headerlink" href="#t17-non-utf-8-or-confusable-section-names" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: anyone who can deploy a contract.</li>
+<li><strong>Impact</strong>: a name that decodes differently in Go than in the Soroban toolchain could make the index read the
+  wrong section, or a non-UTF-8 name could propagate into JSON.</li>
+<li><strong>Mitigation</strong>: a custom section's name is validated with <code>utf8.Valid</code> before use; an invalid name is
+  <code>ErrMalformed</code> for the whole module. Names are matched by exact equality against the requested list, so a name
+  that merely starts with <code>contractmetav0</code> does not match.</li>
+<li><strong>Enforced by</strong>: <code>pkg/sepmeta/wasm.go</code> (<code>utf8.Valid(nameBytes)</code>, <code>want[string(nameBytes)]</code>);
+  <code>pkg/sepmeta/wasm_test.go</code> (<code>non-UTF-8 custom name is malformed</code>, <code>section named by prefix only does not
+  match</code>).</li>
+<li><strong>Residual risk</strong>: meta <strong>values</strong> are not required to be UTF-8 (<code>MetaEntry</code> documents this). They reach
+  <code>wasm.meta_json</code>, where <code>encoding/json</code> would replace invalid bytes with U+FFFD. That alters what is reported
+  but cannot corrupt a claim: SEP numbers come from an ASCII-digit check (<code>isASCIIDigits</code>), not from the
+  rendered JSON.</li>
+</ul>
+<h3 id="t18-hostile-ledger-metadata-and-ledger-entries">T1.8 Hostile ledger metadata and ledger entries<a class="headerlink" href="#t18-hostile-ledger-metadata-and-ledger-entries" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: an RPC provider, or anyone whose transaction appears in a ledger the indexer reads.</li>
+<li><strong>Impact</strong>: an unbounded base64 string or a deeply nested XDR value in <code>metadataXdr</code> could exhaust memory
+  during sync.</li>
+<li><strong>Mitigation</strong>: <code>UnmarshalBase64</code> checks the base64 string length against <code>MaxBase64Len</code> <strong>before</strong> decoding,
+  then calls <code>xdr.SafeUnmarshalBase64WithOptions</code>, which overrides <code>MaxInputLen</code> to the input size and bounds
+  nesting with <code>MaxDepth</code> (default 500), and which rejects trailing bytes. Each call site sets a limit sized to
+  its entry type: 2 MiB of base64 for contract code (<code>codeLimits</code>), 16 MiB for instances, 64 MiB for ledger
+  metadata.</li>
+<li><strong>Enforced by</strong>: <code>internal/ingest/instance.go</code> (<code>XDRLimits</code>, <code>withDefaults</code>, <code>UnmarshalBase64</code>,
+  <code>DecodeLedgerEntryDataBase64</code>); <code>internal/ingest/fetch.go</code> (<code>codeLimits</code>); <code>internal/ingest/ledgers.go</code>
+  (<code>LedgerSource.metaLimits</code>); <code>internal/ingest/instance_test.go</code> (<code>TestUnmarshalBase64Limits</code>);
+  <code>internal/ingest/fuzz_test.go</code> (<code>FuzzExtractContractFacts</code>).</li>
+<li><strong>Residual risk</strong>: 64 MiB of base64 per ledger is a large allowance, chosen to accept real mainnet ledgers.
+  With the RPC client's default concurrency of 4, several of those can be in flight at once. Memory use under a
+  hostile provider is bounded but not small; this is the same bound as T2.1 and is not configurable per
+  deployment (see <a href="https://github.com/Soroban-CII/soroindex/issues/139">#139</a>).</li>
+</ul>
+<h3 id="t19-xdr-from-a-future-protocol">T1.9 XDR from a future protocol<a class="headerlink" href="#t19-xdr-from-a-future-protocol" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: nobody — a protocol upgrade, not an adversary. Listed because the failure mode matters.</li>
+<li><strong>Impact</strong>: silently mis-decoded ledger data would put wrong facts in the index, which is worse than stopping.</li>
+<li><strong>Mitigation</strong>: when the pinned SDK cannot decode a ledger, sync stops with <code>ErrUnknownXDR</code> and a message
+  naming the ledger, the protocol it closed under (read from the raw header bytes) and the pinned SDK version.
+  Nothing from that batch is written.</li>
+<li><strong>Enforced by</strong>: <code>internal/ingest/protocol.go</code>; <code>internal/ingest/protocol_test.go</code>
+  (<code>TestUnknownXDRNamesLedgerProtocolAndSDK</code>), which patches a recorded testnet ledger's <code>StellarValueType</code>.</li>
+<li><strong>Residual risk</strong>: the index stops advancing until an operator upgrades the SDK. That is the intended
+  trade-off: a stale index that says so beats a wrong one.</li>
+</ul>
+<hr />
+<h2 id="2-rpc-provider-trust">2. RPC provider trust<a class="headerlink" href="#2-rpc-provider-trust" title="Permanent link">&para;</a></h2>
+<p>The indexer has exactly one source of truth: the configured JSON-RPC endpoint. A hostile or compromised provider
+is the strongest realistic attacker against the index's integrity.</p>
+<h3 id="t21-oversized-response-body">T2.1 Oversized response body<a class="headerlink" href="#t21-oversized-response-body" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: the configured RPC provider, or a network attacker who can MITM the connection.</li>
+<li><strong>Impact</strong>: memory exhaustion of the sync or serve process.</li>
+<li><strong>Mitigation</strong>: a declared <code>Content-Length</code> over <code>MaxResponseBytes</code> (256 MiB) fails before any of the body is
+  read; a chunked or mis-declared body is stopped by a <code>LimitReader</code> at the cap plus one byte. An over-size
+  response is <strong>not</strong> retried, because the same request would get the same answer. At most
+  <code>Concurrency × (MaxResponseBytes + 1)</code> bytes of body are held at once.</li>
+<li><strong>Enforced by</strong>: <code>internal/rpc/client.go</code> (<code>Client.attempt</code>, <code>ErrResponseTooLarge</code>, <code>Config.MaxResponseBytes</code>);
+  <code>internal/rpc/hostile_test.go</code> (<code>TestHugeDeclaredBodyFailsBeforeRead</code>, <code>TestHugeChunkedBodyIsCapped</code>).</li>
+<li><strong>Residual risk</strong>: 256 MiB × 4 concurrent attempts is about 1 GiB of worst-case body memory. That is the
+  documented bound, not a comfortable one for a small host. See
+  <a href="https://github.com/Soroban-CII/soroindex/issues/139">#139</a>.</li>
+</ul>
+<h3 id="t22-deeply-nested-json">T2.2 Deeply nested JSON<a class="headerlink" href="#t22-deeply-nested-json" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: the RPC provider.</li>
+<li><strong>Impact</strong>: stack exhaustion in <code>encoding/json</code>, which recurses per nesting level.</li>
+<li><strong>Mitigation</strong>: <code>checkDepth</code> scans the raw bytes once, without allocating, skipping string contents, and
+  rejects nesting deeper than <code>MaxJSONDepth</code> (64) <strong>before</strong> <code>json.Unmarshal</code> runs.</li>
+<li><strong>Enforced by</strong>: <code>internal/rpc/client.go</code> (<code>checkDepth</code>, <code>ErrProtocol</code>); <code>internal/rpc/hostile_test.go</code>
+  (<code>TestDeepNestingRejected</code>, <code>TestCheckDepth</code>, <code>TestBracketsInStringsAreNotNesting</code>).</li>
+<li><strong>Residual risk</strong>: none known.</li>
+</ul>
+<h3 id="t23-invalid-utf-8-in-a-response">T2.3 Invalid UTF-8 in a response<a class="headerlink" href="#t23-invalid-utf-8-in-a-response" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: the RPC provider.</li>
+<li><strong>Impact</strong>: <code>encoding/json</code> silently replaces invalid UTF-8 with U+FFFD, so a mangled string could be stored as
+  if the network had contained it.</li>
+<li><strong>Mitigation</strong>: the whole body is checked with <code>utf8.Valid</code> and rejected as <code>ErrProtocol</code> before decoding.</li>
+<li><strong>Enforced by</strong>: <code>internal/rpc/client.go</code> (<code>utf8.Valid(raw)</code>); <code>internal/rpc/hostile_test.go</code>
+  (<code>TestInvalidUTF8Rejected</code>).</li>
+<li><strong>Residual risk</strong>: none known.</li>
+</ul>
+<h3 id="t24-slow-trickle-a-response-that-never-ends">T2.4 Slow trickle (a response that never ends)<a class="headerlink" href="#t24-slow-trickle-a-response-that-never-ends" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: the RPC provider.</li>
+<li><strong>Impact</strong>: sync hangs indefinitely while holding a connection and a partial buffer.</li>
+<li><strong>Mitigation</strong>: every attempt runs under <code>context.WithTimeout(ctx, c.cfg.Timeout)</code> (default 30 s), which covers
+  reading the body, not only the headers. The attempt fails and is retried up to <code>MaxAttempts</code> (6) with
+  exponential backoff and full jitter.</li>
+<li><strong>Enforced by</strong>: <code>internal/rpc/client.go</code> (<code>Client.attempt</code>, <code>Client.backoff</code>, <code>sleepCtx</code>);
+  <code>internal/rpc/hostile_test.go</code> (<code>TestSlowTrickleTimesOut</code>).</li>
+<li><strong>Residual risk</strong>: a provider that is merely slow, inside the timeout, can hold sync back indefinitely without
+  erroring. Lag is visible in <code>/v1/health</code> and <code>sep47idx stats</code>; detecting a stuck follower is a documented
+  weekly check in <code>MAINTAINING.md</code>, not an automatic alarm.</li>
+</ul>
+<h3 id="t25-wrong-network">T2.5 Wrong network<a class="headerlink" href="#t25-wrong-network" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: the provider, a DNS or MITM attacker, or an operator misconfiguration.</li>
+<li><strong>Impact</strong>: testnet facts written into a mainnet index, which would silently corrupt every answer.</li>
+<li><strong>Mitigation</strong>: three independent checks. <code>sep47idx sync</code> and <code>serve</code> call <code>getNetwork</code> at start-up and exit if
+  the passphrase differs from the configured network. <code>store.Open</code> records the passphrase in <code>sync_state</code> and
+  refuses a database that holds a different one (<code>ErrNetworkMismatch</code>). Each network lives in its own file.</li>
+<li><strong>Enforced by</strong>: <code>cmd/sep47idx/cmd_sync.go</code> and <code>cmd/sep47idx/cmd_serve.go</code> (the <code>n.Passphrase !=
+  cfg.Network.Passphrase</code> checks, also in <code>multiNetworkHandler</code>); <code>internal/store/store.go</code> (<code>Open</code>,
+  <code>ErrNetworkMismatch</code>, <code>KeyNetworkPassphrase</code>); <code>internal/config/config.go</code> (<code>NetworkByName</code>, the passphrase
+  constants, checked against developers.stellar.org on 2026-10-24).</li>
+<li><strong>Residual risk</strong>: <code>getNetwork</code> is checked once at start-up. A provider that switches networks mid-run is
+  caught later, and only indirectly, by the reset detection in T2.7.</li>
+</ul>
+<h3 id="t26-responserequest-confusion">T2.6 Response/request confusion<a class="headerlink" href="#t26-responserequest-confusion" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: the provider, or a MITM.</li>
+<li><strong>Impact</strong>: the answer to one query attributed to another, mixing ledgers or hashes.</li>
+<li><strong>Mitigation</strong>: each request carries a monotonic id and the response id must match exactly; a mismatch is
+  <code>ErrProtocol</code>. A reply with neither <code>result</code> nor <code>error</code>, or a <code>null</code> result, is also <code>ErrProtocol</code>.</li>
+<li><strong>Enforced by</strong>: <code>internal/rpc/client.go</code> (<code>Client.nextID</code>, the <code>string(r.ID) != strconv.FormatUint(id, 10)</code>
+  check); <code>internal/rpc/client_test.go</code>.</li>
+<li><strong>Residual risk</strong>: envelope checks establish that the reply corresponds to the request. Ledger history
+  consistency is covered in T2.7.</li>
+</ul>
+<h3 id="t27-withheld-skipped-or-rewritten-history">T2.7 Withheld, skipped or rewritten history<a class="headerlink" href="#t27-withheld-skipped-or-rewritten-history" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: the provider.</li>
+<li><strong>Impact</strong>: contracts missing from the index, or an upgrade never recorded, with no sign that anything is
+  wrong. For an index whose purpose is completeness, a silent gap is the worst integrity failure after a wrong
+  tier label.</li>
+<li><strong>Mitigation</strong>: the loop never skips ledgers. A batch that is not the consecutive run requested is
+  <code>ErrLedgerGap</code>. A resume point older than the node's retention window is <code>ErrRetentionGap</code>, and nothing is
+  written. A stored <code>last_ledger</code> more than 17,280 ledgers ahead of the node's tip, or a stored
+  <code>ledger_checkpoint</code> hash that no longer matches the node's history, is <code>ErrNetworkReset</code>, and sync refuses
+  before writing. <code>getLedgers</code> is re-checked before <code>caught_up</code> is reported.</li>
+<li><strong>Enforced by</strong>: <code>internal/ingest/ledgers.go</code> (<code>ErrLedgerGap</code>, <code>LedgerSource.Window</code>, <code>LedgerHash</code>);
+  <code>internal/sync/loop.go</code> (<code>ErrRetentionGap</code>, <code>ErrNetworkReset</code>, <code>DefaultResetThreshold</code>);
+  <code>internal/sync/loop_test.go</code> (<code>TestRetentionGapWritesNothing</code>, <code>TestRetentionGapLeavesEveryTableUnchanged</code>,
+  <code>TestCaughtUpRechecksTip</code>, <code>TestCrashMidBatchRollsBackAndResumes</code>); <code>internal/sync/reset_test.go</code>
+  (<code>TestNetworkResetDetected</code>, <code>TestSmallTipLagIsNotAReset</code>, <code>TestMatchingCheckpointContinues</code>);
+  <code>internal/ingest/ledgers_test.go</code> (<code>TestLedgerSourceNeverSkips</code>).</li>
+<li><strong>Residual risk</strong>: the index relies on one provider for ledger history. Independent confirmation and failover
+  are tracked in
+  <a href="https://github.com/Soroban-CII/soroindex/issues/91">#91</a> (cross-provider ledger-hash verification) and
+  <a href="https://github.com/Soroban-CII/soroindex/issues/29">#29</a> (RPC failover).</li>
+</ul>
+<h3 id="t28-plain-http-or-credentialed-rpc-url">T2.8 Plain-HTTP or credentialed RPC URL<a class="headerlink" href="#t28-plain-http-or-credentialed-rpc-url" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: a network attacker on the path to the provider; or anyone who can read the operator's process
+  list, shell history or logs.</li>
+<li><strong>Impact</strong>: plain HTTP provides no transport integrity. Credentials embedded in a URL may be exposed.</li>
+<li><strong>Mitigation as it exists</strong>: <code>rpc.New</code> requires a non-empty URL and nothing else. The default endpoints for
+  testnet and futurenet are HTTPS; mainnet has no default, so the operator must supply one. The client never logs
+  response bodies: retry logs carry the method, attempt, wait and error only.</li>
+<li><strong>Enforced by</strong>: <code>internal/rpc/client.go</code> (<code>New</code>, the <code>"rpc retry"</code> log call);
+  <code>internal/config/config.go</code> (<code>Testnet.DefaultRPCURL</code>, <code>Futurenet.DefaultRPCURL</code>).</li>
+<li><strong>The gap</strong>: no code rejects an <code>http://</code> URL, and no code redacts a userinfo component or query token in an
+  RPC URL. <code>sync_state.rpc_url</code> stores the configured URL in the database. Authenticated providers are not
+  supported at all; tracked as <a href="https://github.com/Soroban-CII/soroindex/issues/95">#95</a>
+  (open, "authenticated RPC providers without logging secrets").</li>
+<li><strong>Status</strong>: credential handling is tracked in <a href="https://github.com/Soroban-CII/soroindex/issues/95">#95</a>.
+  Separate tracking for the HTTPS default is pending.</li>
+</ul>
+<h3 id="t29-retry-storm-amplifying-a-provider-outage">T2.9 Retry storm amplifying a provider outage<a class="headerlink" href="#t29-retry-storm-amplifying-a-provider-outage" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: none; a failure mode worth bounding.</li>
+<li><strong>Impact</strong>: a failing provider is hammered, and the indexer's own memory use multiplies across retries.</li>
+<li><strong>Mitigation</strong>: at most 6 attempts, full-jitter exponential backoff capped at 10 s, a <code>Retry-After</code> header
+  honoured up to that cap, a semaphore of <code>Concurrency</code> in-flight requests, and no retry on 4xx other than 429 or
+  on a JSON-RPC error. One attempt's body is released before the next starts.</li>
+<li><strong>Enforced by</strong>: <code>internal/rpc/client.go</code> (<code>Client.call</code>, <code>Client.backoff</code>, <code>parseRetryAfter</code>, <code>Client.sem</code>);
+  <code>internal/rpc/client_test.go</code>.</li>
+<li><strong>Residual risk</strong>: <code>MaxAttempts</code>, <code>BaseBackoff</code> and <code>MaxBackoff</code> are not exposed as flags; only <code>--rpc-timeout</code>
+  and <code>--rpc-concurrency</code> are.</li>
+</ul>
+<hr />
+<h2 id="3-the-public-read-only-api">3. The public read-only API<a class="headerlink" href="#3-the-public-read-only-api" title="Permanent link">&para;</a></h2>
+<p><code>sep47idx serve</code> is meant to face the internet. It serves GET requests only, from a database opened read-only.</p>
+<h3 id="t31-sql-injection-through-a-query-parameter">T3.1 SQL injection through a query parameter<a class="headerlink" href="#t31-sql-injection-through-a-query-parameter" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: any API client.</li>
+<li><strong>Impact</strong>: arbitrary reads from, or writes to, the index.</li>
+<li><strong>Mitigation</strong>: every public value is bound as a parameter. The catalog query assembles <strong>fixed</strong> SQL fragments
+  chosen by a validated tier, and appends only placeholders; no request string is ever concatenated into SQL.
+  Identifiers are validated before any query: contract IDs through <code>strkey.Decode(strkey.VersionByteContract, …)</code>
+  with a 32-byte length check, Wasm hashes as exactly 64 lowercase hex characters, SEP lists as positive decimal
+  integers with no leading zeros and at most 100 entries. Unknown, repeated or empty query parameters are
+  rejected with <code>bad_request</code> before anything runs.</li>
+<li><strong>Enforced by</strong>: <code>internal/store/catalog.go</code> (<code>Store.Contracts</code> <code>predicate</code>, <code>ValidateContractID</code>, <code>ParseSEPs</code>,
+  <code>ParseContractIDs</code>, <code>MaxLookupIDs</code>); <code>internal/store/wasm.go</code> (<code>ValidateWasmHash</code>); <code>internal/api/wasm.go</code>
+  (<code>parseQuery</code>); <code>internal/api/catalog.go</code> (<code>contracts</code>, <code>lookup</code>); <code>internal/api/lookup_test.go</code>
+  (<code>TestBulkLookupRejectsInvalidInputBeforeQuerying</code>); <code>internal/api/wasm_test.go</code>
+  (<code>TestWasmEvidenceAndBadInput</code>); <code>internal/api/details_test.go</code> (<code>TestContractFixedShapeAndHistory</code>, which
+  asserts 400 for <code>/v1/contracts/invalid</code> and for an unexpected parameter).</li>
+<li><strong>Residual risk</strong>: the parsers themselves are not fuzzed. Tracked as
+  <a href="https://github.com/Soroban-CII/soroindex/issues/106">#106</a> (open, "fuzz every query-parameter parser").</li>
+</ul>
+<h3 id="t32-writes-through-the-api">T3.2 Writes through the API<a class="headerlink" href="#t32-writes-through-the-api" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: any API client, or a bug in a handler.</li>
+<li><strong>Impact</strong>: a public endpoint that could migrate or modify the index.</li>
+<li><strong>Mitigation</strong>: <code>api.New</code> refuses to start unless every backend's store reports <code>IsReadOnly()</code>. The store opens
+  with <code>mode=ro</code> and applies no migrations in that mode. Only GET and OPTIONS reach the mux; anything else gets
+  405 with an <code>Allow</code> header.</li>
+<li><strong>Enforced by</strong>: <code>internal/api/server.go</code> (<code>validateBackend</code>, <code>Server.ServeHTTP</code> method check);
+  <code>internal/store/store.go</code> (<code>Open</code> with <code>Options.ReadOnly</code>, <code>IsReadOnly</code>, <code>ErrReadOnlyUninitialized</code>,
+  <code>ErrSchemaTooOld</code>); <code>internal/api/multinet_test.go</code> (<code>TestNewRejectsInvalidBackends</code>);
+  <code>internal/api/server_test.go</code> (<code>TestHealthReportsFreshTipAndReadOnlyStore</code>, <code>TestServerRoutingAndMissingProgress</code>).</li>
+<li><strong>Residual risk</strong>: file-system permissions still matter. A serve process that can write the file could be made
+  to by another route; run it as a user with read-only access to the database, as
+  <a href="../self-hosting/">Self-hosting</a> describes.</li>
+</ul>
+<h3 id="t33-expensive-aggregate-endpoints">T3.3 Expensive aggregate endpoints<a class="headerlink" href="#t33-expensive-aggregate-endpoints" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: any unauthenticated client.</li>
+<li><strong>Impact</strong>: aggregate requests can add significant load as the index grows. See the benchmark and decision
+  record linked below.</li>
+<li><strong>Mitigation</strong>: each request is bounded by a 15-second context, the store read runs in a <code>ReadOnly</code>
+  transaction, and the per-IP rate limit (when enabled) applies.</li>
+<li><strong>Enforced by</strong>: <code>internal/api/server.go</code> (<code>Server.ServeHTTP</code>, <code>context.WithTimeout(r.Context(),
+  15*time.Second)</code>); <code>internal/store/statistics.go</code> (<code>Store.Stats</code>, which opens <code>sql.TxOptions{ReadOnly: true}</code>);
+  <code>internal/api/stats_test.go</code> (<code>TestStatsAdoptionAndGap</code>).</li>
+<li><strong>Measured cost</strong>: on the committed benchmark (Apple M4, warm cache, <code>docs/query-benchmark.md</code>), <code>/v1/stats</code>
+  p95 is 1,350 ms at 1M claim rows and 118,467 ms at 10M; <code>/v1/seps</code> p95 is 4,327 ms and 89,520 ms. By
+  comparison, <code>/v1/contracts?implements=41</code> is 23 ms p95 at 10M. The benchmark's own conclusion is that these two
+  endpoints "should be treated as unsuitable for public traffic on an index approaching this size".</li>
+<li><strong>Residual risk</strong>: real. Today's mainnet index is far below 1M claim rows, and the measured decision record in
+  closed issue <a href="https://github.com/Soroban-CII/soroindex/issues/99">#99</a> says the fix is summary tables
+  maintained in the sync transaction — a schema change that needs maintainer approval and is not built. Until
+  then, an operator
+  exposing these endpoints publicly should set <code>--rate-limit</code> and cache them at a reverse proxy.</li>
+</ul>
+<h3 id="t34-unbounded-result-sets">T3.4 Unbounded result sets<a class="headerlink" href="#t34-unbounded-result-sets" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: any client.</li>
+<li><strong>Impact</strong>: one request that returns the whole index.</li>
+<li><strong>Mitigation</strong>: <code>limit</code> defaults to 50 and must be 1..500, validated both in the handler and again in the
+  store. Paging is keyset-based on <code>contract_id</code>, so a deep page costs no more than a shallow one. Bulk lookup is
+  capped at <code>MaxLookupIDs</code> (100) and cannot be combined with filters or paging.</li>
+<li><strong>Enforced by</strong>: <code>internal/api/catalog.go</code> (the <code>limit must be 1..500</code> check); <code>internal/store/catalog.go</code>
+  (<code>Store.Contracts</code> limit check); <code>internal/store/pagination.go</code> (<code>contractPageInput</code>);
+  <code>internal/api/catalog_test.go</code> (<code>TestContractsFiltersPaginationAndAlias</code>); <code>internal/api/lookup_test.go</code>
+  (<code>TestBulkLookupReportsUnknownAndKeepsOrder</code>).</li>
+<li><strong>Residual risk</strong>: pagination bounds response size. Query cost still depends on filter selectivity, as shown in
+  the <a href="../query-benchmark/">query benchmark</a>.</li>
+</ul>
+<h3 id="t35-cursor-tampering">T3.5 Cursor tampering<a class="headerlink" href="#t35-cursor-tampering" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: any client.</li>
+<li><strong>Impact</strong>: injection or an out-of-range read through the opaque continuation token.</li>
+<li><strong>Mitigation</strong>: a cursor is base64url JSON, capped at 256 characters, and must decode to <code>{"v":1,"id":"C…"}</code>
+  with a valid contract strkey. Anything else is <code>ErrBadQuery</code> → 400. The decoded ID is used only as a bound
+  parameter.</li>
+<li><strong>Enforced by</strong>: <code>internal/store/pagination.go</code> (<code>contractPageInput</code>, <code>encodeContractCursor</code>);
+  <code>internal/store/catalog.go</code> (the inline cursor check in <code>Store.Contracts</code>); <code>internal/api/catalog_test.go</code>,
+  <code>internal/api/history_test.go</code> (<code>TestHistoryPaginationAndStaleVerification</code>).</li>
+<li><strong>Residual risk</strong>: cursors are not authenticated, so a client can forge a valid-looking cursor and start paging
+  anywhere. That reveals nothing the catalog does not already serve. Cursors also carry no schema or ruleset
+  version, so one reused across an upgrade can produce confusing results; tracked as
+  <a href="https://github.com/Soroban-CII/soroindex/issues/107">#107</a> and
+  <a href="https://github.com/Soroban-CII/soroindex/issues/177">#177</a>.</li>
+</ul>
+<h3 id="t36-rate-limit-evasion">T3.6 Rate-limit evasion<a class="headerlink" href="#t36-rate-limit-evasion" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: any client, or a botnet.</li>
+<li><strong>Impact</strong>: sustained traffic can reduce API availability.</li>
+<li><strong>Mitigation</strong>: an optional fixed-window per-IP limit, charged from the peer address of the TCP connection.
+  <code>X-Forwarded-For</code> and similar headers are deliberately <strong>ignored</strong>, so a client cannot spoof its bucket. Bulk
+  lookups are charged one unit per ten requested IDs. The window map is swept each minute and is capped at 50,000
+  entries, so the limiter itself cannot be used to exhaust memory.</li>
+<li><strong>Enforced by</strong>: <code>internal/api/limit.go</code> (<code>ipLimiter.allowN</code>, the 50,000-entry cap);
+  <code>internal/api/catalog.go</code> (<code>lookupCost</code>, <code>idsPerCharge</code>); <code>internal/api/limit_test.go</code>
+  (<code>TestPerIPRateLimitIgnoresForwardedHeaders</code>); <code>internal/api/lookup_test.go</code>
+  (<code>TestBulkLookupChargesRateLimitPerTenIDs</code>).</li>
+<li><strong>Residual risk</strong>: three, all real. The limit is <strong>off by default</strong> (<code>--rate-limit 0</code>). Because forwarded
+  headers are ignored, a deployment behind a reverse proxy sees one IP for every client, so enabling the limit
+  there throttles everyone together. And once the cap is reached the limiter returns 429 for a <strong>new</strong> IP rather
+  than evicting, which is fail-closed for new peers. No response headers advertise the limit;
+  <a href="https://github.com/Soroban-CII/soroindex/issues/151">#151</a> is open for that.</li>
+</ul>
+<h3 id="t37-cors-allows-every-origin">T3.7 CORS allows every origin<a class="headerlink" href="#t37-cors-allows-every-origin" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: any website a user visits.</li>
+<li><strong>Impact</strong>: any page can read the API from the user's browser.</li>
+<li><strong>Mitigation</strong>: the API is read-only, unauthenticated and carries no cookies or credentials, so there is no
+  user-specific data to steal and no state-changing request to forge. <code>Access-Control-Allow-Origin: *</code> with
+  <code>GET, OPTIONS</code> is the intended behaviour for a public index.</li>
+<li><strong>Enforced by</strong>: <code>internal/api/server.go</code> (the two <code>Access-Control-*</code> headers and the OPTIONS short-circuit);
+  <code>internal/api/server_test.go</code> (<code>TestServerRoutingAndMissingProgress</code>, which asserts 204 for OPTIONS).</li>
+<li><strong>Residual risk</strong>: an operator who puts the API behind an authenticating proxy would be exposing it to every
+  origin. Configurable origins are tracked as <a href="https://github.com/Soroban-CII/soroindex/issues/148">#148</a>.</li>
+</ul>
+<h3 id="t38-information-disclosure-through-errors">T3.8 Information disclosure through errors<a class="headerlink" href="#t38-information-disclosure-through-errors" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: any client.</li>
+<li><strong>Impact</strong>: internal paths, SQL text or raw input echoed back, useful for probing.</li>
+<li><strong>Mitigation</strong>: every error response is the fixed <code>{"error":{"code","message"}}</code> shape with one of four codes
+  and a fixed message string. Internal errors become <code>"cannot query contracts"</code> or <code>"cannot read index"</code>; the
+  underlying error is never serialized. Bulk-lookup messages name a 1-based position and the cap, never the
+  offending input.</li>
+<li><strong>Enforced by</strong>: <code>internal/api/server.go</code> (<code>writeError</code>); <code>internal/api/details.go</code> (<code>detailError</code>);
+  <code>internal/store/catalog.go</code> (<code>ParseContractIDs</code>, whose message names a position only);
+  <code>internal/api/snapshot_test.go</code> (<code>TestSnapshotEveryEndpoint</code>, <code>TestSnapshotDocsMatch</code>).</li>
+<li><strong>Residual risk</strong>: the API does not log requests at all, which is also a gap for incident response:
+  <a href="https://github.com/Soroban-CII/soroindex/issues/105">#105</a> is open for request IDs and access logs.</li>
+</ul>
+<h3 id="t39-slowloris-and-header-floods">T3.9 Slowloris and header floods<a class="headerlink" href="#t39-slowloris-and-header-floods" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: any client.</li>
+<li><strong>Impact</strong>: connection and memory exhaustion of the server process.</li>
+<li><strong>Mitigation</strong>: <code>http.Server</code> is configured with <code>ReadHeaderTimeout</code> 5 s, <code>ReadTimeout</code> 20 s, <code>WriteTimeout</code>
+  20 s, <code>IdleTimeout</code> 60 s and <code>MaxHeaderBytes</code> 16 KiB, each overridable by a flag or <code>SEP47IDX_*</code> variable.
+  Negative values are rejected at start-up. Shutdown waits 10 s for in-flight requests.</li>
+<li><strong>Enforced by</strong>: <code>cmd/sep47idx/cmd_serve.go</code> (<code>serveHTTP</code>, <code>runServe</code> validation);
+  <code>cmd/sep47idx/cmd_serve_test.go</code> (<code>TestServeSlowClientClosed</code>, <code>TestServeOversizedHeadersClosed</code>,
+  <code>TestServeGracefulShutdownCompletesInFlight</code>).</li>
+<li><strong>Residual risk</strong>: operators should set connection limits at the reverse proxy for public deployments.</li>
+</ul>
+<hr />
+<h2 id="4-release-pipeline-and-artifact-integrity">4. Release pipeline and artifact integrity<a class="headerlink" href="#4-release-pipeline-and-artifact-integrity" title="Permanent link">&para;</a></h2>
+<p>Operators run the binaries and the container image this pipeline produces. A compromise here reaches every
+operator.</p>
+<h3 id="t41-a-third-party-github-action-is-backdoored">T4.1 A third-party GitHub Action is backdoored<a class="headerlink" href="#t41-a-third-party-github-action-is-backdoored" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: whoever controls an action's repository or a mutable tag on it.</li>
+<li><strong>Impact</strong>: arbitrary code in CI, with the release job's <code>contents: write</code> and <code>packages: write</code> tokens.</li>
+<li><strong>Mitigation</strong>: every <code>uses:</code> in every workflow is pinned to a 40-character commit SHA with the version in a
+  trailing comment. <code>grep -rn "uses:" .github/workflows/ | grep -v "@[0-9a-f]\{40\}"</code> returned no matches over
+  all 31 <code>uses:</code> lines on 25 November 2026.</li>
+<li><strong>Enforced by</strong>: <code>.github/workflows/ci.yml</code>, <code>release.yml</code>, <code>security.yml</code>, <code>docs.yml</code>, <code>integration.yml</code>,
+  <code>adoption-report.yml</code>.</li>
+<li><strong>Residual risk</strong>: nothing in CI enforces the pinning, so a future pull request could add a tag-pinned action
+  and only review would catch it. An OpenSSF Scorecard check is tracked as
+  <a href="https://github.com/Soroban-CII/soroindex/issues/136">#136</a>.</li>
+</ul>
+<h3 id="t42-over-broad-workflow-permissions">T4.2 Over-broad workflow permissions<a class="headerlink" href="#t42-over-broad-workflow-permissions" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: anyone who can get code into a workflow run, including a pull-request author.</li>
+<li><strong>Impact</strong>: a token that can push code, publish releases or publish images.</li>
+<li><strong>Mitigation</strong>: every workflow declares <code>permissions: contents: read</code> at the top level. Write scopes are
+  granted per job and narrowly: <code>contents: write</code> plus <code>packages: write</code> only in <code>release.yml</code>'s <code>release</code> job,
+  <code>contents: write</code> plus <code>pull-requests: write</code> only in <code>adoption-report.yml</code>'s job (which pushes a report branch
+  and opens a PR, never <code>main</code>), and <code>pages: write</code> plus <code>id-token: write</code> only in <code>docs.yml</code>'s deploy job. No
+  workflow uses <code>pull_request_target</code>, so a fork's code never runs with a privileged token.</li>
+<li><strong>Enforced by</strong>: the <code>permissions:</code> blocks in <code>.github/workflows/*.yml</code>.</li>
+<li><strong>Residual risk</strong>: <code>adoption-report.yml</code> runs on a schedule with write access and executes repository code
+  against a live RPC endpoint. Branch protection, which the operator applies with <code>scripts/repo-settings.sh</code>,
+  is what keeps that out of <code>main</code>.</li>
+</ul>
+<h3 id="t43-a-substituted-or-non-reproducible-release-artifact">T4.3 A substituted or non-reproducible release artifact<a class="headerlink" href="#t43-a-substituted-or-non-reproducible-release-artifact" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: someone who can influence one CI runner, or who can replace an asset after the fact.</li>
+<li><strong>Impact</strong>: operators run a binary that is not the tagged source.</li>
+<li><strong>Mitigation</strong>: the tag must match <code>^v[0-9]+\.[0-9]+\.[0-9]+$</code>. Two independent jobs (<code>build-a</code>, <code>build-b</code>)
+  build the same tag on fresh runners with no cache, and <code>compare-release.sh</code> fails the pipeline unless their
+  <code>SHA256SUMS</code> are byte-identical; it prints the differing files and the <code>go version -m</code> difference. Only then
+  does the release job publish, and it publishes build-a's archives as a <strong>draft</strong> for a maintainer to review.
+  If the release already exists, its reviewed assets are never replaced; a rebuild that differs is reported as a
+  warning. Builds use <code>-trimpath</code> and <code>CGO_ENABLED=0</code>, and <code>BUILD.json</code> records the version, source commit,
+  whether the tree was dirty, and the compiler.</li>
+<li><strong>Enforced by</strong>: <code>.github/workflows/release.yml</code> (the <code>tag is vN.N.N</code> step, the <code>build</code> matrix, the
+  <code>reproducible</code> job, the <code>release</code> job); <code>scripts/build-release.sh</code>; <code>scripts/compare-release.sh</code>;
+  <code>scripts/package_release.py</code> (the <code>manifest</code> written as <code>BUILD.json</code>); <code>scripts/publish-release.sh</code>, which
+  refuses a dirty tree, a non-<code>main</code> branch, an origin that does not match, and an existing tag pointing
+  elsewhere.</li>
+<li><strong>Residual risk</strong>: reproducibility is checked between two runners of the same provider at the same moment, not
+  against an independent rebuilder.</li>
+</ul>
+<h3 id="t44-a-compromised-dependency">T4.4 A compromised dependency<a class="headerlink" href="#t44-a-compromised-dependency" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: whoever controls an upstream module or the module proxy.</li>
+<li><strong>Impact</strong>: malicious code compiled into every binary.</li>
+<li><strong>Mitigation</strong>: four direct modules only, all pinned exactly; <code>go.sum</code> is enforced and <code>go mod verify</code> runs in
+  the release build, in the Docker build and in both <code>security.yml</code> jobs. <code>go mod tidy -diff</code> fails CI if the
+  files drift. <code>govulncheck ./...</code> runs on every push and pull request, and <code>govulncheck -C cmd/sep47idx
+  -scan=module -show=verbose</code> fails a pull request on any affected module even when the vulnerable code is
+  unreachable. The versions table in <code>CONTRIBUTING.md</code> records each bump and why (for example moving off
+  <code>klauspost/compress</code> 1.18 for GO-2026-6865).</li>
+<li><strong>Enforced by</strong>: <code>.github/workflows/security.yml</code>; <code>.github/workflows/ci.yml</code> (<code>go mod tidy -diff</code>); <code>go.mod</code>;
+  <code>Dockerfile</code> (<code>go mod download &amp;&amp; go mod verify</code>); <code>scripts/build-release.sh</code> (<code>go mod verify</code>);
+  <a href="../dependency-review/">dependency review</a>.</li>
+<li><strong>Residual risk</strong>: <code>docs/requirements.txt</code> pins MkDocs and Material by version but not by hash, so the docs
+  build trusts PyPI. That reaches the published site, not the binaries.</li>
+</ul>
+<h3 id="t45-no-signatures-sbom-or-provenance-attestation">T4.5 No signatures, SBOM or provenance attestation<a class="headerlink" href="#t45-no-signatures-sbom-or-provenance-attestation" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: anyone who can persuade a user to download the wrong file, or who can tamper with a mirror.</li>
+<li><strong>Impact</strong>: an operator cannot verify cryptographically that an archive or image came from this pipeline.
+  <code>SHA256SUMS</code> proves integrity only to someone who already has an authentic copy of the checksums.</li>
+<li><strong>Mitigation as it exists</strong>: <code>SHA256SUMS</code> and the unsigned <code>BUILD.json</code> manifest, plus the two-runner
+  reproducibility check (T4.3).</li>
+<li><strong>Enforced by</strong>: <code>scripts/package_release.py</code>; <code>.github/workflows/release.yml</code>.</li>
+<li><strong>The gap</strong>: no artifact signing (cosign or Sigstore), no SLSA provenance, no SBOM. <code>grep -rn "cosign\|sigstore\|attest\|sbom"</code> over
+  <code>scripts/</code> and <code>.github/</code> matches only the issue text in <code>scripts/wave-issues.json</code> (checked 25 November 2026).
+  The GHCR image is referenced by tag, not digest.</li>
+<li><strong>Status</strong>: tracked as <a href="https://github.com/Soroban-CII/soroindex/issues/49">#49</a> (open, "produce release SBOM
+  and signed provenance").</li>
+</ul>
+<h3 id="t46-a-compromised-container-image-at-runtime">T4.6 A compromised container image at runtime<a class="headerlink" href="#t46-a-compromised-container-image-at-runtime" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: whoever reaches the running container.</li>
+<li><strong>Impact</strong>: escalation from the API process to the host.</li>
+<li><strong>Mitigation</strong>: multi-stage build on a digest-pinned <code>golang:1.27.4-bookworm</code>, shipping into a digest-pinned
+  <code>gcr.io/distroless/static-debian13:nonroot</code>. The final image has no shell and no package manager, runs as UID
+  65532, and the binary is static (<code>CGO_ENABLED=0</code>). The release job smoke-tests it with <code>docker run --rm
+  --read-only</code>. An optional CA bundle is mounted only for the dependency download step and is never copied into
+  the runtime image.</li>
+<li><strong>Enforced by</strong>: <code>Dockerfile</code>; <code>.github/workflows/release.yml</code> (the <code>--read-only</code> smoke test);
+  <a href="../self-hosting/#docker-validation">Self-hosting</a>.</li>
+<li><strong>Residual risk</strong>: <code>/app/data</code> is writable by UID 65532 so a container can hold a database. Only the linux
+  image is built for one architecture in the release job; arm64 images are tracked as
+  <a href="https://github.com/Soroban-CII/soroindex/issues/50">#50</a>.</li>
+</ul>
+<hr />
+<h2 id="5-the-verified-tiers-subprocess">5. The verified tier's subprocess<a class="headerlink" href="#5-the-verified-tiers-subprocess" title="Permanent link">&para;</a></h2>
+<p><strong>The verifier does not exist at this commit.</strong> <code>internal/verify/</code> contains only <code>.gitkeep</code>. Nothing in the
+codebase runs <code>npx</code>, <code>soroban-guard</code> or any child process. The <code>verified</code> tier is deferred, as
+<a href="../trust-tiers/">Trust tiers</a> and the README both say, because under 1% of mainnet Wasm declares anything.</p>
+<p>What <strong>does</strong> exist is the surface the verifier would write to: the <code>verifications</code> table, the <code>tier=verified</code>
+filter, and the <code>verified</code> object in the contract detail shape. Those are covered in
+<a href="#t63-a-stale-verification-presented-as-current">T6.3</a> and
+<a href="#t64-a-failed-verification-counted-as-a-pass">T6.4</a>.</p>
+<p>This section records the threats the adapter must address <strong>before</strong> it ships, each with the control
+<code>CLAUDE.md</code> §5.13 requires and its status today.</p>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Required control</th>
+<th>Status at <code>305de6d</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The verifier submits transactions on mainnet, spending real funds and writing real state</td>
+<td>Refuse to run unless the configured passphrase is the testnet passphrase</td>
+<td><strong>Not built.</strong> No passphrase guard exists because no verifier exists. <code>config.Testnet.Passphrase</code> is available for it.</td>
+</tr>
+<tr>
+<td><code>OWNER_SECRET</code> / <code>SPENDER_SECRET</code> leak into logs, the database or an error message</td>
+<td>Pass them through to the child's environment only; never log, store or echo them</td>
+<td><strong>Not built.</strong> No code reads either variable (<code>grep -rn "OWNER_SECRET\|SPENDER_SECRET"</code> matches nothing outside <code>CLAUDE.md</code>).</td>
+</tr>
+<tr>
+<td>A contract ID or SEP number from the index is interpolated into a shell command</td>
+<td>Build the argument list with <code>exec.CommandContext</code>, never a shell; validate the contract ID as a strkey first</td>
+<td><strong>Not built.</strong> <code>store.ValidateContractID</code> already exists and must be used.</td>
+</tr>
+<tr>
+<td>A hostile or hanging child process never returns</td>
+<td>A 10-minute timeout on the child, with the process group killed</td>
+<td><strong>Not built.</strong></td>
+</tr>
+<tr>
+<td>The verifier receives <code>--allow-non-testnet-write</code></td>
+<td>CI must prohibit the flag in executable code and configuration</td>
+<td>The flag appears in no Go, SQL, workflow or script file at <code>305de6d</code>. A CI check is pending.</td>
+</tr>
+<tr>
+<td>A pass is read as a security audit</td>
+<td>Every response and doc carrying <code>verified</code> states that it is not an audit</td>
+<td><strong>Built for the docs.</strong> <code>SECURITY.md</code>, <code>docs/trust-tiers.md</code> and <code>docs/api.md</code> all say so.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Status</strong>: public tracking for the deferred verifier and the CI guard is pending.</p>
+<hr />
+<h2 id="6-trust-tier-boundaries">6. Trust-tier boundaries<a class="headerlink" href="#6-trust-tier-boundaries" title="Permanent link">&para;</a></h2>
+<p>The index exists to tell a reader how much to trust a claim. Mixing tiers is the project's defining failure mode:
+it is worse than being incomplete, because it misleads rather than disappoints.</p>
+<h3 id="t61-a-stellar-asset-contract-presented-as-declaring-a-sep">T6.1 A Stellar Asset Contract presented as declaring a SEP<a class="headerlink" href="#t61-a-stellar-asset-contract-presented-as-declaring-a-sep" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: none. A modelling error, which is why it is tested.</li>
+<li><strong>Impact</strong>: a SAC would appear as a contract that <em>claims</em> SEP-41. SACs implement SEP-41 by protocol
+  definition, and they declare nothing; conflating the two would make the declared count meaningless.</li>
+<li><strong>Mitigation</strong>: every non-protocol tier predicate begins <code>c.kind &lt;&gt; 'sac'</code>; the <code>protocol</code> predicate is
+  <code>c.kind = 'sac'</code> and answers only for SEP 41 or an unfiltered query. A SQL <code>CHECK</code> rejects a SAC row with a
+  Wasm hash, so a SAC can never acquire claims through a hash.</li>
+<li><strong>Enforced by</strong>: <code>internal/store/catalog.go</code> (<code>Store.Contracts</code> <code>predicate</code>); <code>migrations/0001_init.sql</code>;
+  <code>internal/api/catalog_test.go</code> (<code>TestContractsFiltersPaginationAndAlias</code>, case
+  <code>/v1/contracts?tier=declared&amp;kind=sac</code> expecting 0); <code>internal/api/details_test.go</code>
+  (<code>TestContractFixedShapeAndHistory</code>, which fails with "SAC mixed into declared tier" if a SAC's detail carries
+  <code>"declared":true</code>); <code>internal/store/invariants_test.go</code> (<code>invariantViolations</code> case <code>a SAC with a Wasm hash</code>,
+  run by <code>TestInvariantViolationsAreRejectedOnFreshDatabase</code>).</li>
+<li><strong>Residual risk</strong>: none known for SEP-41. A future rule file for a SEP that SACs also satisfy would need the
+  same treatment.</li>
+</ul>
+<h3 id="t62-a-declared-claim-read-as-a-safety-statement">T6.2 A declared claim read as a safety statement<a class="headerlink" href="#t62-a-declared-claim-read-as-a-safety-statement" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: anyone who deploys a contract with <code>contractmeta!(key="sep", val="41")</code> and no SEP-41 interface.</li>
+<li><strong>Impact</strong>: a consumer integrates an unsafe or non-conforming token because the index said "SEP-41".</li>
+<li><strong>Mitigation</strong>: a declaration is always reported as a declaration. Every API response carrying derived data
+  includes <code>parser_version</code> and, for inferred results, <code>ruleset_version</code>; the contract detail reports <code>declared</code>,
+  <code>inferred</code>, <code>verified</code> and <code>protocol</code> as separate fields, so a declaration that the interface contradicts is
+  visible side by side. <code>not_token.wasm</code> is a committed fixture of exactly this case: it declares SEP-41 and
+  matches 0 of 10 functions. The default tier for <code>/v1/contracts</code> is <code>declared</code>, which is the weakest, and the
+  docs say in three places that no tier is a security audit.</li>
+<li><strong>Enforced by</strong>: <code>internal/store/details.go</code> (the per-tier claim fields); <code>internal/api/details_test.go</code>
+  (<code>TestContractFixedShapeAndHistory</code>, which asserts the exact 10-key detail shape); <code>testdata/wasm/not_token.wasm</code>
+  and the fixture table in <a href="../trust-tiers/#worked-examples">Trust tiers</a>; <code>SECURITY.md</code>.</li>
+<li><strong>Residual risk</strong>: this is a presentation control, not a technical one. Nothing stops a downstream consumer
+  from reading <code>tier=declared</code> and showing a checkmark. The project's mitigation is to keep the weakest tier the
+  default and to label everything; the risk cannot be removed.</li>
+</ul>
+<h3 id="t63-a-stale-verification-presented-as-current">T6.3 A stale verification presented as current<a class="headerlink" href="#t63-a-stale-verification-presented-as-current" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: a contract owner who upgrades after passing verification, including by changing a CAP-85
+  executable reference that the contract's own instance entry never mentions.</li>
+<li><strong>Impact</strong>: a "verified" badge that describes code the contract no longer runs — a direct path to over-trust.</li>
+<li><strong>Mitigation</strong>: a verification belongs to a Wasm hash. Detail and history mark a verification <code>stale</code> whenever
+  the contract's current hash differs from the verified one, and the <code>tier=verified</code> filter matches only when
+  <code>v.wasm_hash = c.current_wasm_hash</code>, the verdict is <code>pass</code>, a matching declaration exists, and no later run for
+  the same <code>(contract, hash, sep)</code> exists.</li>
+<li><strong>Enforced by</strong>: <code>internal/store/details.go</code> (<code>Verification.Stale</code>, set from <code>currentHash != hash</code>);
+  <code>internal/store/catalog.go</code> (the <code>verified</code> branch of <code>predicate</code>); <code>internal/api/history_test.go</code>
+  (<code>TestHistoryPaginationAndStaleVerification</code>); <code>internal/ingest/apply_test.go</code>
+  (<code>TestReferenceUpgradeOnlyReferencingContracts</code>, which proves a reference update upgrades exactly the
+  referencing contracts).</li>
+<li><strong>Residual risk</strong>: none known in the query. It is untested against real verifier output, because there is no
+  verifier (§5).</li>
+</ul>
+<h3 id="t64-a-failed-verification-counted-as-a-pass">T6.4 A failed verification counted as a pass<a class="headerlink" href="#t64-a-failed-verification-counted-as-a-pass" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: a bug, or anyone with write access to the database file.</li>
+<li><strong>Impact</strong>: the strongest tier label on a contract that failed.</li>
+<li><strong>Mitigation</strong>: a SQL <code>CHECK</code> rejects <code>passed = 1</code> unless <code>verdict = 'pass'</code>, so Go code cannot write the
+  contradiction even by accident. The filter requires both <code>v.passed = 1</code> and <code>v.verdict = 'pass'</code>, and prefers
+  the latest run per <code>(contract, hash, sep)</code>.</li>
+<li><strong>Enforced by</strong>: <code>migrations/0001_init.sql</code>; <code>internal/store/invariants_test.go</code> (<code>invariantViolations</code> cases
+  <code>a failed verification marked passed</code> and <code>an unverifiable verification marked passed</code>, attempted as <strong>raw
+  SQL</strong> inside a rolled-back transaction by <code>assertInvariantsHold</code>); <code>internal/api/verified_test.go</code>
+  (<code>TestLatestFailedVerificationCannotMatchOlderPass</code>).</li>
+<li><strong>Residual risk</strong>: anyone who can write the database file can write anything. The API opens it read-only; the
+  database is the operator's trust boundary.</li>
+</ul>
+<h3 id="t65-an-inferred-match-from-a-rule-file-that-has-since-changed">T6.5 An inferred match from a rule file that has since changed<a class="headerlink" href="#t65-an-inferred-match-from-a-rule-file-that-has-since-changed" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: none; a correctness and provenance problem.</li>
+<li><strong>Impact</strong>: a match attributed to a version of a SEP's rules that no longer says what it said.</li>
+<li><strong>Mitigation</strong>: every <code>interface_matches</code> row records <code>ruleset_version</code> <strong>and</strong> the SHA-256 of the rule file
+  that produced it (migration 0003). <code>tier=inferred</code> matches only rows whose <code>ruleset_version</code> equals the
+  currently loaded version for that SEP, bound as JSON and compared in SQL. <code>--recompute</code> re-runs the matcher for
+  rows whose recorded file hash differs from the loaded file, and rows written before migration 0003 carry
+  <code>'unknown'</code> and are always recomputed. Responses carrying inferred data include <code>ruleset_versions</code>.</li>
+<li><strong>Enforced by</strong>: <code>migrations/0003_rule_file_sha256.sql</code>; <code>internal/ingest/recompute.go</code> (the
+  <code>rule_file_sha256 != ? OR rule_file_sha256 = 'unknown'</code> query); <code>internal/store/catalog.go</code> (the <code>inferred</code>
+  branch of <code>predicate</code>); <code>internal/api/catalog_test.go</code> (case <code>/v1/contracts?tier=inferred&amp;implements=40</code>
+  expecting 0); <code>make rules-check</code>, which validates every rule file against <code>rules/schema.json</code> in CI.</li>
+<li><strong>Residual risk</strong>: a Wasm analysed before migration 0002 has no stored <code>functions_json</code> and cannot be
+  recomputed without re-fetching; by design it is reported as needing a re-fetch rather than silently skipped.</li>
+</ul>
+<h3 id="t66-a-lenient-parse-inflating-the-declared-tier">T6.6 A lenient parse inflating the declared tier<a class="headerlink" href="#t66-a-lenient-parse-inflating-the-declared-tier" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: anyone writing <code>SEP-41</code> or <code>041</code> in their meta, deliberately or not.</li>
+<li><strong>Impact</strong>: the declared count includes tokens SEP-47 does not define, overstating adoption.</li>
+<li><strong>Mitigation</strong>: lenient mode is the default, but nothing is hidden: every token is kept with its raw text and
+  its anomaly code, <code>Accepted</code> records whether it contributed, non-numeric and empty tokens are dropped in both
+  modes, and the API exposes both the normalised SEP and the anomaly. <code>/v1/stats</code> reports anomalies by type. The
+  adoption report counts declarations both by unique Wasm hash and by contract, because factory deployments skew
+  the per-contract number.</li>
+<li><strong>Enforced by</strong>: <code>pkg/sepmeta/sep47.go</code> (<code>Mode</code>, <code>classify</code>, <code>Token.Accepted</code>, the <code>Anomaly*</code> constants);
+  <code>pkg/sepmeta/sep47_test.go</code> (<code>TestVectors</code> over the committed vectors in <code>testdata/vectors</code>,
+  <code>TestParseSEP47TokenFields</code>); <code>internal/store/statistics.go</code> (<code>Statistics.Anomalies</code>);
+  <code>internal/api/stats_test.go</code> (<code>TestStatsAdoptionAndGap</code>).</li>
+<li><strong>Residual risk</strong>: a consumer reading only <code>seps</code> sees the lenient number. The anomaly is one field away, not
+  in the same field.</li>
+</ul>
+<h3 id="t67-an-unresolved-executable-reference-silently-keeping-old-claims">T6.7 An unresolved executable reference silently keeping old claims<a class="headerlink" href="#t67-an-unresolved-executable-reference-silently-keeping-old-claims" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Attacker</strong>: a CAP-85 owner contract that archives or removes a reference entry.</li>
+<li><strong>Impact</strong>: the index would keep reporting claims for code the contract can no longer be shown to run.</li>
+<li><strong>Mitigation</strong>: a <code>wasm_ref</code> contract whose reference is missing or archived has <code>current_wasm_hash = NULL</code> and
+  therefore no current claims or matches, while remaining counted and flagged <code>archived</code>. A SQL <code>CHECK</code> requires
+  <code>exec_ref_owner</code> and <code>exec_ref_tag</code> to be non-NULL exactly when <code>kind = 'wasm_ref'</code>, so a reference contract can
+  never lose the record of what it references. Archival never deletes claim history.</li>
+<li><strong>Enforced by</strong>: <code>migrations/0001_init.sql</code>; <code>internal/ingest/apply_test.go</code>
+  (<code>TestUnresolvedReferenceClaimsNothing</code>, <code>TestReferenceArchivalClaimsNothingUntilRestored</code>,
+  <code>TestArchivedCodeKeepsClaimsAndRestores</code>); <code>internal/store/invariants_test.go</code> (<code>invariantViolations</code> cases
+  <code>a wasm_ref without its reference</code>, <code>a wasm_ref with only an owner</code>, <code>a wasm contract naming a reference</code>).</li>
+<li><strong>Residual risk</strong>: none known.</li>
+</ul>
+<hr />
+<h2 id="gap-register">Gap register<a class="headerlink" href="#gap-register" title="Permanent link">&para;</a></h2>
+<p>This register lists public gaps and links to existing issues. Entries marked <strong>Tracking pending</strong> still need
+a public tracking decision.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Gap</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#t12-oversized-module-or-section-exhausts-memory">T1.2</a>, <a href="#t18-hostile-ledger-metadata-and-ledger-entries">T1.8</a>, <a href="#t21-oversized-response-body">T2.1</a></td>
+<td>Parser and RPC limits are hard-coded, not configurable. <code>CLAUDE.md</code> §5.1 says otherwise.</td>
+<td>Open issue <a href="https://github.com/Soroban-CII/soroindex/issues/139">#139</a></td>
+</tr>
+<tr>
+<td><a href="#t27-withheld-skipped-or-rewritten-history">T2.7</a></td>
+<td>One RPC provider, no cross-check of ledger hashes.</td>
+<td>Open issues <a href="https://github.com/Soroban-CII/soroindex/issues/91">#91</a>, <a href="https://github.com/Soroban-CII/soroindex/issues/29">#29</a></td>
+</tr>
+<tr>
+<td><a href="#t28-plain-http-or-credentialed-rpc-url">T2.8</a></td>
+<td>Remote RPC URLs can use plain HTTP.</td>
+<td><strong>Tracking pending</strong></td>
+</tr>
+<tr>
+<td><a href="#t28-plain-http-or-credentialed-rpc-url">T2.8</a></td>
+<td>No support for, or redaction of, RPC credentials.</td>
+<td>Open issue <a href="https://github.com/Soroban-CII/soroindex/issues/95">#95</a></td>
+</tr>
+<tr>
+<td><a href="#t31-sql-injection-through-a-query-parameter">T3.1</a></td>
+<td>Query-parameter parsers are not fuzzed.</td>
+<td>Open issue <a href="https://github.com/Soroban-CII/soroindex/issues/106">#106</a></td>
+</tr>
+<tr>
+<td><a href="#t33-expensive-aggregate-endpoints">T3.3</a></td>
+<td><code>/v1/stats</code> and <code>/v1/seps</code> aggregate the whole index per request.</td>
+<td><strong>No open issue.</strong> The measured decision record is in closed <a href="https://github.com/Soroban-CII/soroindex/issues/99">#99</a>; the summary tables it recommends are a schema change, which needs maintainer approval before an issue proposes it (<code>CLAUDE.md</code> §5.8).</td>
+</tr>
+<tr>
+<td><a href="#t35-cursor-tampering">T3.5</a></td>
+<td>Cursors carry no schema or ruleset version.</td>
+<td>Open issues <a href="https://github.com/Soroban-CII/soroindex/issues/107">#107</a>, <a href="https://github.com/Soroban-CII/soroindex/issues/177">#177</a></td>
+</tr>
+<tr>
+<td><a href="#t36-rate-limit-evasion">T3.6</a></td>
+<td>Rate limiting is off by default and has no response headers.</td>
+<td>Open issue <a href="https://github.com/Soroban-CII/soroindex/issues/151">#151</a></td>
+</tr>
+<tr>
+<td><a href="#t37-cors-allows-every-origin">T3.7</a></td>
+<td>CORS is <code>*</code> with no way to narrow it.</td>
+<td>Open issue <a href="https://github.com/Soroban-CII/soroindex/issues/148">#148</a></td>
+</tr>
+<tr>
+<td><a href="#t38-information-disclosure-through-errors">T3.8</a></td>
+<td>No request logs or request IDs for incident response.</td>
+<td>Open issue <a href="https://github.com/Soroban-CII/soroindex/issues/105">#105</a></td>
+</tr>
+<tr>
+<td><a href="#t41-a-third-party-github-action-is-backdoored">T4.1</a></td>
+<td>Action SHA pinning is practice, not an enforced check.</td>
+<td>Open issue <a href="https://github.com/Soroban-CII/soroindex/issues/136">#136</a></td>
+</tr>
+<tr>
+<td><a href="#t45-no-signatures-sbom-or-provenance-attestation">T4.5</a></td>
+<td>No signing, SBOM or provenance attestation.</td>
+<td>Open issue <a href="https://github.com/Soroban-CII/soroindex/issues/49">#49</a></td>
+</tr>
+<tr>
+<td><a href="#5-the-verified-tiers-subprocess">§5</a></td>
+<td>The verifier, its testnet guard, its secret handling and its timeout do not exist.</td>
+<td><strong>Tracking pending</strong></td>
+</tr>
+<tr>
+<td><a href="#5-the-verified-tiers-subprocess">§5</a></td>
+<td>No CI check enforces the restriction on <code>--allow-non-testnet-write</code>.</td>
+<td>Enforced by the <code>lint</code> job in <code>.github/workflows/ci.yml</code>, which searches tracked files except <code>CLAUDE.md</code> and this threat model.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="where-this-model-is-weakest">Where this model is weakest<a class="headerlink" href="#where-this-model-is-weakest" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>The index depends on a single provider for ledger history.</strong> Cross-provider verification is tracked in <a href="https://github.com/Soroban-CII/soroindex/issues/91">#91</a>.</li>
+<li><strong>Availability of the aggregate endpoints is a measured problem, not a theoretical one</strong> (T3.3). The fix is a
+   schema change awaiting approval.</li>
+<li><strong>The verified tier is a documented surface with no implementation</strong> (§5). Every control it needs is listed
+   here and none is built.</li>
+<li><strong>The project is unaudited.</strong> This page records a review of the source tree.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

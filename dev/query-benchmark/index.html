@@ -1,0 +1,1784 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A public index of Soroban smart contracts by the SEPs they declare and the interfaces they match.">
+      
+      
+      
+        <link rel="canonical" href="https://soroban-cii.github.io/soroindex/dev/query-benchmark/">
+      
+      
+        <link rel="prev" href="../data-dictionary/">
+      
+      
+        <link rel="next" href="../query-plans/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Query benchmark - soroindex</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#million-claim-query-benchmark" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  This is not the documentation of the latest release. It is either
+  <strong>dev</strong>, built from <code>main</code>, which can describe flags
+  and endpoints that no release has yet, or an older release.
+  <a href="../.."><strong>Read the latest release's docs.</strong></a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL(".."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="soroindex" class="md-header__button md-logo" aria-label="soroindex" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            soroindex
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Query benchmark
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Soroban-CII/soroindex" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Soroban-CII/soroindex
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="soroindex" class="md-nav__button md-logo" aria-label="soroindex" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    soroindex
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Soroban-CII/soroindex" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Soroban-CII/soroindex
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trust-tiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trust tiers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_sep41/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cookbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cookbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api_deprecation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-it-works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How it works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design decisions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design decisions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/trust-tiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Keep trust tiers separate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/sep47-parsing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parse declarations leniently
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/interface-matching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Match function types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/sqlite-per-network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use one SQLite file per network
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/no-wasm-execution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Never execute Wasm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/cap-85-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Track CAP-85 references
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI error catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Response schemas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contract-authors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    For contract authors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rule-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a rule file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../self-hosting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-hosting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../operating-at-scale/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operating at scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-dictionary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data dictionary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query benchmark
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#patched-toolchain-rerun" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Patched toolchain rerun
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#every-api-query-at-10m-claims-20-november-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Every API query at 10M claims (20 November 2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision record
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query-plans/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query plans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adoption report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../prior-art/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prior art
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_24" >
+        
+          
+          <label class="md-nav__link" for="__nav_24" id="__nav_24_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stellar Wave
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_24_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_24">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Stellar Wave
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wave/APPLICATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wave/DEMO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Demo script
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#patched-toolchain-rerun" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Patched toolchain rerun
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#every-api-query-at-10m-claims-20-november-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Every API query at 10M claims (20 November 2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision record
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="million-claim-query-benchmark">Million-claim query benchmark<a class="headerlink" href="#million-claim-query-benchmark" title="Permanent link">&para;</a></h1>
+<p>Measured on 9 October 2026 in the cloud development environment. Go 1.27.1,
+linux/amd64, AMD EPYC 9V74, <code>GOMAXPROCS=4</code>. The synthetic database uses the
+production schema and indexes. No migration, index, or materialized table was added.</p>
+<p>The fixture has 1,000,000 declaration rows on 100,000 Wasm hashes and 100,000 live
+contracts. Each hash declares ten SEPs; 1,000 hashes declare SEP-41. This measures
+the read-only <code>Store.Contracts</code> query behind <code>GET /v1/contracts?implements=41</code>,
+including row decoding and continuation encoding. Each page returns 50 contracts.</p>
+<p>Five pages warm the connection and cache. The measured 100 pages use deterministic
+cursor positions throughout the first 80% of sorted contract IDs, leaving enough
+results for full pages. Percentiles cover query calls, not fixture creation. This
+is a local warm-cache benchmark, not a concurrency or cold-disk latency guarantee.</p>
+<div class="highlight"><pre><span></span><code>$ go test ./internal/store -run '^$' -bench '^BenchmarkContractsMillionClaims$' -benchtime=100x -count=1 -v
+goos: linux
+goarch: amd64
+pkg: github.com/Soroban-CII/soroindex/internal/store
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkContractsMillionClaims
+    catalog_benchmark_test.go:83: fixture: 1000000 claims, 100000 live contracts, 1000 SEP-41 hashes; production indexes, read-only query, limit 50
+BenchmarkContractsMillionClaims-4          100       5247496 ns/op             5.046 p50-ms             6.773 p95-ms
+PASS
+ok      github.com/Soroban-CII/soroindex/internal/store    10.629s
+</code></pre></div>
+<p>p95 is below the 200 ms Stage G threshold. The <code>claims</code> view remains a view;
+materialization is unnecessary. The benchmark rebuilds its fixture in a temporary
+directory and checks the actual row counts before measuring.</p>
+<h2 id="patched-toolchain-rerun">Patched toolchain rerun<a class="headerlink" href="#patched-toolchain-rerun" title="Permanent link">&para;</a></h2>
+<p>After updating to Go 1.27.2 and <code>klauspost/compress</code> 1.18.7, the same command ran
+again on 9 October 2026. A Docker build and race checks were running on the same
+machine, so this is not a controlled compiler comparison.</p>
+<div class="highlight"><pre><span></span><code>goos: linux
+goarch: amd64
+pkg: github.com/Soroban-CII/soroindex/internal/store
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkContractsMillionClaims
+    catalog_benchmark_test.go:83: fixture: 1000000 claims, 100000 live contracts, 1000 SEP-41 hashes; production indexes, read-only query, limit 50
+BenchmarkContractsMillionClaims-4          100      11789639 ns/op             9.302 p50-ms             23.78 p95-ms
+PASS
+ok      github.com/Soroban-CII/soroindex/internal/store    14.867s
+</code></pre></div>
+<p>The patched build also stays below the materialization threshold.</p>
+<h2 id="every-api-query-at-10m-claims-20-november-2026">Every API query at 10M claims (20 November 2026)<a class="headerlink" href="#every-api-query-at-10m-claims-20-november-2026" title="Permanent link">&para;</a></h2>
+<p>Issue #99 extended the benchmark to every query behind the API and to 10 million
+claim rows. The earlier sections timed only <code>implements=41</code>.</p>
+<p><strong>Machine.</strong> Apple M4 (10 CPUs), darwin/arm64, Go 1.27.4 (<code>toolchain go1.27.4</code>),
+modernc.org/sqlite v1.60.1. A local warm-cache run on a laptop SSD with no other
+benchmark running. It is not a concurrency or cold-disk measurement.</p>
+<p><strong>Fixture.</strong> <code>catalogFixture</code> in <code>internal/store/fixture_test.go</code> is deterministic:
+no random data, so two builds of one size are identical. It uses the production
+migrations and indexes only, then runs <code>ANALYZE</code>. The shape, documented in the
+file:</p>
+<ul>
+<li>every declaring hash declares ten SEPs, and each SEP is on 1% of hashes;</li>
+<li>1% more hashes declare nothing and match SEP-41 (the undeclared gap);</li>
+<li>2% of contracts are SACs, 1% are <code>wasm_ref</code>, and 1% are archived;</li>
+<li>10% of contracts have a closed earlier version;</li>
+<li>some contracts have passing and failing verifications, and some hashes have
+  anomalies.</li>
+</ul>
+<p>Every hash declaring ten SEPs is far denser than mainnet today (the 7 October
+2026 census found 0.60% of live hashes declaring any SEP). It is a stress shape,
+not a forecast.</p>
+<table>
+<thead>
+<tr>
+<th>Size</th>
+<th style="text-align: right;">Claims</th>
+<th style="text-align: right;">Contracts</th>
+<th style="text-align: right;">Wasm hashes</th>
+<th style="text-align: right;">Versions</th>
+<th style="text-align: right;">Matches</th>
+<th style="text-align: right;">Database file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>make bench</code></td>
+<td style="text-align: right;">1,000,000</td>
+<td style="text-align: right;">100,000</td>
+<td style="text-align: right;">101,000</td>
+<td style="text-align: right;">110,000</td>
+<td style="text-align: right;">111,100</td>
+<td style="text-align: right;">389,296,128 bytes</td>
+</tr>
+<tr>
+<td><code>make bench-10m</code></td>
+<td style="text-align: right;">10,000,000</td>
+<td style="text-align: right;">1,000,000</td>
+<td style="text-align: right;">1,010,000</td>
+<td style="text-align: right;">1,100,000</td>
+<td style="text-align: right;">1,111,000</td>
+<td style="text-align: right;">3,897,176,064 bytes</td>
+</tr>
+</tbody>
+</table>
+<p><strong>One command.</strong> <code>make bench-10m</code> builds the fixture and runs
+<code>BenchmarkAPIQueries</code> and <code>BenchmarkMaterializedDesign</code> with 10 timed
+iterations per query, after three warm-up calls. <code>SEP47IDX_BENCH_DB=/path/x.db</code>
+keeps the fixture for reuse; the builder checks its row counts every run. The
+10M fixture took 2m32s to build. Before timing, the benchmark asserts the
+<a href="../query-plans/">query-plan expectations</a> on the same database, and they held
+at both sizes.</p>
+<div class="highlight"><pre><span></span><code>$ SEP47IDX_BENCH_DB=$S/bench10m.db make bench-10m
+SEP47IDX_BENCH_HASHES=1000000 SEP47IDX_BENCH_CONTRACTS=1000000 go test ./internal/store -run '^$' -bench '^Benchmark(APIQueries|MaterializedDesign)$' -benchtime=10x -count=1 -timeout 3h -v
+goos: darwin
+goarch: arm64
+pkg: github.com/Soroban-CII/soroindex/internal/store
+cpu: Apple M4
+BenchmarkAPIQueries
+    api_benchmark_test.go:134: go go1.27.4 darwin/arm64, 10 CPUs; date 2026-11-20
+    api_benchmark_test.go:135: fixture: 10000000 claims, 1000000 contracts, 1010000 wasm hashes, 1100000 contract_versions, 1111000 interface_matches, 10000 SEP-41 hashes; db 3897176064 bytes; ready in 36s
+BenchmarkAPIQueries/contracts/declared/implements=41-10                   10      15311388 ns/op            16.89 p50-ms            23.03 p95-ms
+BenchmarkAPIQueries/contracts/declared/implements=1001-none-10            10     501359404 ns/op           226.2 p50-ms       1293 p95-ms
+...
+BenchmarkAPIQueries/seps-10                                                           10    87942626846 ns/op        87538 p50-ms        89520 p95-ms
+BenchmarkAPIQueries/stats-10                                                          10    111123511033 ns/op      109448 p50-ms       118467 p95-ms
+...
+BenchmarkMaterializedDesign
+    materialized_benchmark_test.go:143: full refresh 5m35.436s (current_claims 2m54.519s, sep_counts 33.448s, stat_values 2m7.469s); current_claims 9700000 rows; materialized file 703807488 bytes
+...
+PASS
+ok      github.com/Soroban-CII/soroindex/internal/store 3282.257s
+</code></pre></div>
+<p>("ready in 36s" is the reused fixture's open and count check.) The full output
+of both runs gave these percentiles, in milliseconds:</p>
+<table>
+<thead>
+<tr>
+<th>Query (Store call behind the endpoint)</th>
+<th style="text-align: right;">1M p50</th>
+<th style="text-align: right;">1M p95</th>
+<th style="text-align: right;">10M p50</th>
+<th style="text-align: right;">10M p95</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/v1/contracts?implements=41</code></td>
+<td style="text-align: right;">11.97</td>
+<td style="text-align: right;">12.31</td>
+<td style="text-align: right;">16.89</td>
+<td style="text-align: right;">23.03</td>
+</tr>
+<tr>
+<td><code>/v1/contracts?implements=1001</code> (no contract declares it)</td>
+<td style="text-align: right;">23.15</td>
+<td style="text-align: right;">23.36</td>
+<td style="text-align: right;">226.2</td>
+<td style="text-align: right;"><strong>1,293</strong></td>
+</tr>
+<tr>
+<td><code>/v1/contracts</code> (declared, no SEP)</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">0.21</td>
+<td style="text-align: right;">1.11</td>
+<td style="text-align: right;">2.09</td>
+</tr>
+<tr>
+<td><code>/v1/contracts?implements=41,42</code></td>
+<td style="text-align: right;">7.58</td>
+<td style="text-align: right;">7.78</td>
+<td style="text-align: right;">5.92</td>
+<td style="text-align: right;">6.24</td>
+</tr>
+<tr>
+<td><code>/v1/contracts?implements_any=41,951</code></td>
+<td style="text-align: right;">18.39</td>
+<td style="text-align: right;">22.49</td>
+<td style="text-align: right;">6.34</td>
+<td style="text-align: right;">6.53</td>
+</tr>
+<tr>
+<td><code>/v1/contracts?implements=41&amp;kind=wasm_ref</code></td>
+<td style="text-align: right;">12.58</td>
+<td style="text-align: right;">19.44</td>
+<td style="text-align: right;">566.2</td>
+<td style="text-align: right;"><strong>1,436</strong></td>
+</tr>
+<tr>
+<td><code>/v1/contracts?tier=inferred&amp;implements=41</code></td>
+<td style="text-align: right;">20.90</td>
+<td style="text-align: right;">22.20</td>
+<td style="text-align: right;">16.83</td>
+<td style="text-align: right;">37.35</td>
+</tr>
+<tr>
+<td><code>/v1/contracts?tier=verified&amp;implements=41</code></td>
+<td style="text-align: right;">2.90</td>
+<td style="text-align: right;">3.04</td>
+<td style="text-align: right;">3.92</td>
+<td style="text-align: right;">4.58</td>
+</tr>
+<tr>
+<td><code>/v1/contracts?tier=protocol&amp;implements=41</code></td>
+<td style="text-align: right;">0.51</td>
+<td style="text-align: right;">0.53</td>
+<td style="text-align: right;">0.48</td>
+<td style="text-align: right;">0.49</td>
+</tr>
+<tr>
+<td><code>/v1/contracts/{id}</code></td>
+<td style="text-align: right;">0.11</td>
+<td style="text-align: right;">0.11</td>
+<td style="text-align: right;">0.26</td>
+<td style="text-align: right;">0.35</td>
+</tr>
+<tr>
+<td><code>/v1/contracts/{id}/history</code></td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.11</td>
+<td style="text-align: right;">0.09</td>
+<td style="text-align: right;">0.14</td>
+</tr>
+<tr>
+<td><code>/v1/wasm/{hash}</code></td>
+<td style="text-align: right;">0.11</td>
+<td style="text-align: right;">0.14</td>
+<td style="text-align: right;">0.40</td>
+<td style="text-align: right;">1.10</td>
+</tr>
+<tr>
+<td><code>/v1/seps</code></td>
+<td style="text-align: right;">3,966</td>
+<td style="text-align: right;"><strong>4,327</strong></td>
+<td style="text-align: right;">87,538</td>
+<td style="text-align: right;"><strong>89,520</strong></td>
+</tr>
+<tr>
+<td><code>/v1/stats</code></td>
+<td style="text-align: right;">1,243</td>
+<td style="text-align: right;"><strong>1,350</strong></td>
+<td style="text-align: right;">109,448</td>
+<td style="text-align: right;"><strong>118,467</strong></td>
+</tr>
+<tr>
+<td><code>sep47idx gap --sep 41</code></td>
+<td style="text-align: right;">8.10</td>
+<td style="text-align: right;">8.47</td>
+<td style="text-align: right;">111.4</td>
+<td style="text-align: right;">129.3</td>
+</tr>
+</tbody>
+</table>
+<p>Bold marks a p95 over the 200 ms threshold. Ten samples per query make p95 the
+ninth-slowest call; treat it as a rough tail, not a precise one.</p>
+<h2 id="decision-record">Decision record<a class="headerlink" href="#decision-record" title="Permanent link">&para;</a></h2>
+<p><strong>Question (issue #99).</strong> Should the <code>claims</code> view be materialized at 10M
+claims and 1M contracts?</p>
+<p><strong>Measured answer.</strong></p>
+<ol>
+<li><strong>Not for the reason it was proposed.</strong> No API query reads the <code>claims</code>
+   view. The query it was meant to speed up, <code>implements=41</code>, has a p95 of
+   23.03 ms at 10M, well under 200 ms, because the keyset scan finds a match in
+   about every hundredth contract.</li>
+<li><strong>Four queries exceed 200 ms at 10M, and two of them already do at 1M:</strong></li>
+<li><code>/v1/seps</code> and <code>/v1/stats</code> aggregate every live contract on every call:
+     89.5 s and 118.5 s p95 at 10M, and 4.3 s and 1.35 s at 1M.</li>
+<li>Catalog filters that match few contracts scan the whole contract keyspace
+     to fill a page: 1.29 s for a SEP no contract declares, and 1.44 s for
+     <code>implements=41&amp;kind=wasm_ref</code>.</li>
+<li><strong>A materialized design fixes the reads.</strong> <code>BenchmarkMaterializedDesign</code>
+   built it in a scratch file attached to the same fixture, so no production
+   schema changed:</li>
+<li><code>current_claims (sep, contract_id)</code>, the claims view restricted to live,
+     current, non-SAC contracts;</li>
+<li><code>sep_counts</code>, the four tier counts per SEP;</li>
+<li><code>stat_values</code>, the <code>/v1/stats</code> numbers.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Read</th>
+<th style="text-align: right;">Before, 10M p95</th>
+<th style="text-align: right;">Materialized, 10M p95</th>
+<th style="text-align: right;">Before, 1M p95</th>
+<th style="text-align: right;">Materialized, 1M p95</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/v1/seps</code> (first page)</td>
+<td style="text-align: right;">89,520</td>
+<td style="text-align: right;">0.026</td>
+<td style="text-align: right;">4,327</td>
+<td style="text-align: right;">0.028</td>
+</tr>
+<tr>
+<td><code>/v1/stats</code></td>
+<td style="text-align: right;">118,467</td>
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">1,350</td>
+<td style="text-align: right;">0.011</td>
+</tr>
+<tr>
+<td><code>implements=1001</code> (no matches)</td>
+<td style="text-align: right;">1,293</td>
+<td style="text-align: right;">0.025</td>
+<td style="text-align: right;">23.36</td>
+<td style="text-align: right;">0.026</td>
+</tr>
+<tr>
+<td><code>implements=41</code></td>
+<td style="text-align: right;">23.03</td>
+<td style="text-align: right;">18.90</td>
+<td style="text-align: right;">12.31</td>
+<td style="text-align: right;">0.234</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li><strong>It moves the cost to sync.</strong></li>
+<li>A full rebuild took 5m35s at 10M (15.1 s at 1M) and adds 703,807,488 bytes
+     (70,352,896 at 1M). That is far too slow to run after each sync batch.</li>
+<li>Maintaining the declared tier incrementally inside the sync transaction
+     cost 13.57 ms p50 and 16.99 ms p95 per upgraded contract at 10M (0.26 and
+     0.29 ms at 1M). The step drops the old hash's rows, adds the new hash's and
+     moves the counts.</li>
+<li>Not measured: incremental upkeep of the inferred, verified and protocol
+     counts and of <code>stat_values</code>, a materialized <code>kind</code> filter, and a
+     correctness check of incremental against full recomputation. The
+     experiment measures cost, not a finished implementation.</li>
+</ol>
+<p><strong>Decision.</strong> Materialize, but not the <code>claims</code> view as such. The measured case
+is for summary tables (<code>sep_counts</code>, <code>stat_values</code>) and a current-claims table
+keyed by <code>(sep, contract_id)</code>, all maintained incrementally in the sync
+transaction. Together with the <code>wasm_claims (anomaly)</code> index the
+<a href="../query-plans/#the-one-documented-exception">plan tests</a> call for, this is a
+new migration, which needs maintainer approval before any code is written
+(CLAUDE.md §5.8, CONTRIBUTING.md). <strong>This change ships no schema change.</strong> It
+ships the benchmark, the fixture builder and this record, so the design can be
+reviewed against numbers. Until a design is approved, <code>/v1/seps</code> and
+<code>/v1/stats</code> should be treated as unsuitable for public traffic on an index
+approaching this size.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

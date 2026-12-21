@@ -1,0 +1,2102 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A public index of Soroban smart contracts by the SEPs they declare and the interfaces they match.">
+      
+      
+      
+        <link rel="canonical" href="https://soroban-cii.github.io/soroindex/dev/tutorial_sep41/">
+      
+      
+        <link rel="prev" href="../trust-tiers/">
+      
+      
+        <link rel="next" href="../cookbook/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Tutorial - soroindex</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#find-every-sep-41-token" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  This is not the documentation of the latest release. It is either
+  <strong>dev</strong>, built from <code>main</code>, which can describe flags
+  and endpoints that no release has yet, or an older release.
+  <a href="../.."><strong>Read the latest release's docs.</strong></a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL(".."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="soroindex" class="md-header__button md-logo" aria-label="soroindex" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            soroindex
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Tutorial
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Soroban-CII/soroindex" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Soroban-CII/soroindex
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="soroindex" class="md-nav__button md-logo" aria-label="soroindex" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    soroindex
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Soroban-CII/soroindex" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Soroban-CII/soroindex
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trust-tiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trust tiers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#part-1-offline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1: offline
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 1: offline">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-build-the-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Build the tools
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-check-one-wasm-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Check one Wasm file
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-build-an-index" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Build an index
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-query-each-tier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Query each tier
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-find-the-undeclared-gap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Find the undeclared gap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-look-at-one-contract-and-one-wasm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Look at one contract and one Wasm
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-summary-numbers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Summary numbers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#8-the-http-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. The HTTP API
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-2-testnet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 2: testnet
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 2: testnet">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#9-seed-from-the-committed-testnet-sample" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Seed from the committed testnet sample
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10-query-testnet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Query testnet
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-the-index-leads-with-inferred" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why the index leads with "inferred"
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#commands-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Commands summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cookbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cookbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api_deprecation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-it-works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How it works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design decisions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design decisions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/trust-tiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Keep trust tiers separate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/sep47-parsing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parse declarations leniently
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/interface-matching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Match function types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/sqlite-per-network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use one SQLite file per network
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/no-wasm-execution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Never execute Wasm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/cap-85-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Track CAP-85 references
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI error catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Response schemas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contract-authors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    For contract authors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rule-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a rule file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../self-hosting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-hosting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../operating-at-scale/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operating at scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-dictionary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data dictionary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query-benchmark/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query-plans/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query plans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adoption report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../prior-art/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prior art
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_24" >
+        
+          
+          <label class="md-nav__link" for="__nav_24" id="__nav_24_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stellar Wave
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_24_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_24">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Stellar Wave
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wave/APPLICATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wave/DEMO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Demo script
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#part-1-offline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1: offline
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 1: offline">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-build-the-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Build the tools
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-check-one-wasm-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Check one Wasm file
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-build-an-index" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Build an index
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-query-each-tier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Query each tier
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-find-the-undeclared-gap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Find the undeclared gap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-look-at-one-contract-and-one-wasm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Look at one contract and one Wasm
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-summary-numbers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Summary numbers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#8-the-http-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. The HTTP API
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-2-testnet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 2: testnet
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 2: testnet">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#9-seed-from-the-committed-testnet-sample" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Seed from the committed testnet sample
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10-query-testnet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Query testnet
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-the-index-leads-with-inferred" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why the index leads with "inferred"
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#commands-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Commands summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="find-every-sep-41-token">Find every SEP-41 token<a class="headerlink" href="#find-every-sep-41-token" title="Permanent link">&para;</a></h1>
+<p>This tutorial answers <strong>"which contracts implement SEP-41?"</strong> with the <code>sep47idx</code> CLI and HTTP API. Part 1 runs entirely offline, against a small fixture network built from the golden Wasm in <code>testdata/wasm</code>. Part 2 repeats the main steps on testnet.</p>
+<p>The index records each answer in one of four trust tiers, and never mixes them (<a href="../trust-tiers/">trust tiers</a>):</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Source</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>declared</code></td>
+<td>SEP-47 <code>sep</code> meta</td>
+<td>The contract's Wasm meta says it implements the SEP. Nobody checked.</td>
+</tr>
+<tr>
+<td><code>inferred</code></td>
+<td><code>contractspecv0</code> + rule file</td>
+<td>The contract's interface statically matches the SEP's function types.</td>
+</tr>
+<tr>
+<td><code>verified</code></td>
+<td>soroban-guard, testnet only</td>
+<td>It declares the SEP and passed a conformance suite. Not covered here.</td>
+</tr>
+<tr>
+<td><code>protocol</code></td>
+<td>Contract kind</td>
+<td>A Stellar Asset Contract (SAC) implements SEP-41 by protocol definition.</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Where the outputs come from</p>
+<p>Every output in Part 1 is the standard output of the command above it, from a run of
+<code>scripts/check_tutorial.py</code> on 19 December 2026 (commit <code>120b05c</code>, Go 1.27.4, darwin/arm64).
+The <code>docs</code> workflow reruns those steps on every change and fails if any output differs, so
+they stay true. Log lines that <code>sync</code> and <code>serve</code> write to standard error are not shown.</p>
+<p>Part 2 needs the network. Its outputs were recorded on 19 December 2026 from the same commit
+against <code>https://soroban-testnet.stellar.org</code>. Testnet changes every few seconds, so your
+numbers will differ.</p>
+</div>
+<h2 id="part-1-offline">Part 1: offline<a class="headerlink" href="#part-1-offline" title="Permanent link">&para;</a></h2>
+<h3 id="1-build-the-tools">1. Build the tools<a class="headerlink" href="#1-build-the-tools" title="Permanent link">&para;</a></h3>
+<p>From a clone of the repository:</p>
+<div class="highlight"><pre><span></span><code>go<span class="w"> </span>build<span class="w"> </span>-o<span class="w"> </span>bin/<span class="w"> </span>./cmd/sep47idx<span class="w"> </span>./scripts/tutorialrpc
+<span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
+</code></pre></div>
+<p><code>tutorialrpc</code> is a fixture RPC server. It serves seven contracts at ledger 10 under the testnet passphrase: one for each golden fixture (two run <code>token_full_legacy.wasm</code>) and a native SAC. None of them exists on a real network.</p>
+<h3 id="2-check-one-wasm-file">2. Check one Wasm file<a class="headerlink" href="#2-check-one-wasm-file" title="Permanent link">&para;</a></h3>
+<p><code>inspect</code> reads a local Wasm file exactly as the indexer would, without a database or the network. <code>token_partial.wasm</code> declares SEP-41 but lacks <code>burn</code> and <code>burn_from</code>:</p>
+<!-- tutorial: offline -->
+<div class="highlight"><pre><span></span><code>$ sep47idx inspect testdata/wasm/token_partial.wasm
+2cf19ac29ba8a9f53eda71c1b15a322d7704db28ed8d98d9e77ea8ce22fa5880: ok (parser 1), local file testdata/wasm/token_partial.wasm, not indexed
+Metadata: [{"key":"sep","value":"41"},{"key":"rsver","value":"1.98.1"},{"key":"rssdkver","value":"28.0.0#48d506712f964094d14176e2f0b02afcd1054567"},{"key":"rssdk_spec_shaking","value":"2"},{"key":"cliver","value":"28.0.0#300aaf69ab100536678bdb641428b06f06b318ea"}]
+Interface version: 28 (pre-release 0)
+Declared SEP-41 (sep47-meta), token="41", anomaly=none
+Inferred SEP-40: mismatch (sep40-v0.1.0), 1 functions matched
+  Missing: assets, base, lastprice, price, prices, resolution
+  Extra: mint, name, symbol, approve, balance, upgrade, transfer, allowance, __constructor, transfer_from
+  Coverage: 1 required OK, 0 optional OK, 10 extra
+Inferred SEP-41: partial (sep41-v0.5.2), 8 functions matched
+  Missing: burn, burn_from
+  Extra: mint, upgrade, __constructor
+  Coverage: 8 required OK, 0 optional OK, 3 extra
+Inferred SEP-50: mismatch (sep50-v0.2.0), 2 functions matched
+  Missing: approve_for_all, get_approved, is_approved_for_all, owner_of, token_uri
+  Mismatched approve: expected (Address, Address, u32, u32) -&gt; (), found (Address, Address, i128, u32) -&gt; ()
+  Mismatched balance: expected (Address) -&gt; u64, found (Address) -&gt; i128
+  Mismatched transfer: expected (Address, Address, u32) -&gt; (), found (Address, MuxedAddress, i128) -&gt; ()
+  Mismatched transfer_from: expected (Address, Address, Address, u32) -&gt; (), found (Address, Address, Address, i128) -&gt; ()
+  Extra: mint, upgrade, decimals, allowance, __constructor
+  Coverage: 2 required OK, 0 optional OK, 5 extra
+Inferred SEP-56: mismatch (sep56-v0.1.2-r1), 8 functions matched
+  Missing: burn, burn_from, convert_to_assets, convert_to_shares, deposit, max_deposit, max_mint, max_redeem, max_withdraw, preview_deposit, preview_mint, preview_redeem, preview_withdraw, query_asset, redeem, total_assets, total_supply, withdraw
+  Mismatched mint: expected (i128, Address, Address, Address) -&gt; i128, found (Address, i128) -&gt; ()
+  Extra: upgrade, __constructor
+  Coverage: 8 required OK, 0 optional OK, 2 extra
+</code></pre></div>
+<p>The SEP-41 line says <code>partial</code>: the contract <em>declares</em> SEP-41, and its interface only <em>partially</em> matches. The two tiers are reported side by side; neither overrides the other.</p>
+<h3 id="3-build-an-index">3. Build an index<a class="headerlink" href="#3-build-an-index" title="Permanent link">&para;</a></h3>
+<p>Write the fixture network's contract list, start its RPC, and seed a database from the list:</p>
+<!-- tutorial: offline -->
+<div class="highlight"><pre><span></span><code>$ tutorialrpc -wasm testdata/wasm -print-seed &gt; seed.csv
+$ cat seed.csv
+contract_id,name
+CC5EUYUEOJZODB5U43YVIZBQBTULL2FY75UAVVVPX5YYQ3S7AKUUUNM3,token-full-sep
+CCL6VLWVAD4LCB6KIRXFDTKDE7L5LEAVGBB7ALEDYT3HUHELZYTIEYCS,token-full-legacy
+CD6Z6DVYT3D5IU55JHPHVPKIBONSCF544G4ZE4PUJ2VESGS4UOYABS3T,token-full-legacy-2
+CD3E7OWS75YZH7LPHI3ELBX5WOYV2H4J5XQJKLAR57JZMPZAGY7JKGC5,token-partial
+CAMXOX44D7OK2CH5N5NB5EC55WPOG5KQPUSPURAZQSXMXXF6R4RMQAMI,not-token
+CDZN2UFRZDUI6H5QLVNMKE2DVJNAAU5US7YJP7L2OCKE6OTZGZNASYZM,multi-sep
+CALXPQL5AAUT2EITGAFWEO4RVPXGFPODRKIVJ6EXFHPNNHK6HBLIV3YC,native-sac
+$ tutorialrpc -wasm testdata/wasm -addr 127.0.0.1:18545 &gt; tutorialrpc.log 2&gt;&amp;1 &amp;
+$ sep47idx sync --network testnet --rpc-url http://127.0.0.1:18545 --db tutorial.db --seed seed.csv
+seeded 7 of 7 contracts (0 not found, 0 archived, 0 hash hints differed); fetched 5 wasm; last_ledger 10
+</code></pre></div>
+<h3 id="4-query-each-tier">4. Query each tier<a class="headerlink" href="#4-query-each-tier" title="Permanent link">&para;</a></h3>
+<!-- tutorial: offline -->
+<div class="highlight"><pre><span></span><code>$ sep47idx query --network testnet --db tutorial.db --implements 41 --tier declared
+Tier: declared; 4 contracts on this page
+CAMXOX44D7OK2CH5N5NB5EC55WPOG5KQPUSPURAZQSXMXXF6R4RMQAMI  wasm  c51a97e72bb1d51aeebd9c60bfb174fb053a3a76292b9a779707713049eb000c
+CC5EUYUEOJZODB5U43YVIZBQBTULL2FY75UAVVVPX5YYQ3S7AKUUUNM3  wasm  1645f559c74fd1adc0fb0b27ed2005e1b272cdfc3a40b55d05e696417c0cae96
+CD3E7OWS75YZH7LPHI3ELBX5WOYV2H4J5XQJKLAR57JZMPZAGY7JKGC5  wasm  2cf19ac29ba8a9f53eda71c1b15a322d7704db28ed8d98d9e77ea8ce22fa5880
+CDZN2UFRZDUI6H5QLVNMKE2DVJNAAU5US7YJP7L2OCKE6OTZGZNASYZM  wasm  82e05acf3bcb83adbc7ca8841fae5f7f412fd0cab61aa84015f94da9dc3fb54d
+$ sep47idx query --network testnet --db tutorial.db --implements 41 --tier inferred
+Tier: inferred; 3 contracts on this page
+CC5EUYUEOJZODB5U43YVIZBQBTULL2FY75UAVVVPX5YYQ3S7AKUUUNM3  wasm  1645f559c74fd1adc0fb0b27ed2005e1b272cdfc3a40b55d05e696417c0cae96
+CCL6VLWVAD4LCB6KIRXFDTKDE7L5LEAVGBB7ALEDYT3HUHELZYTIEYCS  wasm  b9dee7a76d341dcbc318157673752274f908e290e41735ba8c1305a522e5bcc5
+CD6Z6DVYT3D5IU55JHPHVPKIBONSCF544G4ZE4PUJ2VESGS4UOYABS3T  wasm  b9dee7a76d341dcbc318157673752274f908e290e41735ba8c1305a522e5bcc5
+$ sep47idx query --network testnet --db tutorial.db --implements 41 --tier protocol
+Tier: protocol; 1 contracts on this page
+CALXPQL5AAUT2EITGAFWEO4RVPXGFPODRKIVJ6EXFHPNNHK6HBLIV3YC  sac  protocol
+</code></pre></div>
+<p>The lists differ, and that is the point:</p>
+<ul>
+<li><strong>Declared</strong> lists the four contracts whose meta names SEP-41: <code>token-full-sep</code>, <code>token-partial</code>, <code>multi-sep</code> (which declares SEP-40 too) and <code>not-token</code> (<code>CAMXOX…</code>), whose code has none of the SEP-41 functions. A declaration is only a claim.</li>
+<li><strong>Inferred</strong> lists the three contracts whose interface matches: <code>token-full-sep</code> and both <code>token-full-legacy</code> contracts. The legacy ones declare nothing.</li>
+<li><strong>Protocol</strong> lists only the SAC. A SAC never appears as declared.</li>
+</ul>
+<h3 id="5-find-the-undeclared-gap">5. Find the undeclared gap<a class="headerlink" href="#5-find-the-undeclared-gap" title="Permanent link">&para;</a></h3>
+<p>The <em>undeclared gap</em> is code that matches SEP-41's interface but declares nothing. It is always labelled inferred:</p>
+<!-- tutorial: offline -->
+<div class="highlight"><pre><span></span><code>$ sep47idx gap --network testnet --db tutorial.db --sep 41
+Undeclared gap for SEP-41 (inferred: interface matches sep41-v0.5.2, no SEP declared): 2 contracts
+CCL6VLWVAD4LCB6KIRXFDTKDE7L5LEAVGBB7ALEDYT3HUHELZYTIEYCS  b9dee7a76d341dcbc318157673752274f908e290e41735ba8c1305a522e5bcc5
+CD6Z6DVYT3D5IU55JHPHVPKIBONSCF544G4ZE4PUJ2VESGS4UOYABS3T  b9dee7a76d341dcbc318157673752274f908e290e41735ba8c1305a522e5bcc5
+</code></pre></div>
+<h3 id="6-look-at-one-contract-and-one-wasm">6. Look at one contract and one Wasm<a class="headerlink" href="#6-look-at-one-contract-and-one-wasm" title="Permanent link">&para;</a></h3>
+<p>Flags go before the contract ID or hash. <code>contract</code> shows every SEP that has a rule file, by tier:</p>
+<!-- tutorial: offline -->
+<div class="highlight"><pre><span></span><code>$ sep47idx contract --network testnet --db tutorial.db CD3E7OWS75YZH7LPHI3ELBX5WOYV2H4J5XQJKLAR57JZMPZAGY7JKGC5
+CD3E7OWS75YZH7LPHI3ELBX5WOYV2H4J5XQJKLAR57JZMPZAGY7JKGC5 (testnet, wasm), archived=false, as of ledger 10
+Wasm: 2cf19ac29ba8a9f53eda71c1b15a322d7704db28ed8d98d9e77ea8ce22fa5880
+SEP-40: declared=false, inferred=mismatch (sep40-v0.1.0), verified=not run, protocol=false
+  Missing: assets, base, lastprice, price, prices, resolution
+SEP-41: declared=true, inferred=partial (sep41-v0.5.2), verified=not run, protocol=false
+  Missing: burn, burn_from
+SEP-50: declared=false, inferred=mismatch (sep50-v0.2.0), verified=not run, protocol=false
+  Missing: approve_for_all, get_approved, is_approved_for_all, owner_of, token_uri
+  Mismatched approve: expected (Address, Address, u32, u32) -&gt; (), found (Address, Address, i128, u32) -&gt; ()
+  Mismatched balance: expected (Address) -&gt; u64, found (Address) -&gt; i128
+  Mismatched transfer: expected (Address, Address, u32) -&gt; (), found (Address, MuxedAddress, i128) -&gt; ()
+  Mismatched transfer_from: expected (Address, Address, Address, u32) -&gt; (), found (Address, Address, Address, i128) -&gt; ()
+SEP-56: declared=false, inferred=mismatch (sep56-v0.1.2-r1), verified=not run, protocol=false
+  Missing: burn, burn_from, convert_to_assets, convert_to_shares, deposit, max_deposit, max_mint, max_redeem, max_withdraw, preview_deposit, preview_mint, preview_redeem, preview_withdraw, query_asset, redeem, total_assets, total_supply, withdraw
+  Mismatched mint: expected (i128, Address, Address, Address) -&gt; i128, found (Address, i128) -&gt; ()
+</code></pre></div>
+<p><code>wasm</code> shows the stored metadata, the declarations and the interface evidence for one hash. This is <code>not_token.wasm</code>, which declares SEP-41 and matches none of it:</p>
+<!-- tutorial: offline -->
+<div class="highlight"><pre><span></span><code>$ sep47idx wasm --network testnet --db tutorial.db c51a97e72bb1d51aeebd9c60bfb174fb053a3a76292b9a779707713049eb000c
+c51a97e72bb1d51aeebd9c60bfb174fb053a3a76292b9a779707713049eb000c: ok (parser 1), as of ledger 10
+Metadata: [{"key":"sep","value":"41"},{"key":"rsver","value":"1.98.1"},{"key":"rssdkver","value":"28.0.0#48d506712f964094d14176e2f0b02afcd1054567"},{"key":"rssdk_spec_shaking","value":"2"},{"key":"cliver","value":"28.0.0#300aaf69ab100536678bdb641428b06f06b318ea"}]
+Interface version: 28 (pre-release 0)
+Declared SEP-41 (sep47-meta), token="41", anomaly=none
+Inferred SEP-40: mismatch (sep40-v0.1.0), 0 functions matched
+  Missing: assets, base, decimals, lastprice, price, prices, resolution
+  Extra: add, hello, version
+  Coverage: 0 required OK, 0 optional OK, 3 extra
+Inferred SEP-41: mismatch (sep41-v0.5.2), 0 functions matched
+  Missing: allowance, approve, balance, burn, burn_from, decimals, name, symbol, transfer, transfer_from
+  Extra: add, hello, version
+  Coverage: 0 required OK, 0 optional OK, 3 extra
+Inferred SEP-50: mismatch (sep50-v0.2.0), 0 functions matched
+  Missing: approve, approve_for_all, balance, get_approved, is_approved_for_all, name, owner_of, symbol, token_uri, transfer, transfer_from
+  Extra: add, hello, version
+  Coverage: 0 required OK, 0 optional OK, 3 extra
+Inferred SEP-56: mismatch (sep56-v0.1.2-r1), 0 functions matched
+  Missing: allowance, approve, balance, burn, burn_from, convert_to_assets, convert_to_shares, decimals, deposit, max_deposit, max_mint, max_redeem, max_withdraw, mint, name, preview_deposit, preview_mint, preview_redeem, preview_withdraw, query_asset, redeem, symbol, total_assets, total_supply, transfer, transfer_from, withdraw
+  Extra: add, hello, version
+  Coverage: 0 required OK, 0 optional OK, 3 extra
+Live contracts on this page: 1
+CAMXOX44D7OK2CH5N5NB5EC55WPOG5KQPUSPURAZQSXMXXF6R4RMQAMI
+</code></pre></div>
+<h3 id="7-summary-numbers">7. Summary numbers<a class="headerlink" href="#7-summary-numbers" title="Permanent link">&para;</a></h3>
+<!-- tutorial: offline -->
+<div class="highlight"><pre><span></span><code>$ sep47idx stats --network testnet --db tutorial.db
+testnet: last indexed ledger 10; 7 stored contracts, 0 archived
+Live: 6 Wasm, 0 Wasm references (0 unresolved), 1 SAC (protocol)
+Declared: 4/6 measured contracts, 4/5 used hashes
+Undeclared SEP-41 gap (inferred, sep41-v0.5.2): 2 contracts, 1 hashes
+Anomalies: map[]
+Wasm fetch retry queue: 0; oldest queued ledger: none
+Limits (recorded by the last sync): wasm 1MiB, section 256KiB, sections 10000, xdr depth 500, xdr base64 64MiB
+</code></pre></div>
+<h3 id="8-the-http-api">8. The HTTP API<a class="headerlink" href="#8-the-http-api" title="Permanent link">&para;</a></h3>
+<p><code>serve</code> opens the database read-only. Give it the same <code>--rpc-url</code>, because <code>/v1/health</code> compares the stored ledger with the RPC's latest one:</p>
+<!-- tutorial: offline -->
+<div class="highlight"><pre><span></span><code>$ sep47idx serve --network testnet --db tutorial.db --rpc-url http://127.0.0.1:18545 --addr 127.0.0.1:18080 &gt; serve.log 2&gt;&amp;1 &amp;
+$ curl -s 'http://127.0.0.1:18080/v1/contracts?implements=41&amp;tier=inferred' | python3 -m json.tool
+{
+    "contracts": [
+        {
+            "contract_id": "CC5EUYUEOJZODB5U43YVIZBQBTULL2FY75UAVVVPX5YYQ3S7AKUUUNM3",
+            "kind": "wasm",
+            "wasm_hash": "1645f559c74fd1adc0fb0b27ed2005e1b272cdfc3a40b55d05e696417c0cae96",
+            "exec_ref": null,
+            "archived": false
+        },
+        {
+            "contract_id": "CCL6VLWVAD4LCB6KIRXFDTKDE7L5LEAVGBB7ALEDYT3HUHELZYTIEYCS",
+            "kind": "wasm",
+            "wasm_hash": "b9dee7a76d341dcbc318157673752274f908e290e41735ba8c1305a522e5bcc5",
+            "exec_ref": null,
+            "archived": false
+        },
+        {
+            "contract_id": "CD6Z6DVYT3D5IU55JHPHVPKIBONSCF544G4ZE4PUJ2VESGS4UOYABS3T",
+            "kind": "wasm",
+            "wasm_hash": "b9dee7a76d341dcbc318157673752274f908e290e41735ba8c1305a522e5bcc5",
+            "exec_ref": null,
+            "archived": false
+        }
+    ],
+    "next_cursor": null,
+    "parser_version": "1",
+    "tier": "inferred",
+    "ruleset_versions": {
+        "40": "sep40-v0.1.0",
+        "41": "sep41-v0.5.2",
+        "50": "sep50-v0.2.0",
+        "56": "sep56-v0.1.2-r1"
+    }
+}
+$ curl -s http://127.0.0.1:18080/v1/seps | python3 -m json.tool
+{
+    "seps": [
+        {
+            "sep": 40,
+            "declared": 1,
+            "inferred": 0,
+            "verified": 0,
+            "protocol": 0
+        },
+        {
+            "sep": 41,
+            "declared": 4,
+            "inferred": 3,
+            "verified": 0,
+            "protocol": 1
+        }
+    ],
+    "next_cursor": null,
+    "ruleset_versions": {
+        "40": "sep40-v0.1.0",
+        "41": "sep41-v0.5.2",
+        "50": "sep50-v0.2.0",
+        "56": "sep56-v0.1.2-r1"
+    },
+    "parser_version": "1",
+    "as_of_ledger": 10
+}
+$ curl -s http://127.0.0.1:18080/v1/health | python3 -m json.tool
+{
+    "status": "ok",
+    "network": "testnet",
+    "last_ledger": 10,
+    "latest_ledger": 10,
+    "lag": 0,
+    "last_protocol": null
+}
+</code></pre></div>
+<p>Every endpoint and its parameters are in the <a href="../api/">HTTP API reference</a>. Stop the two background servers with <code>kill %1 %2</code> when you are done.</p>
+<h2 id="part-2-testnet">Part 2: testnet<a class="headerlink" href="#part-2-testnet" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Needs the network</p>
+<p>The commands in this part call <code>https://soroban-testnet.stellar.org</code>. They are not checked in CI.</p>
+</div>
+<h3 id="9-seed-from-the-committed-testnet-sample">9. Seed from the committed testnet sample<a class="headerlink" href="#9-seed-from-the-committed-testnet-sample" title="Permanent link">&para;</a></h3>
+<p><code>report/testnet-contracts.csv</code> is the 2,000-contract sample of the <a href="../adoption/">adoption report</a>, taken on 7 October 2026. Seeding reads each contract's current instance and code:</p>
+<div class="highlight"><pre><span></span><code>$ sep47idx sync --network testnet --db testnet.db --seed report/testnet-contracts.csv
+seeded 2000 of 2000 contracts (0 not found, 1691 archived, 24 hash hints differed); fetched 510 wasm; last_ledger 6334687
+</code></pre></div>
+<p>It took 15 seconds. 1,691 of the sampled contracts have since been archived; their last known data is kept. 24 contracts now run a different Wasm than the sample recorded.</p>
+<h3 id="10-query-testnet">10. Query testnet<a class="headerlink" href="#10-query-testnet" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>$ sep47idx query --network testnet --db testnet.db --implements 41 --tier declared
+Tier: declared; 0 contracts on this page
+$ sep47idx query --network testnet --db testnet.db --implements 41 --tier inferred | head -6
+Tier: inferred; 31 contracts on this page
+CA67YT622QTNVJ3SGRQ5MXW3KP3OYI7QY56FXREWEJPMCFGPNF7KXVUR  wasm_ref  b4f3f4681410c48df94bd788d5536d2c61f886c373938d4a68defe076c260097
+CADQUDV72JKXSKQHYZNH6R2KVY2N3ZWO6RXM47TWNQGRFXFJPHB42XIS  wasm  a5f6b06ca8fb10a7f3d12ba5fae3361f04a242054757080cf14c375b88e1c898
+CAEXK2QQJYJLQPWZKWEPJMHL73VD5PPLJVKC6WMJL3W5YMDQ2EKNMJZJ  wasm  a5f6b06ca8fb10a7f3d12ba5fae3361f04a242054757080cf14c375b88e1c898
+CAP552KCTA6PBHLESSV6IQQASKTQW552KJ4IP74DB7RI2HIM5VU4NKQF  wasm  04078f0089f0810945750c7ce500d79200f9cb9658f1fbafec17bd050eee0845
+CAT76PQMLGFABA37ETPJDKTYONMY463Z6SINVUMAM7556YKQRPYMKSKL  wasm  f345228dca59c6605789620e9ec62ff4847a0927c33dac7581a955fe746016be
+$ sep47idx query --network testnet --db testnet.db --implements 41 --tier protocol
+Tier: protocol; 1 contracts on this page
+CCVVFAFYCJYOY3EJUDBOQU5TCY2TYG3W4RGIIOLLNVMWL7KWF52RGNVS  sac  protocol
+$ sep47idx stats --network testnet --db testnet.db
+testnet: last indexed ledger 6334687; 2000 stored contracts, 1691 archived
+Live: 279 Wasm, 29 Wasm references (0 unresolved), 1 SAC (protocol)
+Declared: 0/305 measured contracts, 0/137 used hashes
+Undeclared SEP-41 gap (inferred, sep41-v0.5.2): 31 contracts, 7 hashes
+Anomalies: map[]
+Limits (recorded by the last sync): wasm 1MiB, section 256KiB, sections 10000, xdr depth 500, xdr base64 64MiB
+</code></pre></div>
+<p>No contract in the sample declares SEP-41, yet 31 have an interface that matches it. All 31 are in the undeclared gap.</p>
+<h2 id="why-the-index-leads-with-inferred">Why the index leads with "inferred"<a class="headerlink" href="#why-the-index-leads-with-inferred" title="Permanent link">&para;</a></h2>
+<p>On mainnet, the <a href="../adoption/">adoption report</a> of 7 October 2026 found that 13 of 2,178 unique Wasm hashes (0.60%) declare any SEP, and 16 of 141,977 contracts (0.01%). 120 hashes, run by 1,141 contracts, match SEP-41's interface, and 109 of those hashes (1,127 contracts) declare nothing. The index therefore leads with what code matches, and tracks declarations as they are adopted.</p>
+<h2 id="commands-summary">Commands summary<a class="headerlink" href="#commands-summary" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>CLI command</th>
+<th>API endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Check a local Wasm</td>
+<td><code>sep47idx inspect &lt;file.wasm&gt;</code></td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>Seed an index</td>
+<td><code>sep47idx sync --network testnet --db &lt;db&gt; --seed &lt;csv&gt;</code></td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>Declared SEP-41</td>
+<td><code>sep47idx query --implements 41 --tier declared</code></td>
+<td><code>GET /v1/contracts?implements=41&amp;tier=declared</code></td>
+</tr>
+<tr>
+<td>Inferred SEP-41</td>
+<td><code>sep47idx query --implements 41 --tier inferred</code></td>
+<td><code>GET /v1/contracts?implements=41&amp;tier=inferred</code></td>
+</tr>
+<tr>
+<td>Protocol SEP-41</td>
+<td><code>sep47idx query --implements 41 --tier protocol</code></td>
+<td><code>GET /v1/contracts?implements=41&amp;tier=protocol</code></td>
+</tr>
+<tr>
+<td>Undeclared gap</td>
+<td><code>sep47idx gap --sep 41</code></td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>One contract</td>
+<td><code>sep47idx contract &lt;C...&gt;</code></td>
+<td><code>GET /v1/contracts/{id}</code></td>
+</tr>
+<tr>
+<td>One Wasm</td>
+<td><code>sep47idx wasm &lt;hash&gt;</code></td>
+<td><code>GET /v1/wasm/{hash}</code></td>
+</tr>
+<tr>
+<td>Counts</td>
+<td><code>sep47idx stats</code></td>
+<td><code>GET /v1/stats</code>, <code>GET /v1/seps</code></td>
+</tr>
+</tbody>
+</table>
+<p>Every command also takes <code>--network</code> and <code>--db</code>; see the <a href="../cli/">CLI reference</a>.</p>
+<h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Add <code>contractmeta!(key="sep", val="41")</code> to your contract's Rust source to make it <code>declared</code> (<a href="../contract-authors/">for contract authors</a>).</li>
+<li>Read the <a href="../trust-tiers/">trust tiers</a> for the exact definitions.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
