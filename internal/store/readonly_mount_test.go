@@ -67,7 +67,7 @@ func TestReadOnlyOpenFollowsWriterWithoutWriteAccess(t *testing.T) {
 		}
 	}
 	for _, f := range files {
-		if err := os.Chmod(f, 0o444); err != nil {
+		if err := os.Chmod(f, 0o444); err != nil { // #nosec G302 -- read-only files stand in for the read-only mount
 			t.Fatal(err)
 		}
 	}
@@ -80,7 +80,7 @@ func TestReadOnlyOpenFollowsWriterWithoutWriteAccess(t *testing.T) {
 			_ = os.Chmod(f, 0o600)
 		}
 	})
-	if probe, err := os.OpenFile(path+"-shm", os.O_RDWR, 0); err == nil {
+	if probe, err := os.OpenFile(path+"-shm", os.O_RDWR, 0); err == nil { // #nosec G304 -- path is inside t.TempDir
 		_ = probe.Close()
 		t.Fatal("-shm is still writable; the test would not exercise the read-only fallback")
 	}
