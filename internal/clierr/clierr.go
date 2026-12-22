@@ -108,6 +108,8 @@ var catalog = []Entry{
 
 	{Code: "database_uninitialized", Exit: ExitError, SentinelName: "store.ErrReadOnlyUninitialized", Err: store.ErrReadOnlyUninitialized,
 		Meaning: "The database has no schema yet; run sync or seed it first."},
+	{Code: "wal_unavailable", Exit: ExitError, SentinelName: "store.ErrReadOnlyNoWAL", Err: store.ErrReadOnlyNoWAL,
+		Meaning: "A read-only open found no -wal or -shm file and cannot create them; start sync, or let serve write the data directory."},
 	{Code: "schema_too_new", Exit: ExitError, SentinelName: "store.ErrSchemaTooNew", Err: store.ErrSchemaTooNew,
 		Meaning: "The database was migrated by a newer binary."},
 	{Code: "schema_too_old", Exit: ExitError, SentinelName: "store.ErrSchemaTooOld", Err: store.ErrSchemaTooOld,

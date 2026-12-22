@@ -1,7 +1,7 @@
 {
   "network": "testnet",
   "adoption": {
-    "LiveSAC": 1,
+    "LiveSAC": 2,
     "LiveWasm": 5,
     "LiveWasmRef": 1,
     "WasmRefUnresolved": 0,
@@ -22,9 +22,20 @@
     "GapContracts": 1,
     "GapUsedHashes": 1
   },
+  "sac": {
+    "native": 1,
+    "issued": 1,
+    "unknown": 0,
+    "top_issuers": [
+      {
+        "issuer": "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6PV",
+        "contracts": 1
+      }
+    ]
+  },
   "anomalies": {},
   "archived_contracts": 12,
-  "total_contracts": 19,
+  "total_contracts": 20,
   "last_ledger": 5062910,
   "last_protocol": null,
   "ruleset_versions": {

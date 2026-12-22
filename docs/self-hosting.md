@@ -277,10 +277,12 @@ ExecStart=/usr/local/bin/sep47idx serve \
 Restart=on-failure
 RestartSec=5
 
+# serve needs no write access: ProtectSystem=strict leaves the data
+# directory read-only. It reads the -wal and -shm files sync keeps there
+# (see "Read-only database access" below), and --wait-for-db covers the
+# window before sync has opened the database.
 ProtectSystem=strict
-# serve opens the database read-only, but SQLite's WAL mode still needs to
-# update the -shm file next to it, so the directory stays writable.
-ReadWritePaths=/var/lib/sep47idx
+ReadOnlyPaths=/var/lib/sep47idx
 ProtectHome=true
 PrivateTmp=true
 NoNewPrivileges=true
@@ -296,34 +298,100 @@ WantedBy=multi-user.target
 publish the API. Every flag can be moved into an `Environment=` line using
 its `SEP47IDX_` variable instead.
 
+### Read-only database access
+
+`serve` opens the database with SQLite's `mode=ro` and needs no write access
+to the database file, its `-wal` and `-shm` files, or their directory. This
+holds for the read-only volume in `compose.yaml` and for `ReadOnlyPaths=` in
+the unit above.
+
+SQLite readers in WAL mode normally write the `-shm` index. A reader that
+cannot (SQLite 3.22 or later, which the `modernc.org/sqlite` driver bundles)
+opens `-shm` read-only and rebuilds a private index from the `-wal` file on
+each read. It still sees every batch sync commits, before and after a
+checkpoint copies them into the database file.
+
+There is one condition: the `-wal` and `-shm` files must exist. They exist
+while sync has the database open. When the last writer closes cleanly,
+SQLite checkpoints and deletes them. A reader opened after that, with no way
+to create them, fails with `ErrReadOnlyNoWAL` until sync opens the database
+again. An already running `serve` is not affected, because its open
+connection keeps the writer from deleting the files. With `--wait-for-db`,
+`serve` retries this error for the given duration rather than exiting. So
+run sync continuously (`--follow`) next to a read-only `serve`, as both
+`compose.yaml` and the units above do. Alternatively, give `serve` write
+access to the directory so it can create the files itself.
+
+`internal/store/readonly_mount_test.go` and
+`internal/store/readonly_mount_unix_test.go` reproduce both cases as a
+non-root user against a read-only directory:
+
+```text
+$ go test ./internal/store -run 'TestReadOnlyOpen' -count=1 -v
+```
+
 ## Request logs and metrics
 
 `serve` gives every request an `X-Request-ID` response header (a random value;
 a client-supplied header is ignored) and writes one JSON access line to stderr
-with the request ID, method, route pattern, status and duration. The line never
-contains the query string (cursors can appear there) or a request body. Requests
-rejected before routing (unknown network, rate limit, wrong method) log the route
-`unmatched`.
+with the request ID, method, route pattern, network, status and duration. The
+line never contains the query string (cursors can appear there) or a request
+body. Requests rejected before routing (unknown network, rate limit, wrong
+method) log the route `unmatched`. Requests answered before a network was
+chosen (a missing or unknown `network`, a preflight, a wrong method) log the
+network `none`.
 
-`--metrics` (off by default) serves request counts by route and status, and a
-latency histogram per route with fixed buckets (5 ms to 10 s), at `/metrics` in
-Prometheus text format. Routes are patterns such as `GET /v1/contracts/{id}`, so
-the label set stays bounded. `/metrics` is not rate limited and has no
-authentication: bind it to a private address or keep it behind your proxy.
+`--metrics` (off by default) serves request counts by route, network and
+status, and a latency histogram per route and network with fixed buckets
+(5 ms to 10 s), at `/metrics` in Prometheus text format. Routes are patterns
+such as `GET /v1/contracts/{id}`, and `network` is a served network's name or
+`none`, never text a client sent, so the label set stays bounded. With
+multi-network serve, one dashboard per network is a `network="mainnet"`
+selector. `/metrics` is not rate limited and has no authentication: bind it
+to a private address or keep it behind your proxy.
 
-Captured from the fixture server in the test suite, not from a testnet run:
+### Rate limits per network
+
+`--rate-limit` sets requests per minute per peer IP for every network a
+`serve` process answers. `--network-rate-limit mainnet=60,testnet=600`
+overrides it for the networks it names; a served network it does not name
+keeps `--rate-limit`, and `0` turns limiting off for that network. Each
+network keeps its own per-IP window, so a client using its testnet budget
+does not spend its mainnet one. The `RateLimit-*` headers report the limit of
+the network that answered. Like every flag it can come from the environment
+(`SEP47IDX_NETWORK_RATE_LIMIT`) or the `--config` file:
+
+```json
+{
+  "rate-limit": 600,
+  "network-rate-limit": "mainnet=60"
+}
+```
+
+A network named there that the process does not serve, or a negative limit,
+stops `serve` at startup.
+
+Captured from the fixture server in the test suite on 22 December 2026, not
+from a testnet run: two networks served, `--network-rate-limit mainnet=1`, one
+request each to testnet and mainnet, a second mainnet request, and one without
+`network`. The `le` buckets between 0.005 and +Inf are trimmed:
 
 ```text
-{"level":"INFO","msg":"request","request_id":"8a6083e7092426c5","method":"GET","route":"GET /v1/stats","status":200,"duration_ms":1.411}
+{"level":"INFO","msg":"request","request_id":"e88569073c8a6eb1","method":"GET","route":"GET /v1/stats","network":"testnet","status":200,"duration_ms":2.037}
+{"level":"INFO","msg":"request","request_id":"167c2f5f1174ecd6","method":"GET","route":"unmatched","network":"mainnet","status":429,"duration_ms":0}
+{"level":"INFO","msg":"request","request_id":"f31e461e2847c0ed","method":"GET","route":"unmatched","network":"none","status":400,"duration_ms":0}
 # TYPE soroindex_http_requests_total counter
-soroindex_http_requests_total{route="GET /v1/stats",code="200"} 1
-soroindex_http_requests_total{route="GET /v1/stats",code="400"} 1
+soroindex_http_requests_total{route="GET /v1/stats",network="mainnet",code="200"} 1
+soroindex_http_requests_total{route="GET /v1/stats",network="testnet",code="200"} 1
+soroindex_http_requests_total{route="unmatched",network="mainnet",code="429"} 1
+soroindex_http_requests_total{route="unmatched",network="none",code="400"} 1
 # TYPE soroindex_http_request_duration_seconds histogram
-soroindex_http_request_duration_seconds_bucket{route="GET /v1/stats",le="0.005"} 2
+soroindex_http_request_duration_seconds_bucket{route="GET /v1/stats",network="mainnet",le="0.005"} 1
 ...
-soroindex_http_request_duration_seconds_bucket{route="GET /v1/stats",le="+Inf"} 2
-soroindex_http_request_duration_seconds_sum{route="GET /v1/stats"} 0.00163385
-soroindex_http_request_duration_seconds_count{route="GET /v1/stats"} 2
+soroindex_http_request_duration_seconds_bucket{route="GET /v1/stats",network="mainnet",le="+Inf"} 1
+soroindex_http_request_duration_seconds_sum{route="GET /v1/stats",network="mainnet"} 0.0020204
+soroindex_http_request_duration_seconds_count{route="GET /v1/stats",network="mainnet"} 1
+...
 ```
 
 ## Docker validation
@@ -476,7 +544,7 @@ A multi-container deployment stack is defined in `compose.yaml` to orchestrate b
 ### Security and Architecture
 
 - **Shared Volume:** Both containers coordinate over the `soroindex-data` volume mounted at `/app/data`.
-- **Read-Only API Mount:** The `serve` API container mounts the data volume as read-only (`/app/data:ro`), preventing any state modification by the API process.
+- **Read-Only API Mount:** The `serve` API container mounts the data volume as read-only (`/app/data:ro`), preventing any state modification by the API process. It reads the `-wal` and `-shm` files the running `sync` container keeps beside the database; see [Read-only database access](#read-only-database-access) for why this needs `sync` running and how `--wait-for-db 30s` covers its start.
 - **Read-Only Root Filesystems:** Both containers run with `read_only: true` on their root filesystems and drop privileges to UID `65532:65532`.
 - **Health Checks & Startup Order:** 
   - `sync` performs periodic health checks using `sep47idx stats`.

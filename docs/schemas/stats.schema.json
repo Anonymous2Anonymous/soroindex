@@ -7,6 +7,7 @@
   "required": [
     "network",
     "adoption",
+    "sac",
     "anomalies",
     "archived_contracts",
     "total_contracts",
@@ -23,6 +24,9 @@
     },
     "adoption": {
       "$ref": "#/$defs/Adoption"
+    },
+    "sac": {
+      "$ref": "#/$defs/SACBreakdown"
     },
     "anomalies": {
       "type": "object",
@@ -152,6 +156,59 @@
         "GapUsedHashes": {
           "type": "integer",
           "minimum": 0
+        }
+      }
+    },
+    "SACBreakdown": {
+      "type": "object",
+      "description": "Live Stellar Asset Contracts split by the asset each wraps, read from contracts.sac_asset; native + issued + unknown equals adoption.LiveSAC",
+      "required": [
+        "native",
+        "issued",
+        "unknown",
+        "top_issuers"
+      ],
+      "properties": {
+        "native": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Live SACs for the native asset"
+        },
+        "issued": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Live SACs for issued assets (CODE:ISSUER)"
+        },
+        "unknown": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Live SACs whose asset name the index did not record"
+        },
+        "top_issuers": {
+          "type": "array",
+          "description": "Issuers ranked by live SACs, most first, ties by issuer; at most 10, empty when no issued SAC is live",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/SACIssuer"
+          }
+        }
+      }
+    },
+    "SACIssuer": {
+      "type": "object",
+      "description": "One issuing account and its number of live SACs, one per asset code",
+      "required": [
+        "issuer",
+        "contracts"
+      ],
+      "properties": {
+        "issuer": {
+          "type": "string",
+          "description": "Issuing account (G... strkey), as the SAC's asset name records it"
+        },
+        "contracts": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     }

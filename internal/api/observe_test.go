@@ -204,15 +204,15 @@ func TestMetricsRouteLabelsStayBounded(t *testing.T) {
 
 func TestHistogramPlacesObservationsInFixedBuckets(t *testing.T) {
 	var m metrics
-	m.observe("r", 200, 3*time.Millisecond)
-	m.observe("r", 200, 40*time.Millisecond)
-	m.observe("r", 200, 20*time.Second)
+	m.observe("r", "testnet", 200, 3*time.Millisecond)
+	m.observe("r", "testnet", 200, 40*time.Millisecond)
+	m.observe("r", "testnet", 200, 20*time.Second)
 	var b bytes.Buffer
 	if err := m.write(&b); err != nil {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		`le="0.005"} 1`, `le="0.05"} 2`, `le="10"} 2`, `le="+Inf"} 3`, `_count{route="r"} 3`,
+		`le="0.005"} 1`, `le="0.05"} 2`, `le="10"} 2`, `le="+Inf"} 3`, `_count{route="r",network="testnet"} 3`,
 	} {
 		if !strings.Contains(b.String(), want) {
 			t.Fatalf("missing %s in\n%s", want, b.String())

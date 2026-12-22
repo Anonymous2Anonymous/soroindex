@@ -29,7 +29,24 @@ type Filter struct {
 	// ExpiringBefore, when non-nil, restricts results to contracts whose
 	// live_until_ledger is less than this value (i.e. archived before that ledger).
 	ExpiringBefore *uint32
+	// SACAsset keeps only Stellar Asset Contracts for one asset: "native" or
+	// "CODE:ISSUER", as ParseSACAsset accepts it. SACs exist only in the
+	// protocol tier, so an empty Tier becomes "protocol" and any other tier
+	// is a bad query rather than an empty page.
+	SACAsset string
+	// MatchedVersion keeps contracts whose current Wasm matches SEP
+	// MatchedVersionSEP under the loaded rule file (Rulesets) and whose
+	// newest implemented version of that SEP, stored in
+	// interface_matches.matched_version, is this ruleset_version. The
+	// caller checks the version against the rule files it loaded; the store
+	// reads none. It narrows the inferred tier, which an empty Tier becomes.
+	MatchedVersion    string
+	MatchedVersionSEP int
 }
+
+// maxRulesetVersionLen bounds MatchedVersion before it reaches SQL. Shipped
+// ruleset versions such as sep56-v0.1.2-r1 are far shorter.
+const maxRulesetVersionLen = 64
 
 // ContractSummary is the current executable of one contract.
 type ContractSummary struct {
@@ -65,6 +82,40 @@ func ValidateContractID(id string) error {
 		return fmt.Errorf("%w: invalid contract ID", ErrBadQuery)
 	}
 	return nil
+}
+
+// maxSACAssetLen is the longest valid sac_asset: a 12-character code, a
+// colon and a 56-character account strkey.
+const maxSACAssetLen = 12 + 1 + 56
+
+// ParseSACAsset checks a Stellar Asset Contract's asset before any query:
+// "native", or CODE:ISSUER with a 1-12 character code of ASCII letters and
+// digits and an issuer that decodes as a G... account strkey. That is the
+// form the protocol writes in a SAC's METADATA name, which the index
+// stores in contracts.sac_asset. Matching is exact: asset codes are case
+// sensitive, so nothing is normalized.
+func ParseSACAsset(s string) (string, error) {
+	if s == "native" {
+		return s, nil
+	}
+	bad := fmt.Errorf("%w: sac_asset must be native or CODE:ISSUER", ErrBadQuery)
+	if len(s) > maxSACAssetLen {
+		return "", bad
+	}
+	code, issuer, ok := strings.Cut(s, ":")
+	if !ok || len(code) < 1 || len(code) > 12 {
+		return "", bad
+	}
+	for i := 0; i < len(code); i++ {
+		c := code[i]
+		if (c < '0' || c > '9') && (c < 'A' || c > 'Z') && (c < 'a' || c > 'z') {
+			return "", bad
+		}
+	}
+	if raw, err := strkey.Decode(strkey.VersionByteAccountID, issuer); err != nil || len(raw) != 32 {
+		return "", bad
+	}
+	return s, nil
 }
 
 // ParseSEPs accepts a comma list of positive decimal SEP numbers.
@@ -116,8 +167,20 @@ func (s *Store) Contracts(ctx context.Context, f Filter) (Page, error) {
 	if len(f.Implements) > 100 || len(f.ImplementsAny) > 100 {
 		return page, ErrBadQuery
 	}
+	if f.SACAsset != "" && f.MatchedVersion != "" {
+		// One needs the protocol tier and the other the inferred tier.
+		return page, fmt.Errorf("%w: sac_asset and matched_version cannot be combined", ErrBadQuery)
+	}
 	if f.Tier == "" {
 		f.Tier = "declared"
+		switch {
+		case f.SACAsset != "":
+			// Only the protocol tier holds SACs; the filter names it.
+			f.Tier = "protocol"
+		case f.MatchedVersion != "":
+			// A matched version is evidence from the matcher.
+			f.Tier = "inferred"
+		}
 	}
 	page.Tier = f.Tier
 	if f.Tier == "inferred" {
@@ -138,6 +201,22 @@ func (s *Store) Contracts(ctx context.Context, f Filter) (Page, error) {
 	if f.ExecRefOwner != "" {
 		if err := ValidateContractID(f.ExecRefOwner); err != nil {
 			return page, ErrBadQuery
+		}
+	}
+	if f.SACAsset != "" {
+		if _, err := ParseSACAsset(f.SACAsset); err != nil {
+			return page, err
+		}
+		if f.Tier != "protocol" {
+			return page, fmt.Errorf("%w: sac_asset applies to the protocol tier only", ErrBadQuery)
+		}
+	}
+	if f.MatchedVersion != "" {
+		if f.Tier != "inferred" {
+			return page, fmt.Errorf("%w: matched_version applies to the inferred tier only", ErrBadQuery)
+		}
+		if len(f.MatchedVersion) > maxRulesetVersionLen || f.MatchedVersionSEP < 1 || f.Rulesets[f.MatchedVersionSEP] == "" {
+			return page, fmt.Errorf("%w: matched_version names no loaded rule file", ErrBadQuery)
 		}
 	}
 	after := ""
@@ -166,6 +245,18 @@ func (s *Store) Contracts(ctx context.Context, f Filter) (Page, error) {
 	if f.ExpiringBefore != nil {
 		where = append(where, "c.live_until_ledger IS NOT NULL AND c.live_until_ledger < ?")
 		args = append(args, *f.ExpiringBefore)
+	}
+	if f.SACAsset != "" {
+		where = append(where, "c.sac_asset = ?")
+		args = append(args, f.SACAsset)
+	}
+	if f.MatchedVersion != "" {
+		// The current verdict must be a match and carry the version: a row
+		// under an older ruleset, or one whose version was never filled in
+		// (NULL before `sync --recompute` after migration 0010), matches
+		// nothing, which claims less.
+		where = append(where, "EXISTS (SELECT 1 FROM interface_matches mv WHERE mv.wasm_hash = c.current_wasm_hash AND mv.sep = ? AND mv.ruleset_version = ? AND mv.status = 'match' AND mv.matched_version = ?)")
+		args = append(args, f.MatchedVersionSEP, f.Rulesets[f.MatchedVersionSEP], f.MatchedVersion)
 	}
 	predicate := func(sep int) (string, []any, error) {
 		if sep < 0 || sep > 999999 {
@@ -381,15 +472,66 @@ type VersionChange struct {
 	ExecRef      *Reference `json:"exec_ref"`
 }
 
+// UpgradeFilter narrows VersionChangesFiltered. The zero value matches every
+// change. Fields combine with AND.
+type UpgradeFilter struct {
+	// ContractIDs keeps only changes to these contracts. Callers pass IDs
+	// validated by ParseContractIDs; they are validated again here.
+	ContractIDs []string
+	// SEPs keeps only changes that alter, for at least one listed SEP,
+	// whether the code declares it or the code's inferred status under
+	// Rulesets. A contract's first version counts as a change from
+	// nothing, so creating a contract that declares the SEP matches.
+	SEPs []int
+	// Rulesets maps SEP to the loaded ruleset_version, so the inferred
+	// comparison reads the rows the API serves elsewhere, never a stale
+	// ruleset's.
+	Rulesets map[int]string
+}
+
 // VersionChanges returns all contract version changes (upgrades) with
 // from_ledger > after, ordered by ledger. This is used for SSE streaming.
 // A bounded window is enforced to limit replay size.
 func (s *Store) VersionChanges(ctx context.Context, after uint32, limit int) ([]VersionChange, error) {
+	return s.VersionChangesFiltered(ctx, after, limit, UpgradeFilter{})
+}
+
+// VersionChangesFiltered is VersionChanges narrowed by f. The stream's event
+// ID is the ledger, so a client resumes with "after this ledger"; a page
+// therefore never ends partway through a ledger. When limit cuts a ledger,
+// its rows are left for the next call, unless that ledger alone fills the
+// page, in which case the page is returned whole rather than never
+// advancing.
+func (s *Store) VersionChangesFiltered(ctx context.Context, after uint32, limit int, f UpgradeFilter) ([]VersionChange, error) {
 	if limit == 0 {
 		limit = 1000
 	}
 	if limit < 1 || limit > 10000 {
 		return nil, ErrBadQuery
+	}
+	if len(f.ContractIDs) > MaxLookupIDs || len(f.SEPs) > 100 {
+		return nil, ErrBadQuery
+	}
+	for _, id := range f.ContractIDs {
+		if ValidateContractID(id) != nil {
+			return nil, ErrBadQuery
+		}
+	}
+	ids, err := json.Marshal(f.ContractIDs)
+	if err != nil {
+		return nil, err
+	}
+	seps, err := json.Marshal(f.SEPs)
+	if err != nil {
+		return nil, err
+	}
+	rulesets := f.Rulesets
+	if rulesets == nil {
+		rulesets = map[int]string{}
+	}
+	versions, err := json.Marshal(rulesets)
+	if err != nil {
+		return nil, err
 	}
 	rows, err := s.DB.QueryContext(ctx, `
 		SELECT cv.contract_id, cv.wasm_hash, cv.from_ledger, cv.to_ledger, cv.exec_ref_owner, cv.exec_ref_tag, c.kind,
@@ -399,8 +541,18 @@ func (s *Store) VersionChanges(ctx context.Context, after uint32, limit int) ([]
 		LEFT JOIN contract_versions prev
 		       ON prev.contract_id = cv.contract_id AND prev.to_ledger = cv.from_ledger
 		WHERE cv.from_ledger > ?
+		  AND (? = 0 OR cv.contract_id IN (SELECT value FROM json_each(?)))
+		  AND (? = 0 OR EXISTS (
+		        SELECT 1 FROM json_each(?) s
+		        WHERE EXISTS (SELECT 1 FROM wasm_claims wc WHERE wc.wasm_hash = cv.wasm_hash AND wc.sep = s.value)
+		              <> EXISTS (SELECT 1 FROM wasm_claims wc WHERE wc.wasm_hash = prev.wasm_hash AND wc.sep = s.value)
+		           OR (SELECT im.status FROM interface_matches im
+		               WHERE im.wasm_hash = cv.wasm_hash AND im.sep = s.value AND im.ruleset_version = json_extract(?, '$.' || s.value))
+		              IS NOT
+		              (SELECT im.status FROM interface_matches im
+		               WHERE im.wasm_hash = prev.wasm_hash AND im.sep = s.value AND im.ruleset_version = json_extract(?, '$.' || s.value))))
 		ORDER BY cv.from_ledger, cv.contract_id
-		LIMIT ?`, after, limit)
+		LIMIT ?`, after, len(f.ContractIDs), string(ids), len(f.SEPs), string(seps), string(versions), string(versions), limit)
 	if err != nil {
 		return nil, err
 	}
@@ -441,5 +593,26 @@ func (s *Store) VersionChanges(ctx context.Context, after uint32, limit int) ([]
 
 		changes = append(changes, v)
 	}
-	return changes, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return wholeLedgers(changes, limit), nil
+}
+
+// wholeLedgers drops the trailing rows of the last ledger when a full page
+// may have cut that ledger short, so resuming after the last returned ledger
+// loses nothing. A page that holds only one ledger is kept whole.
+func wholeLedgers(changes []VersionChange, limit int) []VersionChange {
+	if len(changes) < limit || len(changes) == 0 {
+		return changes
+	}
+	last := changes[len(changes)-1].Ledger
+	cut := len(changes)
+	for cut > 0 && changes[cut-1].Ledger == last {
+		cut--
+	}
+	if cut == 0 {
+		return changes
+	}
+	return changes[:cut]
 }

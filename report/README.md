@@ -9,9 +9,14 @@ The toolchain section needs stored metadata, so it is recorded separately
 from a database seeded with `<network>-contracts.csv`:
 `sep47idx phase0 --network <n> --out report/ --record-toolchains <db>`.
 
+`embed.go` builds the `*.json` files here into the `sep47idx` binary, so `serve`
+answers `GET /v1/stats/history` with the runs committed at build time. A new
+`phase0` run reaches the API when the server is rebuilt.
+
 | File | What | In git |
 | --- | --- | --- |
 | `ADOPTION.md` | The adoption report (CLAUDE.md §5.10) | yes |
+| `embed.go` | Embeds the `*.json` files for `GET /v1/stats/history` | yes |
 | `<network>-summary.json` | Every number in the report, machine-readable | yes |
 | `<network>-trend.json` | One point per census run (overall and per-SEP declared and inferred counts), appended by each `phase0` run; ADOPTION.md renders one table per method | yes, once a run writes it |
 | `<network>-raw.csv` | One row per Wasm hash: parse status, declared SEPs, anomalies, SEP-41 match | yes |

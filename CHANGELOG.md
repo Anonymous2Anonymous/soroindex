@@ -21,6 +21,60 @@
   `--json` or `--ndjson`. `--require-match` checks every file and the failure
   lists each failing path. The `inspect-sep` action gains a multi-file mode
   with a job-summary table and per-file annotations (#283).
+- Add `GET /v1/stats/history`: the adoption trend that `phase0` recorded for the
+  network, from the report committed with the build (`report/<network>-trend.json`,
+  or the summary as a single run). Each run keeps its method, parser version and
+  ruleset versions, and runs with different methods are in separate series. A
+  SEP's `inferred` is null when the run loaded no rule file for it. The response
+  has no `ETag`, and takes no parameter but `network` (#274).
+- Add `matched_version` to `GET /v1/contracts` and `--matched-version` to
+  `query`: on the inferred tier, keep contracts whose newest implemented version of
+  a SEP is the one given, so `implements=41&matched_version=sep41-v0.5.2` finds the
+  tokens that accept `MuxedAddress`. The value must be a version a loaded rule file
+  has. Migration 0010 stores the version with each verdict
+  (`interface_matches.matched_version`), written by `sync` and filled in or corrected
+  by `sync --recompute`, which now reports how many it refreshed. Verdicts written
+  before 0010 match no version until `--recompute` runs. Cursors issued before the
+  upgrade are stale, as after any migration (#276).
+- Add `sac_asset` to `GET /v1/contracts`: `native` or `CODE:ISSUER` lists the
+  Stellar Asset Contracts for one asset. The value is validated (code of 1 to 12
+  ASCII letters and digits, issuer a G... account strkey) before any query. An
+  omitted `tier` becomes `protocol`, and any other tier is a 400. `GET /v1/stats`
+  gains `sac`: live SACs split into `native`, `issued` and `unknown`, which add up
+  to `adoption.LiveSAC`, and the ten issuers with the most live SACs (#275).
+- Serve contract listings as CSV. `GET /v1/contracts` (and `/contracts`) and the
+  contract listing of `GET /v1/wasm/{hash}` answer an `Accept` header that
+  prefers `text/csv` with RFC 4180 CSV (CRLF line ends, a header row) in the
+  columns of `query --csv`, which both now take from `store.ContractCSVHeader`.
+  The next page is in a `Link: <...>; rel="next"` header. JSON stays the
+  default: no `Accept`, `*/*` or a tie gets JSON, and bulk lookups and errors are
+  always JSON. Listings carry `Vary: Accept`, and a CSV response has its own
+  `ETag` (#277).
+- Per-network metrics and rate limits for multi-network `serve`. Both HTTP
+  metrics and the access log carry a `network` label: a served network's
+  name, or `none` for requests answered before one was chosen.
+  `--network-rate-limit mainnet=60,testnet=600` (also
+  `SEP47IDX_NETWORK_RATE_LIMIT` and the `network-rate-limit` config-file key)
+  overrides `--rate-limit` per network. Each network keeps its own per-IP
+  window, and the `RateLimit-*` headers report the answering network's limit
+  (#270).
+- Add `GET /v1/rules`: every rule file the server loaded, with its SEP,
+  `ruleset_version`, source, the SHA-256 of the file (the value stored in
+  `interface_matches.rule_file_sha256`), required and optional function
+  counts, and the history versions shipped with it. Published as
+  `docs/schemas/rules.schema.json`, in OpenAPI and `docs/api.md`, and in
+  `pkg/client` as `GetRules` (#271).
+- Filter `GET /v1/events/upgrades` with `contract` (up to 100 contract IDs)
+  and `sep` (SEP numbers whose declared or inferred status the upgrade
+  changes). Filters are validated before the stream starts and apply to a
+  stream resumed with `Last-Event-ID`. A page of events no longer ends partway
+  through a ledger, so resuming after the last `id` never skips the rest of
+  that ledger. `pkg/client` gains `UpgradesStreamFiltered` (#273).
+- `serve` from a read-only data directory is now tested: with sync running, a
+  reader with no write access follows every batch. With no writer and no
+  `-wal` file it fails with `wal_unavailable` (`store.ErrReadOnlyNoWAL`),
+  which `--wait-for-db` retries. The systemd serve unit uses `ReadOnlyPaths=`
+  (#272).
 - Add `TestSyncSurvivesSIGKILL` (build tag `killresume`, `make kill-resume`),
   run nightly by the `integration` workflow. It builds `sep47idx` and
   `scripts/fakerpc`, kills `sync` with SIGKILL at 50 or more random moments

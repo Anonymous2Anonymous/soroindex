@@ -31,6 +31,7 @@ func runServe(args []string, stdout, stderr io.Writer) int {
 	resolve := config.RegisterCommon(fs)
 	addr := fs.String("addr", ":8080", "HTTP listen address")
 	rate := fs.Int("rate-limit", 0, "requests per minute per peer IP; 0 disables limiting")
+	networkRates := fs.String("network-rate-limit", "", "per-network override of --rate-limit, e.g. mainnet=60,testnet=600; a served network not named uses --rate-limit")
 	corsOrigins := fs.String("cors-allowed-origins", "", "comma-separated allowed browser origins; empty allows all (env SEP47IDX_CORS_ALLOWED_ORIGINS)")
 	metrics := fs.Bool("metrics", false, "serve Prometheus-text request counts and latency histograms at /metrics")
 	readHeaderTimeout := fs.Duration("read-header-timeout", 5*time.Second, "maximum time to read request headers")
@@ -49,6 +50,10 @@ func runServe(args []string, stdout, stderr io.Writer) int {
 	if fs.NArg() != 0 || *rate < 0 {
 		return readExit("serve", clierr.Newf("bad_request", "invalid rate-limit or positional arguments"), stderr, jsonMode)
 	}
+	limits, err := config.ParseNetworkRateLimits(*networkRates)
+	if err != nil {
+		return readExit("serve", clierr.Newf("bad_request", "--network-rate-limit: %v", err), stderr, jsonMode)
+	}
 	allowedOrigins, err := parseCORSAllowedOrigins(*corsOrigins)
 	if err != nil {
 		return readExit("serve", err, stderr, jsonMode)
@@ -65,7 +70,7 @@ func runServe(args []string, stdout, stderr io.Writer) int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	observe := observability{metrics: *metrics, logger: slog.New(slog.NewJSONHandler(stderr, nil))}
+	observe := observability{metrics: *metrics, logger: slog.New(slog.NewJSONHandler(stderr, nil)), networkRateLimits: limits}
 	var handler http.Handler
 	label := cfg.Network.Name
 	var cleanup func()
@@ -93,10 +98,12 @@ func runServe(args []string, stdout, stderr io.Writer) int {
 	return readExit("serve", serveHTTP(ctx, listener, handler, *readHeaderTimeout, *readTimeout, *writeTimeout, *idleTimeout, *maxHeaderBytes), stderr, jsonMode)
 }
 
-// observability is the access-log and metrics setting shared by both handlers.
+// observability is the access-log, metrics and per-network rate-limit
+// setting shared by both handlers.
 type observability struct {
-	metrics bool
-	logger  *slog.Logger
+	metrics           bool
+	logger            *slog.Logger
+	networkRateLimits map[string]int
 }
 
 func singleNetworkHandler(ctx context.Context, cfg config.Common, rate int, waitForDB time.Duration, corsAllowedOrigins []string, obs observability) (http.Handler, func(), error) {
@@ -123,7 +130,7 @@ func singleNetworkHandler(ctx context.Context, cfg config.Common, rate int, wait
 		cleanup()
 		return nil, nil, clierr.Newf("network_mismatch", "RPC network does not match %s", cfg.Network.Name)
 	}
-	h, err := api.New(api.Options{Store: s, Network: cfg.Network.Name, RPC: client, RateLimit: rate, CORSAllowedOrigins: corsAllowedOrigins, Metrics: obs.metrics, Logger: obs.logger})
+	h, err := api.New(api.Options{Store: s, Network: cfg.Network.Name, RPC: client, RateLimit: rate, NetworkRateLimits: obs.networkRateLimits, CORSAllowedOrigins: corsAllowedOrigins, Metrics: obs.metrics, Logger: obs.logger})
 	if err != nil {
 		cleanup()
 		return nil, nil, err
@@ -147,7 +154,7 @@ func openReadOnlyWithWait(ctx context.Context, dbPath, passphrase string, wait t
 		} else {
 			err = statErr
 		}
-		retryable := errors.Is(err, store.ErrReadOnlyUninitialized) || errors.Is(err, os.ErrNotExist) || errors.Is(err, store.ErrNotFound)
+		retryable := errors.Is(err, store.ErrReadOnlyUninitialized) || errors.Is(err, os.ErrNotExist) || errors.Is(err, store.ErrNotFound) || errors.Is(err, store.ErrReadOnlyNoWAL)
 		if !retryable || !time.Now().Before(deadline) {
 			return nil, err
 		}
@@ -222,7 +229,7 @@ func multiNetworkHandler(ctx context.Context, cfg config.Common, rate int, corsA
 		}
 		backends[name] = api.Backend{Store: s, Network: name, RPC: client}
 	}
-	h, err := api.New(api.Options{Networks: backends, RateLimit: rate, CORSAllowedOrigins: corsAllowedOrigins, Metrics: obs.metrics, Logger: obs.logger})
+	h, err := api.New(api.Options{Networks: backends, RateLimit: rate, NetworkRateLimits: obs.networkRateLimits, CORSAllowedOrigins: corsAllowedOrigins, Metrics: obs.metrics, Logger: obs.logger})
 	if err != nil {
 		cleanup()
 		return nil, nil, err

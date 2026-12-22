@@ -23,11 +23,15 @@ func newIPLimiter() *ipLimiter {
 	return &ipLimiter{windows: make(map[string]ipWindow), nextSweep: time.Now().Add(time.Minute)}
 }
 
-// allowN charges cost requests to the peer's window. A cost above the limit
-// is charged as the whole window, so a large request can still succeed once
-// per minute instead of never. Returns the remaining count after the call
-// and the time at which the current window resets (epoch seconds).
-func (l *ipLimiter) allowN(remote string, limit, cost int, now time.Time) (bool, int, int64) {
+// allowN charges cost requests to the peer's window in scope. A cost above
+// the limit is charged as the whole window, so a large request can still
+// succeed once per minute instead of never. Returns the remaining count after
+// the call and the time at which the current window resets (epoch seconds).
+//
+// scope is the network served: each network keeps its own window per peer,
+// so a client using its testnet budget does not spend its mainnet one, and a
+// network with a lower limit is not starved by traffic to the other.
+func (l *ipLimiter) allowN(scope, remote string, limit, cost int, now time.Time) (bool, int, int64) {
 	if cost < 1 {
 		cost = 1
 	}
@@ -41,6 +45,9 @@ func (l *ipLimiter) allowN(remote string, limit, cost int, now time.Time) (bool,
 	if err != nil {
 		ip = remote
 	}
+	// A NUL cannot appear in a network name or an address, so the two
+	// parts of the key never run together.
+	key := scope + "\x00" + ip
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if l.windows == nil {
@@ -54,7 +61,7 @@ func (l *ipLimiter) allowN(remote string, limit, cost int, now time.Time) (bool,
 		}
 		l.nextSweep = now.Add(time.Minute)
 	}
-	w, exists := l.windows[ip]
+	w, exists := l.windows[key]
 	if !exists && len(l.windows) >= 50000 {
 		return false, 0, 0
 	}
@@ -67,6 +74,6 @@ func (l *ipLimiter) allowN(remote string, limit, cost int, now time.Time) (bool,
 		}
 	}
 	w.used += cost
-	l.windows[ip] = w
+	l.windows[key] = w
 	return true, w.remaining, w.start.Add(time.Minute).Unix()
 }

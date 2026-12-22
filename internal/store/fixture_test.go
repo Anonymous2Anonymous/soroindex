@@ -27,7 +27,9 @@ import (
 //     undeclared gap.
 //   - One SEP-41 interface_matches row per hash under the current ruleset
 //     (match for i%100 == 4 and for gap hashes, then partial, mismatch and
-//     no_spec bands), plus a stale-ruleset row for one hash in ten.
+//     no_spec bands), plus a stale-ruleset row for one hash in ten. The
+//     declaring matches implement sep41-v0.5.2 and the gap ones
+//     sep41-v0.3.0 (matched_version).
 //   - C contracts; contract i runs hash i%(H+H/100). One in 50 is a SAC,
 //     one in 100 a wasm_ref, the rest wasm; one in 100 is archived.
 //   - One current contract_versions row per contract and a closed earlier
@@ -103,12 +105,13 @@ func (f catalogFixture) build(ctx context.Context, path string) error {
 			INSERT INTO parse_anomalies (wasm_hash,raw_token,anomaly) SELECT printf('%064x',i),'abc','non_numeric' FROM n`,
 			[]any{h}},
 		{"interface_matches", `WITH RECURSIVE n(i) AS (VALUES(0) UNION ALL SELECT i+1 FROM n WHERE i<?-1)
-			INSERT INTO interface_matches (wasm_hash,sep,ruleset_version,status,ok_count,missing_json,mismatched_json,matched_variants_json,computed_at)
+			INSERT INTO interface_matches (wasm_hash,sep,ruleset_version,status,ok_count,missing_json,mismatched_json,matched_variants_json,computed_at,matched_version)
 			SELECT printf('%064x',i),41,?,
 			  CASE WHEN i>=? OR i%100=4 THEN 'match' WHEN i%100<30 THEN 'partial' WHEN i%100<60 THEN 'mismatch' ELSE 'no_spec' END,
 			  CASE WHEN i>=? OR i%100=4 THEN 10 WHEN i%100<30 THEN 7 WHEN i%100<60 THEN 2 ELSE 0 END,
-			  '[]','[]','{}','2026-11-20T00:00:00Z' FROM n`,
-			[]any{all, fixtureRuleset, h, h}},
+			  '[]','[]','{}','2026-11-20T00:00:00Z',
+			  CASE WHEN i%100=4 THEN 'sep41-v0.5.2' WHEN i>=? THEN 'sep41-v0.3.0' END FROM n`,
+			[]any{all, fixtureRuleset, h, h, h}},
 		{"stale interface_matches", `WITH RECURSIVE n(i) AS (VALUES(0) UNION ALL SELECT i+10 FROM n WHERE i+10<?)
 			INSERT INTO interface_matches (wasm_hash,sep,ruleset_version,status,ok_count,missing_json,mismatched_json,matched_variants_json,computed_at)
 			SELECT printf('%064x',i),41,'sep41-v0.5.1','match',10,'[]','[]','{}','2026-09-01T00:00:00Z' FROM n`,

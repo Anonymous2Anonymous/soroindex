@@ -100,6 +100,12 @@ func runSync(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return fail(stderr, jsonMode, "sync", fmt.Errorf("rules: %w", err))
 	}
+	// The historical rule files resolve the matched_version stored with
+	// each verdict, the same value the API and detail commands report.
+	versions, err := match.LoadVersions(rules.FS, ruleFiles)
+	if err != nil {
+		return fail(stderr, jsonMode, "sync", fmt.Errorf("rules: %w", err))
+	}
 	if err := os.MkdirAll(filepath.Dir(cfg.DB), 0o750); err != nil {
 		return fail(stderr, jsonMode, "sync", err)
 	}
@@ -124,7 +130,7 @@ func runSync(args []string, stdout, stderr io.Writer) int {
 	reg := claims.Default(parserLimits)
 	reg.AllowInvocation = *allowInvocation
 	ix := &ingest.Indexer{Store: st, Rules: ruleFiles, Matcher: match.Matcher{PartialThreshold: *threshold},
-		Limits: parserLimits, XDR: budget, Claims: reg, Log: log, Now: time.Now, Concurrency: cfg.Concurrency}
+		Limits: parserLimits, XDR: budget, Claims: reg, Log: log, Now: time.Now, Concurrency: cfg.Concurrency, Versions: versions.Highest}
 	if client != nil {
 		ix.RPC = client
 		if *seed != "" {
@@ -144,8 +150,8 @@ func runSync(args []string, stdout, stderr io.Writer) int {
 		if err != nil {
 			return fail(stderr, jsonMode, "sync", fmt.Errorf("recompute: %w", err))
 		}
-		if _, err := fmt.Fprintf(stdout, "recompute: %d recomputed, %d no_spec, %d need a re-fetch (analyzed before migration 0002), %d archived before parsing\n",
-			rs.Recomputed, rs.NoSpec, rs.NeedsRefetch, rs.NeverParsed); err != nil {
+		if _, err := fmt.Fprintf(stdout, "recompute: %d recomputed, %d no_spec, %d need a re-fetch (analyzed before migration 0002), %d archived before parsing, %d matched versions refreshed\n",
+			rs.Recomputed, rs.NoSpec, rs.NeedsRefetch, rs.NeverParsed, rs.VersionsRefreshed); err != nil {
 			return fail(stderr, jsonMode, "sync", err)
 		}
 	}
