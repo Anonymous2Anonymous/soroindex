@@ -38,6 +38,7 @@ paths:
         - $ref: "#/components/parameters/exec_ref_owner"
         - $ref: "#/components/parameters/expiring_before"
         - $ref: "#/components/parameters/sac_asset"
+        - $ref: "#/components/parameters/matched_version"
         - $ref: "#/components/parameters/limit"
         - $ref: "#/components/parameters/cursor"
         - $ref: "#/components/parameters/ids"
@@ -90,6 +91,7 @@ paths:
         - $ref: "#/components/parameters/exec_ref_owner"
         - $ref: "#/components/parameters/expiring_before"
         - $ref: "#/components/parameters/sac_asset"
+        - $ref: "#/components/parameters/matched_version"
         - $ref: "#/components/parameters/limit"
         - $ref: "#/components/parameters/cursor"
         - $ref: "#/components/parameters/ids"
@@ -392,7 +394,7 @@ components:
       name: tier
       in: query
       required: false
-      description: Trust tier to query. Default is `declared`, or `protocol` when `sac_asset` is given.
+      description: Trust tier to query. Default is `declared`, or `protocol` when `sac_asset` is given, or `inferred` when `matched_version` is given.
       schema:
         type: string
         enum: [declared, inferred, verified, protocol]
@@ -469,6 +471,23 @@ components:
         type: string
         maxLength: 69
         example: native
+
+    matched_version:
+      name: matched_version
+      in: query
+      required: false
+      description: |
+        Only contracts whose current Wasm matches this version's SEP under the loaded rule file
+        and whose newest implemented version of that SEP is this one, for example `sep41-v0.5.2`
+        (`transfer` takes `MuxedAddress`) or `sep41-v0.3.0` (`transfer` takes `Address`). It
+        must be a version this server has a rule file for, current or historical; anything else
+        is a 400. It narrows the `inferred` tier, which an omitted `tier` becomes; any other
+        `tier`, or `sac_asset`, is a 400. Verdicts stored before migration 0010 carry no version
+        and match nothing until `sep47idx sync --recompute` fills them in.
+      schema:
+        type: string
+        maxLength: 64
+        example: sep41-v0.5.2
 
     ids:
       name: ids

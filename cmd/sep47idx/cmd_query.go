@@ -27,6 +27,7 @@ func runQuery(args []string, stdout, stderr io.Writer) int {
 	cursor := fs.String("cursor", "", "opaque continuation cursor")
 	csvMode := fs.Bool("csv", false, "write CSV")
 	allPages := fs.Bool("all", false, "export all remaining pages (requires --csv)")
+	matchedVersion := fs.String("matched-version", "", "only contracts whose newest implemented version of a SEP is this ruleset version, e.g. sep41-v0.5.2; inferred tier, the default when --tier is not set")
 	if err := parse(fs, args); err != nil {
 		return readExit("query", err, stderr, jsonMode)
 	}
@@ -45,8 +46,27 @@ func runQuery(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return readExit("query", err, stderr, jsonMode)
 	}
+	tierValue, matchedSEP := *tier, 0
+	if *matchedVersion != "" {
+		// Checked against the rule files this binary ships, as the API does.
+		versions, err := ruleVersions()
+		if err != nil {
+			return readExit("query", err, stderr, jsonMode)
+		}
+		sep, ok := versions.SEPOf(*matchedVersion)
+		if !ok {
+			return readExit("query", clierr.Newf("bad_request", "--matched-version must be a SEP version this binary has a rule file for, such as sep41-v0.5.2"), stderr, jsonMode)
+		}
+		matchedSEP = sep
+		if !wasSet(fs, "tier") {
+			// The store defaults an empty tier to inferred for this filter;
+			// an explicit --tier (flag, env or file) is passed on and checked.
+			tierValue = ""
+		}
+	}
 	err = readIndex(cfg, func(ctx context.Context, s *store.Store, rulesets map[int]string) error {
-		filter := store.Filter{Implements: seps, ImplementsAny: alternatives, Tier: *tier, Kind: *kind, Limit: *limit, Cursor: *cursor, Rulesets: rulesets}
+		filter := store.Filter{Implements: seps, ImplementsAny: alternatives, Tier: tierValue, Kind: *kind, Limit: *limit, Cursor: *cursor, Rulesets: rulesets,
+			MatchedVersion: *matchedVersion, MatchedVersionSEP: matchedSEP}
 		page, err := s.Contracts(ctx, filter)
 		if err != nil {
 			return err

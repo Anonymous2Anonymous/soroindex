@@ -237,8 +237,13 @@ func buildSnapshotFixture(t *testing.T) snapshotFixture {
 	if err != nil {
 		t.Fatal(err)
 	}
+	versions, err := match.LoadVersions(rules.FS, rf)
+	if err != nil {
+		t.Fatal(err)
+	}
 	ix := &ingest.Indexer{Store: w, RPC: noCodeRPC{}, Rules: rf, Limits: sepmeta.DefaultLimits(), Claims: claims.Default(sepmeta.DefaultLimits()),
-		Log: slog.New(slog.NewTextHandler(io.Discard, nil)), Now: func() time.Time { return time.Date(2026, 11, 21, 0, 0, 0, 0, time.UTC) }}
+		Log: slog.New(slog.NewTextHandler(io.Discard, nil)), Now: func() time.Time { return time.Date(2026, 11, 21, 0, 0, 0, 0, time.UTC) },
+		Versions: versions.Highest}
 
 	facts := recordedFacts(t)
 	if len(facts[1].CodeCreated) != 1 {
@@ -331,6 +336,8 @@ func snapshotCases(f snapshotFixture) []snapshotCase {
 		c("contracts_declared", "Declared contracts", "/v1/contracts", 200, false),
 		c("contracts_declared_sep41", "Contracts declaring SEP-41", "/v1/contracts?implements=41", 200, true),
 		c("contracts_inferred_sep41", "Contracts whose interface matches SEP-41", "/v1/contracts?implements=41&tier=inferred", 200, true),
+		c("contracts_inferred_sep41_muxed", "Contracts implementing SEP-41 v0.5.2 (MuxedAddress)", "/v1/contracts?tier=inferred&implements=41&matched_version=sep41-v0.5.2", 200, false),
+		c("contracts_inferred_sep41_legacy", "Contracts implementing SEP-41 v0.3.0 (Address)", "/v1/contracts?tier=inferred&implements=41&matched_version=sep41-v0.3.0", 200, false),
 		c("contracts_verified", "Verified contracts", "/v1/contracts?tier=verified", 200, false),
 		c("contracts_protocol", "Protocol contracts", "/v1/contracts?tier=protocol", 200, false),
 		c("contracts_protocol_sac_asset", "Stellar Asset Contracts for one asset", "/v1/contracts?sac_asset=USDC:"+f.sacIssuer, 200, false),

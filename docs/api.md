@@ -194,6 +194,30 @@ protocol writes into the SAC's instance storage: `native`, or `CODE:ISSUER`.
   as `unknown` and matches no `sac_asset` value. The index does not guess an
   asset.
 
+## Matched versions
+
+Inferred results carry `matched_version`: the newest version of the SEP whose own
+interface the Wasm implements, checked strictly against each shipped version's types.
+A token whose `transfer` takes `MuxedAddress` implements `sep41-v0.5.2`. One that
+takes `Address` still matches the current SEP-41 rule file, but implements
+`sep41-v0.3.0`.
+
+- **Filter.** `GET /v1/contracts?tier=inferred&implements=41&matched_version=sep41-v0.5.2`
+  lists the tokens that accept `MuxedAddress`. The value must be a version this server
+  has a rule file for, current or historical (`rules/` and `rules/history/`). Anything
+  else returns 400 before any query runs. Matching is exact.
+- **Tier.** The filter narrows the inferred tier: the contract's current Wasm must
+  match the version's SEP under the loaded rule file. An omitted `tier` becomes
+  `inferred`. Any other `tier`, or `sac_asset`, returns 400.
+- **Stored with each verdict.** The version is stored with each verdict
+  (`interface_matches.matched_version`, migration 0010), so the filter walks the
+  contracts primary key and looks up each verdict by its primary key. Verdicts written
+  before migration 0010 carry no version and match nothing until
+  `sep47idx sync --recompute` fills them in. `--recompute` also corrects stored
+  versions after a release adds a historical rule file.
+- **Detail responses.** Contract and Wasm detail still compute `matched_version` when
+  they are read, from the rule files of the binary that serves them.
+
 ## Toolchain statistics
 
 `GET /v1/stats/toolchains` buckets the code the index measures by the `rsver`,
@@ -255,12 +279,13 @@ then it is CSV with the columns of `sep47idx query --csv`, and the next page is 
 | --- | --- | --- | --- | --- |
 | `implements` | query | string; example `41` | no | Comma-separated SEP numbers; contract must implement all of them (AND) |
 | `implements_any` | query | string; example `41,46` | no | Comma-separated SEP numbers; contract must implement at least one (OR) |
-| `tier` | query | string: `declared`, `inferred`, `verified`, `protocol`; default `declared` | no | Trust tier to query. Default is `declared`, or `protocol` when `sac_asset` is given. |
+| `tier` | query | string: `declared`, `inferred`, `verified`, `protocol`; default `declared` | no | Trust tier to query. Default is `declared`, or `protocol` when `sac_asset` is given, or `inferred` when `matched_version` is given. |
 | `kind` | query | string: `wasm`, `wasm_ref`, `sac` | no | Filter by executable kind |
 | `archived` | query | string: `true`, `false`; default `false` | no | `true` lists archived contracts only; `false` (the default) lists live contracts only |
 | `exec_ref_owner` | query | string; pattern `^C[A-Z2-7]{55}$` | no | Only contracts whose CAP-85 executable reference is owned by this contract (full C… strkey) |
 | `expiring_before` | query | integer; 0 to 4294967295 | no | Only contracts whose `live_until_ledger` is less than this ledger, that is, archived before it |
 | `sac_asset` | query | string; example `native` | no | Only Stellar Asset Contracts for this asset: `native`, or `CODE:ISSUER` with a 1–12 character code of ASCII letters and digits and a G… account strkey, as the protocol writes it in the SAC's METADATA. Matching is exact and case-sensitive. SACs are only in the `protocol` tier, which an omitted `tier` becomes; any other `tier` is a 400. A SAC whose asset name the index did not record matches no value. |
+| `matched_version` | query | string; example `sep41-v0.5.2` | no | Only contracts whose current Wasm matches this version's SEP under the loaded rule file and whose newest implemented version of that SEP is this one, for example `sep41-v0.5.2` (`transfer` takes `MuxedAddress`) or `sep41-v0.3.0` (`transfer` takes `Address`). It must be a version this server has a rule file for, current or historical; anything else is a 400. It narrows the `inferred` tier, which an omitted `tier` becomes; any other `tier`, or `sac_asset`, is a 400. Verdicts stored before migration 0010 carry no version and match nothing until `sep47idx sync --recompute` fills them in. |
 | `limit` | query | integer; 1 to 500; default `50` | no | Page size, 1–500. Default 50. |
 | `cursor` | query | string | no | Opaque base64url continuation token from `next_cursor` |
 | `ids` | query | string | no | Comma-separated contract IDs (full C… strkeys) for a bulk lookup, at most 100. One invalid entry fails the request with 400 naming its 1-based position. Duplicates collapse to their first position. |
@@ -283,12 +308,13 @@ Same handler, parameters and responses as `/v1/contracts`, including CSV listing
 | --- | --- | --- | --- | --- |
 | `implements` | query | string; example `41` | no | Comma-separated SEP numbers; contract must implement all of them (AND) |
 | `implements_any` | query | string; example `41,46` | no | Comma-separated SEP numbers; contract must implement at least one (OR) |
-| `tier` | query | string: `declared`, `inferred`, `verified`, `protocol`; default `declared` | no | Trust tier to query. Default is `declared`, or `protocol` when `sac_asset` is given. |
+| `tier` | query | string: `declared`, `inferred`, `verified`, `protocol`; default `declared` | no | Trust tier to query. Default is `declared`, or `protocol` when `sac_asset` is given, or `inferred` when `matched_version` is given. |
 | `kind` | query | string: `wasm`, `wasm_ref`, `sac` | no | Filter by executable kind |
 | `archived` | query | string: `true`, `false`; default `false` | no | `true` lists archived contracts only; `false` (the default) lists live contracts only |
 | `exec_ref_owner` | query | string; pattern `^C[A-Z2-7]{55}$` | no | Only contracts whose CAP-85 executable reference is owned by this contract (full C… strkey) |
 | `expiring_before` | query | integer; 0 to 4294967295 | no | Only contracts whose `live_until_ledger` is less than this ledger, that is, archived before it |
 | `sac_asset` | query | string; example `native` | no | Only Stellar Asset Contracts for this asset: `native`, or `CODE:ISSUER` with a 1–12 character code of ASCII letters and digits and a G… account strkey, as the protocol writes it in the SAC's METADATA. Matching is exact and case-sensitive. SACs are only in the `protocol` tier, which an omitted `tier` becomes; any other `tier` is a 400. A SAC whose asset name the index did not record matches no value. |
+| `matched_version` | query | string; example `sep41-v0.5.2` | no | Only contracts whose current Wasm matches this version's SEP under the loaded rule file and whose newest implemented version of that SEP is this one, for example `sep41-v0.5.2` (`transfer` takes `MuxedAddress`) or `sep41-v0.3.0` (`transfer` takes `Address`). It must be a version this server has a rule file for, current or historical; anything else is a 400. It narrows the `inferred` tier, which an omitted `tier` becomes; any other `tier`, or `sac_asset`, is a 400. Verdicts stored before migration 0010 carry no version and match nothing until `sep47idx sync --recompute` fills them in. |
 | `limit` | query | integer; 1 to 500; default `50` | no | Page size, 1–500. Default 50. |
 | `cursor` | query | string | no | Opaque base64url continuation token from `next_cursor` |
 | `ids` | query | string | no | Comma-separated contract IDs (full C… strkeys) for a bulk lookup, at most 100. One invalid entry fails the request with 400 naming its 1-based position. Duplicates collapse to their first position. |

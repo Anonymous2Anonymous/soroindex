@@ -11,7 +11,7 @@ import (
 )
 
 func (s *Server) contracts(w http.ResponseWriter, r *http.Request) {
-	q, err := parseQuery(r, "ids", "implements", "implements_any", "tier", "kind", "archived", "exec_ref_owner", "limit", "cursor", "expiring_before", "sac_asset")
+	q, err := parseQuery(r, "ids", "implements", "implements_any", "tier", "kind", "archived", "exec_ref_owner", "limit", "cursor", "expiring_before", "sac_asset", "matched_version")
 	if detailError(w, err) {
 		return
 	}
@@ -65,6 +65,26 @@ func (s *Server) contracts(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// matched_version must name a version this server has a rule file
+	// for, current or historical; that also gives its SEP.
+	matchedVersion := q.Get("matched_version")
+	matchedSEP := 0
+	if matchedVersion != "" {
+		sep, ok := s.versions.SEPOf(matchedVersion)
+		if !ok {
+			writeError(w, 400, "bad_request", "matched_version must be a SEP version this server has a rule file for, such as sep41-v0.5.2")
+			return
+		}
+		if tier := q.Get("tier"); tier != "" && tier != "inferred" {
+			writeError(w, 400, "bad_request", "matched_version applies to tier=inferred only")
+			return
+		}
+		if sacAsset != "" {
+			writeError(w, 400, "bad_request", "sac_asset and matched_version cannot be combined")
+			return
+		}
+		matchedSEP = sep
+	}
 	limit := 50
 	if _, ok := q["limit"]; ok {
 		limit, err = strconv.Atoi(q.Get("limit"))
@@ -84,7 +104,7 @@ func (s *Server) contracts(w http.ResponseWriter, r *http.Request) {
 		expiringBefore = &v
 	}
 	b := backendFrom(r.Context())
-	result, err := b.Store.Contracts(r.Context(), store.Filter{Implements: all, ImplementsAny: anySEPs, Tier: q.Get("tier"), Kind: q.Get("kind"), Archived: archived, ExecRefOwner: execRefOwner, Limit: limit, Cursor: q.Get("cursor"), Rulesets: s.options.Rulesets, ExpiringBefore: expiringBefore, SACAsset: sacAsset})
+	result, err := b.Store.Contracts(r.Context(), store.Filter{Implements: all, ImplementsAny: anySEPs, Tier: q.Get("tier"), Kind: q.Get("kind"), Archived: archived, ExecRefOwner: execRefOwner, Limit: limit, Cursor: q.Get("cursor"), Rulesets: s.options.Rulesets, ExpiringBefore: expiringBefore, SACAsset: sacAsset, MatchedVersion: matchedVersion, MatchedVersionSEP: matchedSEP})
 	if errors.Is(err, store.ErrBadQuery) {
 		if errors.Is(err, store.ErrStaleCursor) || errors.Is(err, store.ErrInvalidCursor) {
 			detailError(w, err)

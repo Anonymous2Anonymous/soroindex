@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Add `matched_version` to `GET /v1/contracts` and `--matched-version` to
+  `query`: on the inferred tier, keep contracts whose newest implemented version of
+  a SEP is the one given, so `implements=41&matched_version=sep41-v0.5.2` finds the
+  tokens that accept `MuxedAddress`. The value must be a version a loaded rule file
+  has. Migration 0010 stores the version with each verdict
+  (`interface_matches.matched_version`), written by `sync` and filled in or corrected
+  by `sync --recompute`, which now reports how many it refreshed. Verdicts written
+  before 0010 match no version until `--recompute` runs. Cursors issued before the
+  upgrade are stale, as after any migration (#276).
 - Add `sac_asset` to `GET /v1/contracts`: `native` or `CODE:ISSUER` lists the
   Stellar Asset Contracts for one asset. The value is validated (code of 1 to 12
   ASCII letters and digits, issuer a G... account strkey) before any query. An

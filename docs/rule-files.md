@@ -46,7 +46,7 @@ A rule file can also list the events its SEP specifies, in an optional `events` 
 
 ## Historical versions and `matched_version`
 
-`rules/history/` keeps earlier versions of a SEP's interface, named `sep-NNNN-vX.Y.Z.json`. Only the top-level `sep-NNNN.json` produces the stored status and the inferred tier. History is used for one thing: reporting the newest version of the SEP that a Wasm's interface implements. That appears as `matched_version` on API matches and in the `wasm`, `contract` and `inspect` output.
+`rules/history/` keeps earlier versions of a SEP's interface, named `sep-NNNN-vX.Y.Z.json`. Only the top-level `sep-NNNN.json` produces the stored status and the inferred tier. History is used for one thing: reporting the newest version of the SEP that a Wasm's interface implements. That appears as `matched_version` on API matches and in the `wasm`, `contract` and `inspect` output. `sync` also stores it with each verdict, so `GET /v1/contracts?matched_version=` and `query --matched-version` can filter on it (see [Matched versions](api.md#matched-versions)). After adding a history file, run `sep47idx sync --recompute`, which corrects the stored versions without changing any status.
 
 Each version is checked strictly. Only the first type at each position counts, because that is the type that version's text names. A token with `transfer.to: Address` is `match` against the current SEP-41 file, which still accepts `Address`. Its `matched_version` is `sep41-v0.3.0`, the last version before `MuxedAddress`.
 

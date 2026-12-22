@@ -3,8 +3,10 @@ package ingest
 import (
 	"context"
 	"crypto/sha256"
+	"database/sql"
 	"encoding/hex"
 	"encoding/json"
+	"slices"
 	"strings"
 	"testing"
 
@@ -77,7 +79,8 @@ func TestRecomputeOnlyStaleRows(t *testing.T) {
 	}
 	h := sha256.Sum256(sep41Data)
 	sep41SHA256 := hex.EncodeToString(h[:])
-	pre := `INSERT INTO interface_matches VALUES (?, 41, 'sep41-v0.5.2-r1', 'mismatch', 0, '[]', '[]', '{}', '2000-01-01T00:00:00Z', ?)`
+	pre := `INSERT INTO interface_matches (wasm_hash, sep, ruleset_version, status, ok_count, missing_json, mismatched_json, matched_variants_json, computed_at, rule_file_sha256)
+		VALUES (?, 41, 'sep41-v0.5.2-r1', 'mismatch', 0, '[]', '[]', '{}', '2000-01-01T00:00:00Z', ?)`
 	if _, err := s.DB.Exec(pre, partial, sep41SHA256); err != nil {
 		t.Fatal(err)
 	}
@@ -214,4 +217,137 @@ func TestRecomputePicksUpSEP50And56EventRules(t *testing.T) {
 	if err != nil || st2.Recomputed != 0 {
 		t.Fatalf("second recompute did work: %+v, %v", st2, err)
 	}
+}
+
+// storedVersions reads interface_matches.matched_version for each hash's
+// SEP-41 verdict under the current ruleset; "NULL" stands for NULL.
+func storedVersions(t *testing.T, s *store.Store, hashes ...string) []string {
+	t.Helper()
+	out := make([]string, 0, len(hashes))
+	for _, h := range hashes {
+		var v sql.NullString
+		if err := s.DB.QueryRow(`SELECT matched_version FROM interface_matches WHERE wasm_hash = ? AND sep = 41 AND ruleset_version = 'sep41-v0.5.2'`, h).Scan(&v); err != nil {
+			t.Fatalf("verdict of %s: %v", h, err)
+		}
+		if !v.Valid {
+			out = append(out, "NULL")
+			continue
+		}
+		out = append(out, v.String)
+	}
+	return out
+}
+
+// TestMatchedVersionStoredWithEachVerdict is #276's write path: every
+// verdict carries the newest SEP-41 version its Wasm implements, as
+// match.Versions.Highest resolves it for the API. token_full_sep takes
+// MuxedAddress (v0.5.2), token_full_legacy takes Address (v0.3.0), and
+// token_partial implements no version. Without Versions nothing is stored.
+func TestMatchedVersionStoredWithEachVerdict(t *testing.T) {
+	ctx := context.Background()
+	fullCode, full := wasmFixture(t, "token_full_sep.wasm")
+	legacyCode, legacy := wasmFixture(t, "token_full_legacy.wasm")
+	partialCode, partial := wasmFixture(t, "token_partial.wasm")
+	code := map[string][]byte{full: fullCode, legacy: legacyCode, partial: partialCode}
+
+	for _, tt := range []struct {
+		name     string
+		versions bool
+		want     []string
+	}{
+		{"with versions", true, []string{"sep41-v0.5.2", "sep41-v0.3.0", "NULL"}},
+		{"without versions", false, []string{"NULL", "NULL", "NULL"}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			ix, s := newIndexer(t, &entryRPC{t: t, latest: 100, code: code})
+			if tt.versions {
+				ix.Versions = shippedVersions(t).Highest
+			}
+			tx, err := s.Begin(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := ix.EnsureWasm(ctx, tx, []string{full, legacy, partial}, 1); err != nil {
+				t.Fatal(err)
+			}
+			if err := tx.Commit(); err != nil {
+				t.Fatal(err)
+			}
+			if got := storedVersions(t, s, full, legacy, partial); !slices.Equal(got, tt.want) {
+				t.Errorf("matched_version = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+// TestRecomputeRefreshesMatchedVersions is #276's backfill: rows written
+// before migration 0010 hold NULL, and a release that adds a historical
+// rule file can change the newest version under an unchanged current
+// ruleset. --recompute resolves every current verdict again from
+// functions_json, rewrites only the rows that differ, and makes no RPC call.
+func TestRecomputeRefreshesMatchedVersions(t *testing.T) {
+	ctx := context.Background()
+	fullCode, full := wasmFixture(t, "token_full_sep.wasm")
+	legacyCode, legacy := wasmFixture(t, "token_full_legacy.wasm")
+	partialCode, partial := wasmFixture(t, "token_partial.wasm")
+	f := &entryRPC{t: t, latest: 100, code: map[string][]byte{full: fullCode, legacy: legacyCode, partial: partialCode}}
+	ix, s := newIndexer(t, f)
+	tx, err := s.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ix.EnsureWasm(ctx, tx, []string{full, legacy, partial}, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Commit(); err != nil {
+		t.Fatal(err)
+	}
+	calls := f.calls
+	// The indexer above had no versions, as rows written before 0010 did;
+	// then one row is given an outdated value.
+	if _, err := s.DB.Exec(`UPDATE interface_matches SET matched_version = 'sep41-v0.1.0' WHERE wasm_hash = ? AND sep = 41`, legacy); err != nil {
+		t.Fatal(err)
+	}
+
+	st, err := ix.Recompute(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st.VersionsRefreshed != 0 {
+		t.Errorf("without versions, refreshed = %d, want 0", st.VersionsRefreshed)
+	}
+	if got := storedVersions(t, s, full, legacy, partial); !slices.Equal(got, []string{"NULL", "sep41-v0.1.0", "NULL"}) {
+		t.Errorf("without versions, stored values changed: %v", got)
+	}
+
+	ix.Versions = shippedVersions(t).Highest
+	st, err = ix.Recompute(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := (RecomputeStats{VersionsRefreshed: 2}); st != want {
+		t.Errorf("stats = %+v, want %+v: only the NULL full token and the outdated legacy token change", st, want)
+	}
+	if got := storedVersions(t, s, full, legacy, partial); !slices.Equal(got, []string{"sep41-v0.5.2", "sep41-v0.3.0", "NULL"}) {
+		t.Errorf("matched_version after recompute = %v", got)
+	}
+	if f.calls != calls {
+		t.Errorf("recompute made %d RPC calls", f.calls-calls)
+	}
+	if st, err := ix.Recompute(ctx); err != nil || st.VersionsRefreshed != 0 {
+		t.Errorf("second recompute = %+v, %v; want nothing left to refresh", st, err)
+	}
+}
+
+func shippedVersions(t *testing.T) match.Versions {
+	t.Helper()
+	cur, err := match.LoadRules(rules.FS)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v, err := match.LoadVersions(rules.FS, cur)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return v
 }

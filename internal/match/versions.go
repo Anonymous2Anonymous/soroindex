@@ -118,6 +118,21 @@ func (v Versions) Known(sep int) []string {
 	return out
 }
 
+// SEPOf returns the SEP that has version, a ruleset_version such as
+// sep41-v0.3.0, among its current or historical rule files. ok is false
+// when no loaded file has it, so a requested matched_version is checked
+// against what this binary ships before any query runs.
+func (v Versions) SEPOf(version string) (sep int, ok bool) {
+	for s, rs := range v.bySEP {
+		for _, r := range rs {
+			if r.RulesetVersion == version {
+				return s, true
+			}
+		}
+	}
+	return 0, false
+}
+
 // MatchCoverage matches fns against the newest shipped version of sep and
 // returns its coverage and extra functions; ok is false for an unknown SEP.
 func (v Versions) MatchCoverage(sep int, fns []sepmeta.FnSig) (Coverage, []string, bool) {

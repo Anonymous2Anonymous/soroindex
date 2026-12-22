@@ -238,6 +238,14 @@ var planCases = []planCase{
 		queries: []planQuery{{match: catalogQuery, indexes: []string{idxContractsPK, idxMatchesPK}}},
 	},
 	{
+		name: "catalog inferred implements=41 matched_version=sep41-v0.3.0",
+		run: func(ctx context.Context, s *Store, _ fixtureInfo) error {
+			_, err := s.Contracts(ctx, Filter{Implements: []int{41}, MatchedVersion: "sep41-v0.3.0", MatchedVersionSEP: 41, Limit: 50, Rulesets: fixtureRulesets})
+			return err
+		},
+		queries: []planQuery{{match: catalogQuery, indexes: []string{idxContractsPK, idxMatchesPK}}},
+	},
+	{
 		name: "catalog verified implements=41",
 		run: func(ctx context.Context, s *Store, _ fixtureInfo) error {
 			_, err := s.Contracts(ctx, Filter{Tier: "verified", Implements: []int{41}, Limit: 50})

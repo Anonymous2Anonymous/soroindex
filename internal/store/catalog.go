@@ -33,7 +33,19 @@ type Filter struct {
 	// protocol tier, so an empty Tier becomes "protocol" and any other tier
 	// is a bad query rather than an empty page.
 	SACAsset string
+	// MatchedVersion keeps contracts whose current Wasm matches SEP
+	// MatchedVersionSEP under the loaded rule file (Rulesets) and whose
+	// newest implemented version of that SEP, stored in
+	// interface_matches.matched_version, is this ruleset_version. The
+	// caller checks the version against the rule files it loaded; the store
+	// reads none. It narrows the inferred tier, which an empty Tier becomes.
+	MatchedVersion    string
+	MatchedVersionSEP int
 }
+
+// maxRulesetVersionLen bounds MatchedVersion before it reaches SQL. Shipped
+// ruleset versions such as sep56-v0.1.2-r1 are far shorter.
+const maxRulesetVersionLen = 64
 
 // ContractSummary is the current executable of one contract.
 type ContractSummary struct {
@@ -138,11 +150,19 @@ func (s *Store) Contracts(ctx context.Context, f Filter) (Page, error) {
 	if len(f.Implements) > 100 || len(f.ImplementsAny) > 100 {
 		return page, ErrBadQuery
 	}
+	if f.SACAsset != "" && f.MatchedVersion != "" {
+		// One needs the protocol tier and the other the inferred tier.
+		return page, fmt.Errorf("%w: sac_asset and matched_version cannot be combined", ErrBadQuery)
+	}
 	if f.Tier == "" {
 		f.Tier = "declared"
-		if f.SACAsset != "" {
+		switch {
+		case f.SACAsset != "":
 			// Only the protocol tier holds SACs; the filter names it.
 			f.Tier = "protocol"
+		case f.MatchedVersion != "":
+			// A matched version is evidence from the matcher.
+			f.Tier = "inferred"
 		}
 	}
 	page.Tier = f.Tier
@@ -172,6 +192,14 @@ func (s *Store) Contracts(ctx context.Context, f Filter) (Page, error) {
 		}
 		if f.Tier != "protocol" {
 			return page, fmt.Errorf("%w: sac_asset applies to the protocol tier only", ErrBadQuery)
+		}
+	}
+	if f.MatchedVersion != "" {
+		if f.Tier != "inferred" {
+			return page, fmt.Errorf("%w: matched_version applies to the inferred tier only", ErrBadQuery)
+		}
+		if len(f.MatchedVersion) > maxRulesetVersionLen || f.MatchedVersionSEP < 1 || f.Rulesets[f.MatchedVersionSEP] == "" {
+			return page, fmt.Errorf("%w: matched_version names no loaded rule file", ErrBadQuery)
 		}
 	}
 	after := ""
@@ -204,6 +232,14 @@ func (s *Store) Contracts(ctx context.Context, f Filter) (Page, error) {
 	if f.SACAsset != "" {
 		where = append(where, "c.sac_asset = ?")
 		args = append(args, f.SACAsset)
+	}
+	if f.MatchedVersion != "" {
+		// The current verdict must be a match and carry the version: a row
+		// under an older ruleset, or one whose version was never filled in
+		// (NULL before `sync --recompute` after migration 0010), matches
+		// nothing, which claims less.
+		where = append(where, "EXISTS (SELECT 1 FROM interface_matches mv WHERE mv.wasm_hash = c.current_wasm_hash AND mv.sep = ? AND mv.ruleset_version = ? AND mv.status = 'match' AND mv.matched_version = ?)")
+		args = append(args, f.MatchedVersionSEP, f.Rulesets[f.MatchedVersionSEP], f.MatchedVersion)
 	}
 	predicate := func(sep int) (string, []any, error) {
 		if sep < 0 || sep > 999999 {
