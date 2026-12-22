@@ -85,8 +85,8 @@ $ curl -s 'http://127.0.0.1:18080/v1/contracts?implements=41&tier=inferred' | py
     "ruleset_versions": {
         "40": "sep40-v0.1.0",
         "41": "sep41-v0.5.2",
-        "50": "sep50-v0.1.0",
-        "56": "sep56-v0.1.2"
+        "50": "sep50-v0.2.0",
+        "56": "sep56-v0.1.2-r1"
     }
 }
 $ curl -s 'http://127.0.0.1:18080/v1/contracts?implements=41&tier=protocol' | python3 -m json.tool
