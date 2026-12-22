@@ -2,11 +2,16 @@
 # Wasm fixtures in this repository.  Builds sep47idx locally and passes
 # it to the action via bin-path so no release download is needed.
 #
-# Two scenarios are verified:
-#   pass  – token_full_sep.wasm declares and matches SEP-41 → exits 0.
-#   fail  – token_partial.wasm declares SEP-41 but is partial → exits 1
-#           (the step is expected to fail; we invert the exit code to
-#            report success to the job).
+# Four scenarios are verified:
+#   pass        – token_full_sep.wasm declares and matches SEP-41 → exits 0.
+#   fail        – token_partial.wasm declares SEP-41 but is partial → exits 1
+#                 (the step is expected to fail; we invert the exit code to
+#                  report success to the job).
+#   multi pass  – a directory of two matching tokens, walked with
+#                 max-depth 0 so a partial copy in deps/ is skipped → exits 0
+#                 with files=2, failed=0.
+#   multi fail  – two paths, one per line, one partial → exits 1 with
+#                 files=2, failed=1 and an NDJSON result per file.
 name: check-sep action tests
 
 on:
@@ -76,3 +81,60 @@ jobs:
             exit 1
           fi
           echo "Confirmed: partial Wasm correctly exits non-zero."
+
+      # ── multi-file: a directory, depth-limited ───────────────────────────
+      - name: 'multi: lay out a release directory'
+        run: |
+          mkdir -p "$RUNNER_TEMP/release/deps"
+          cp testdata/wasm/token_full_sep.wasm "$RUNNER_TEMP/release/a.wasm"
+          cp testdata/wasm/token_full_legacy.wasm "$RUNNER_TEMP/release/b.wasm"
+          cp testdata/wasm/token_partial.wasm "$RUNNER_TEMP/release/deps/a-0123.wasm"
+
+      - name: 'multi pass: every .wasm directly in the directory matches SEP-41'
+        id: multi
+        uses: ./.github/actions/inspect-sep
+        with:
+          wasm: ${{ runner.temp }}/release
+          max-depth: 0
+          require-sep: 41
+          bin-path: ${{ runner.temp }}/sep47idx
+
+      - name: 'multi pass: check outputs'
+        env:
+          FILES: ${{ steps.multi.outputs.files }}
+          FAILED: ${{ steps.multi.outputs.failed }}
+          RESULTS: ${{ steps.multi.outputs.results }}
+        run: |
+          [ "$FILES" = 2 ] || { echo "::error::expected files=2, got $FILES"; exit 1; }
+          [ "$FAILED" = 0 ] || { echo "::error::expected failed=0, got $FAILED"; exit 1; }
+          [ "$(jq -s '[.[] | select(.required_match.ok)] | length' "$RESULTS")" = 2 ] || { echo "::error::expected two matching results"; cat "$RESULTS"; exit 1; }
+
+      # ── multi-file: several paths, one partial ────────────────────────────
+      - name: 'multi fail: one of two paths is partial (expected exit 1)'
+        id: multifail
+        continue-on-error: true
+        uses: ./.github/actions/inspect-sep
+        with:
+          wasm: |
+            testdata/wasm/token_full_sep.wasm
+            testdata/wasm/token_partial.wasm
+          require-sep: 41
+          bin-path: ${{ runner.temp }}/sep47idx
+
+      - name: 'multi fail: verify the step failed and named the file'
+        env:
+          OUTCOME: ${{ steps.multifail.outcome }}
+          FILES: ${{ steps.multifail.outputs.files }}
+          FAILED: ${{ steps.multifail.outputs.failed }}
+          RESULTS: ${{ steps.multifail.outputs.results }}
+        run: |
+          [ "$OUTCOME" = failure ] || { echo "::error::expected the step to fail, outcome $OUTCOME"; exit 1; }
+          # The step writes its results before it exits non-zero; read the
+          # file itself in case a failed composite step drops its outputs.
+          RESULTS=${RESULTS:-$RUNNER_TEMP/sep47idx-inspect.ndjson}
+          FILES=${FILES:-$(jq -s length "$RESULTS")}
+          FAILED=${FAILED:-$(jq -s '[.[] | select(.error != null or .required_match.ok == false)] | length' "$RESULTS")}
+          [ "$FILES" = 2 ] && [ "$FAILED" = 1 ] || { echo "::error::expected files=2 failed=1, got files=$FILES failed=$FAILED"; exit 1; }
+          FAILING=$(jq -r 'select(.required_match.ok == false) | .path' "$RESULTS")
+          [ "$FAILING" = testdata/wasm/token_partial.wasm ] || { echo "::error::expected token_partial.wasm to fail, got $FAILING"; exit 1; }
+          echo "Confirmed: multi-file mode reports the partial file and exits non-zero."

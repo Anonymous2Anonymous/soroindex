@@ -25,22 +25,30 @@ type errorBody struct {
 // runs before flag parsing so a malformed flag still gets the JSON form, and
 // it honours SEP47IDX_JSON for the same reason.
 func jsonRequested(args []string) bool {
-	for _, a := range args {
-		if a == "--json" || a == "-json" {
-			return true
-		}
-		if v, ok := strings.CutPrefix(a, "--json="); ok {
-			b, err := strconv.ParseBool(v)
-			return err == nil && b
-		}
-		if v, ok := strings.CutPrefix(a, "-json="); ok {
-			b, err := strconv.ParseBool(v)
-			return err == nil && b
-		}
+	if argBool(args, "json") {
+		return true
 	}
 	if v, ok := os.LookupEnv("SEP47IDX_JSON"); ok && v != "" {
 		b, err := strconv.ParseBool(v)
 		return err == nil && b
+	}
+	return false
+}
+
+// argBool reports whether args switch on the boolean flag name, in any form
+// the flag package accepts (-name, --name, -name=true, --name=1). It reads
+// the raw arguments, so it works before, and despite, a failed parse.
+func argBool(args []string, name string) bool {
+	for _, a := range args {
+		if a == "--"+name || a == "-"+name {
+			return true
+		}
+		for _, prefix := range []string{"--" + name + "=", "-" + name + "="} {
+			if v, ok := strings.CutPrefix(a, prefix); ok {
+				b, err := strconv.ParseBool(v)
+				return err == nil && b
+			}
+		}
 	}
 	return false
 }

@@ -2,10 +2,16 @@ package main
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
+	"flag"
 	"fmt"
 	"io"
+	iofs "io/fs"
 	"log/slog"
 	"os"
+	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/Soroban-CII/soroindex/internal/claims"
@@ -18,38 +24,57 @@ import (
 )
 
 func init() {
-	commands["inspect"] = command{summary: "analyze a local Wasm file offline, as the indexer would", run: runInspect, files: true}
+	commands["inspect"] = command{summary: "analyze local Wasm files or directories offline, as the indexer would", run: runInspect, files: true}
 }
 
-// runInspect runs the indexer's own analysis over a local file. It opens no
+// Directory walking bounds for inspect. The default reaches
+// <workspace>/contracts/<name>/target/<triple>/release from a workspace root;
+// the cap stops a mistyped path such as / from walking a whole filesystem.
+const (
+	defaultInspectDepth = 8
+	maxInspectDepth     = 64
+)
+
+// runInspect runs the indexer's own analysis over local files. It opens no
 // database and makes no RPC call, so authors can check a build before
-// deploying it. The file is parsed, never executed.
+// deploying it. Files are parsed, never executed.
+//
+// One file argument keeps the original output: a text report, or with
+// --json one indented JSON object. Several arguments, a directory, or
+// --ndjson switch to one result per file: a text block each, or with
+// --json/--ndjson one JSON object per line (NDJSON), so a CI pipeline can
+// check every contract in a workspace in one call.
 func runInspect(args []string, stdout, stderr io.Writer) int {
-	jsonMode := jsonRequested(args)
+	jsonMode := jsonRequested(args) || argBool(args, "ndjson")
 	fs := newFlagSet("inspect", stderr, jsonMode)
-	asJSON := fs.Bool("json", false, "print JSON (env SEP47IDX_JSON)")
-	require := fs.Int("require-match", 0, "exit 1 unless the inferred status for this SEP is match (env SEP47IDX_REQUIRE_MATCH)")
+	asJSON := fs.Bool("json", false, "print JSON (env SEP47IDX_JSON); with several files or a directory, one object per line")
+	ndjson := fs.Bool("ndjson", false, "print one JSON object per file, one per line, even for a single file (env SEP47IDX_NDJSON)")
+	maxDepth := fs.Int("max-depth", defaultInspectDepth, fmt.Sprintf("directory levels searched below a directory argument for .wasm files, 0..%d; 0 reads only the directory itself (env SEP47IDX_MAX_DEPTH)", maxInspectDepth))
+	require := fs.Int("require-match", 0, "exit 1 unless the inferred status for this SEP is match, for every file (env SEP47IDX_REQUIRE_MATCH)")
 	threshold := fs.Float64("partial-threshold", match.DefaultPartialThreshold, "match.partial_threshold, as for sync")
 	resolveLimits := config.RegisterLimits(fs)
-	path, err := parseObject(fs, args)
+	paths, err := parsePaths(fs, args)
 	if err == nil {
 		err = config.ApplyEnv(fs, os.LookupEnv)
 	}
 	if err != nil {
 		return readExit("inspect", err, stderr, jsonMode)
 	}
+	jsonMode = jsonMode || *ndjson
+	if len(paths) == 0 {
+		return fail(stderr, jsonMode, "inspect", clierr.Newf("bad_request", "name at least one Wasm file or directory"))
+	}
 	if *require < 0 {
 		return readExit("inspect", clierr.Newf("bad_request", "--require-match must be a positive SEP number"), stderr, jsonMode)
+	}
+	if *maxDepth < 0 || *maxDepth > maxInspectDepth {
+		return fail(stderr, jsonMode, "inspect", clierr.Newf("bad_request", "--max-depth must be 0..%d", maxInspectDepth))
 	}
 	limits, err := resolveLimits()
 	if err != nil {
 		return readExit("inspect", err, stderr, jsonMode)
 	}
 	lim := limits.Sepmeta()
-	code, err := readWasmFile(path, lim.MaxWasmBytes)
-	if err != nil {
-		return readExit("inspect", err, stderr, jsonMode)
-	}
 	ruleFiles, err := match.LoadRules(rules.FS)
 	if err != nil {
 		return readExit("inspect", err, stderr, jsonMode)
@@ -63,34 +88,277 @@ func runInspect(args []string, stdout, stderr io.Writer) int {
 	}
 	ix := &ingest.Indexer{Rules: ruleFiles, Matcher: match.Matcher{PartialThreshold: *threshold}, Limits: lim,
 		Claims: claims.Default(lim), Log: slog.New(slog.NewJSONHandler(stderr, nil)), Now: time.Now, Versions: versions.Highest}
-	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
-	defer cancel()
-	e, err := ix.Inspect(ctx, code)
+	inspectFile := func(path string) (ingest.Evidence, error) {
+		code, err := readWasmFile(path, lim.MaxWasmBytes)
+		if err != nil {
+			return ingest.Evidence{}, err
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+		defer cancel()
+		return ix.Inspect(ctx, code)
+	}
+
+	targets, multi := collectWasm(paths, *maxDepth)
+	if !multi && !*ndjson {
+		return inspectOne(targets[0], inspectFile, *asJSON, *require, stdout, stderr, jsonMode)
+	}
+	return inspectMany(targets, inspectFile, *asJSON || *ndjson, *require, stdout, stderr, jsonMode)
+}
+
+// inspectOne is the original single-file output, unchanged.
+func inspectOne(t wasmTarget, inspectFile func(string) (ingest.Evidence, error), asJSON bool, require int, stdout, stderr io.Writer, jsonMode bool) int {
+	if t.err != nil {
+		return readExit("inspect", t.err, stderr, jsonMode)
+	}
+	e, err := inspectFile(t.path)
 	if err != nil {
 		return readExit("inspect", err, stderr, jsonMode)
 	}
-	if *asJSON {
+	if asJSON {
 		err = jsonOutput(stdout, e)
 	} else {
-		err = writeInspect(stdout, path, e)
+		err = writeInspect(stdout, t.path, e)
 	}
 	if err != nil {
 		return readExit("inspect", err, stderr, jsonMode)
 	}
-	if *require > 0 {
-		for _, m := range e.Matches {
-			if m.SEP == *require && m.Status != string(match.StatusMatch) {
-				return readExit("inspect", clierr.Newf("not_matched", "required interface does not match: SEP-%d is %s", m.SEP, m.Status), stderr, jsonMode)
-			}
-		}
+	if req := checkRequired(e, require); req != nil && !req.OK {
+		return readExit("inspect", clierr.Newf("not_matched", "required interface does not match: SEP-%d is %s", req.SEP, req.Status), stderr, jsonMode)
 	}
 	return exitOK
+}
+
+// inspectResult is one NDJSON line: exactly one of Evidence and Error is
+// set. RequiredMatch is present when --require-match was given and the file
+// was analysed.
+type inspectResult struct {
+	Path          string           `json:"path"`
+	Evidence      *ingest.Evidence `json:"evidence,omitempty"`
+	RequiredMatch *requiredMatch   `json:"required_match,omitempty"`
+	Error         *resultError     `json:"error,omitempty"`
+}
+
+// resultError has the shape of a CLI JSON error's "error" member.
+type resultError struct {
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
+// requiredMatch reports the --require-match verdict for one file.
+type requiredMatch struct {
+	SEP    int    `json:"sep"`
+	Status string `json:"status"`
+	OK     bool   `json:"ok"`
+}
+
+// checkRequired returns the --require-match verdict, nil without the flag.
+// A SEP the analysis did not evaluate fails: an absent verdict must not
+// read as a match.
+func checkRequired(e ingest.Evidence, sep int) *requiredMatch {
+	if sep <= 0 {
+		return nil
+	}
+	for _, m := range e.Matches {
+		if m.SEP == sep {
+			return &requiredMatch{SEP: sep, Status: m.Status, OK: m.Status == string(match.StatusMatch)}
+		}
+	}
+	return &requiredMatch{SEP: sep, Status: "not_evaluated", OK: false}
+}
+
+// inspectMany reports every file, then fails once, naming each file that
+// could not be analysed or failed --require-match.
+func inspectMany(targets []wasmTarget, inspectFile func(string) (ingest.Evidence, error), asJSON bool, require int, stdout, stderr io.Writer, jsonMode bool) int {
+	var failed []string
+	failCode := ""
+	for i, t := range targets {
+		r := inspectResult{Path: t.path}
+		err := t.err
+		if err == nil {
+			var e ingest.Evidence
+			if e, err = inspectFile(t.path); err == nil {
+				r.Evidence = &e
+				r.RequiredMatch = checkRequired(e, require)
+			}
+		}
+		var reason string
+		switch {
+		case err != nil:
+			code, _ := clierr.Classify(err)
+			r.Error = &resultError{Code: code, Message: err.Error()}
+			reason = code + ": " + err.Error()
+			if failCode == "" || failCode == "not_matched" {
+				failCode = code
+			}
+		case r.RequiredMatch != nil && !r.RequiredMatch.OK:
+			reason = fmt.Sprintf("not_matched: SEP-%d is %s", r.RequiredMatch.SEP, r.RequiredMatch.Status)
+			if failCode == "" {
+				failCode = "not_matched"
+			}
+		}
+		if reason != "" {
+			failed = append(failed, t.path+" ("+reason+")")
+		}
+		var werr error
+		if asJSON {
+			werr = writeNDJSON(stdout, r)
+		} else {
+			werr = writeInspectResult(stdout, i > 0, r)
+		}
+		if werr != nil {
+			return fail(stderr, jsonMode, "inspect", werr)
+		}
+	}
+	if len(failed) > 0 {
+		return fail(stderr, jsonMode, "inspect", clierr.Newf(failCode, "%d of %d files failed: %s", len(failed), len(targets), strings.Join(failed, "; ")))
+	}
+	return exitOK
+}
+
+func writeNDJSON(w io.Writer, v any) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	_, err = w.Write(append(b, '\n'))
+	return err
+}
+
+// writeInspectResult writes one file's text block, a blank line apart from
+// the previous one.
+func writeInspectResult(w io.Writer, separate bool, r inspectResult) error {
+	if separate {
+		if _, err := io.WriteString(w, "\n"); err != nil {
+			return err
+		}
+	}
+	if r.Error != nil {
+		_, err := fmt.Fprintf(w, "%s: not analysed (%s): %s\n", r.Path, r.Error.Code, r.Error.Message)
+		return err
+	}
+	if err := writeInspect(w, r.Path, *r.Evidence); err != nil {
+		return err
+	}
+	if r.RequiredMatch != nil && !r.RequiredMatch.OK {
+		_, err := fmt.Fprintf(w, "Required SEP-%d: %s, not match\n", r.RequiredMatch.SEP, r.RequiredMatch.Status)
+		return err
+	}
+	return nil
+}
+
+// parsePaths collects positional paths wherever they sit among the flags:
+// before them, after them, or between them.
+func parsePaths(fs *flag.FlagSet, args []string) ([]string, error) {
+	var paths []string
+	for {
+		for len(args) > 0 && (args[0] == "-" || !strings.HasPrefix(args[0], "-")) {
+			paths = append(paths, args[0])
+			args = args[1:]
+		}
+		if len(args) == 0 {
+			return paths, nil
+		}
+		if args[0] == "--" {
+			return append(paths, args[1:]...), nil
+		}
+		if err := parse(fs, args); err != nil {
+			return nil, err
+		}
+		args = fs.Args()
+	}
+}
+
+// wasmTarget is one file to inspect, or a path that could not be turned into
+// one, with the reason.
+type wasmTarget struct {
+	path string
+	err  error
+}
+
+// collectWasm expands the arguments into files in argument order: a file is
+// taken as named, whatever its extension; a directory contributes its .wasm
+// files in lexical order, at most maxDepth levels down. multi is true when
+// there is more than one argument or any directory, which selects the
+// one-result-per-file output. A path named twice is inspected once.
+func collectWasm(paths []string, maxDepth int) (targets []wasmTarget, multi bool) {
+	multi = len(paths) > 1
+	seen := map[string]bool{}
+	add := func(t wasmTarget) {
+		key := filepath.Clean(t.path)
+		if seen[key] {
+			return
+		}
+		seen[key] = true
+		targets = append(targets, t)
+	}
+	for _, p := range paths {
+		info, err := os.Stat(p)
+		if err != nil || !info.IsDir() {
+			// A missing or unreadable path is reported by readWasmFile with
+			// the same error a single-file run gives.
+			add(wasmTarget{path: p})
+			continue
+		}
+		multi = true
+		files, err := walkWasm(p, maxDepth)
+		if err == nil && len(files) == 0 {
+			err = clierr.Newf("bad_request", "no .wasm files in %s within --max-depth %d", p, maxDepth)
+		}
+		if err != nil {
+			add(wasmTarget{path: p, err: err})
+			continue
+		}
+		for _, f := range files {
+			add(wasmTarget{path: f})
+		}
+	}
+	return targets, multi
+}
+
+// walkWasm lists the regular .wasm files under root, descending at most
+// maxDepth directory levels. Symbolic links are not followed, so a link
+// cycle cannot loop and a link cannot lead outside the tree.
+func walkWasm(root string, maxDepth int) ([]string, error) {
+	var files []string
+	err := filepath.WalkDir(root, func(p string, d iofs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			if p != root && dirDepth(root, p) > maxDepth {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if d.Type().IsRegular() && strings.EqualFold(filepath.Ext(p), ".wasm") {
+			files = append(files, p)
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, fmt.Errorf("walk %s: %w", root, err)
+	}
+	return files, nil
+}
+
+// dirDepth counts the directory levels from root down to dir.
+func dirDepth(root, dir string) int {
+	rel, err := filepath.Rel(root, dir)
+	if err != nil || rel == "." {
+		return 0
+	}
+	return strings.Count(filepath.ToSlash(rel), "/") + 1
 }
 
 // readWasmFile reads at most limit bytes. A larger file is refused before it
 // is read into memory: the indexer's total Wasm limit would reject it too.
 func readWasmFile(path string, limit int) ([]byte, error) {
 	f, err := os.Open(path) // #nosec G304 G703 -- the operator names the local file to inspect; it is only read
+	if errors.Is(err, iofs.ErrNotExist) {
+		// The operator named a path that is not there: bad input, not an
+		// internal failure.
+		return nil, clierr.Newf("bad_request", "%v", err)
+	}
 	if err != nil {
 		return nil, err
 	}

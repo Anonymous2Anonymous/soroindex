@@ -82,24 +82,49 @@ jobs:
           require-sep: 41          # fail if SEP-41 interface does not match
 ```
 
-The action exposes two outputs you can use in later steps:
+### Many contracts in one step
 
-| Output | Description |
-| --- | --- |
-| `hash` | SHA-256 hash of the Wasm, as the network will record it |
-| `parse-status` | `ok`, `partial`, or `error` |
+Give `wasm` a directory, or several paths one per line, and the action
+inspects every `.wasm` file it finds in one `sep47idx inspect --ndjson` call.
+Every file must match; the job summary gets a table of files, hashes and
+verdicts, and each failing file gets an error annotation:
+
+```yaml
+      - uses: Soroban-CII/soroindex/.github/actions/inspect-sep@main
+        with:
+          wasm: |
+            target/wasm32v1-none/release
+            contracts/legacy/token.wasm
+          max-depth: 0             # skip Cargo's release/deps/ copies
+          require-sep: 41
+```
+
+Multi-file mode needs a `sep47idx` build with `inspect --ndjson`. v0.1.0
+predates it, so until the next release, build `sep47idx` from `main` and pass
+it as `bin-path`. It also needs `jq`, which GitHub-hosted runners include.
+
+**Outputs**
+
+| Output | Mode | Description |
+| --- | --- | --- |
+| `hash` | single file | SHA-256 hash of the Wasm, as the network will record it |
+| `parse-status` | single file | `ok`, `partial`, or `error` |
+| `results` | multi-file | Path of the NDJSON file, one [`inspect` result](cli.md#many-files) per line |
+| `files` | multi-file | Number of results |
+| `failed` | multi-file | Number of results that could not be analysed or did not match |
 
 **Inputs**
 
 | Input | Default | Description |
 | --- | --- | --- |
-| `wasm` | _(required)_ | Path to the compiled `.wasm` file |
+| `wasm` | _(required)_ | Path to the compiled `.wasm` file; or a directory, or several paths one per line, for multi-file mode |
+| `max-depth` | `8` | Multi-file mode: directory levels searched below a directory, `0`..`64` |
 | `require-sep` | `41` | SEP whose inferred interface must be `match` |
 | `release-tag` | _(latest)_ | Pin to a specific release, e.g. `v0.1.0` |
 | `verify-checksums` | `true` | Verify `SHA256SUMS` after download |
 | `bin-path` | _(auto)_ | Use a pre-built binary; skips download |
 
-The action fails (exit 1) when the binary's inferred interface status is not `match`, so the CI job reports failure before the contract is deployed. It succeeds silently when the interface matches.
+The action fails (exit 1) when the binary's inferred interface status is not `match` for any file, so the CI job reports failure before the contract is deployed. It succeeds when every file matches.
 
 ## If the index lists your contract as an undeclared match
 

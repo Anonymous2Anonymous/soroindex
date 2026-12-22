@@ -1,16 +1,18 @@
 .TH "SEP47IDX-inspect" "1"
 .SH NAME
-sep47idx-inspect \- analyze a local Wasm file offline, as the indexer would
+sep47idx-inspect \- analyze local Wasm files or directories offline, as the indexer would
 .SH SYNOPSIS
 .B sep47idx inspect
 .RI [ options ]
 .SH DESCRIPTION
-analyze a local Wasm file offline, as the indexer would
+analyze local Wasm files or directories offline, as the indexer would
 .SH OPTIONS
 .nf
 Usage of inspect:
   -json
-        print JSON (env SEP47IDX_JSON)
+        print JSON (env SEP47IDX_JSON); with several files or a directory, one object per line
+  -max-depth int
+        directory levels searched below a directory argument for .wasm files, 0..64; 0 reads only the directory itself (env SEP47IDX_MAX_DEPTH) (default 8)
   -max-section-bytes value
         largest custom section parsed, after joining repeats (env SEP47IDX_MAX_SECTION_BYTES; must not exceed --max-wasm-bytes) (default 256KiB)
   -max-sections int
@@ -21,8 +23,10 @@ Usage of inspect:
         largest base64 XDR string decoded, which bounds ledger metadata (env SEP47IDX_MAX_XDR_BASE64_BYTES; hard cap 256MiB) (default 64MiB)
   -max-xdr-depth uint
         XDR nesting depth accepted (env SEP47IDX_MAX_XDR_DEPTH; hard cap 1500) (default 500)
+  -ndjson
+        print one JSON object per file, one per line, even for a single file (env SEP47IDX_NDJSON)
   -partial-threshold float
         match.partial_threshold, as for sync (default 0.5)
   -require-match int
-        exit 1 unless the inferred status for this SEP is match (env SEP47IDX_REQUIRE_MATCH)
+        exit 1 unless the inferred status for this SEP is match, for every file (env SEP47IDX_REQUIRE_MATCH)
 .fi

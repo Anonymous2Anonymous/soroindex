@@ -434,10 +434,17 @@ $ /workspace/scratch/stage-g/sep47idx contract CAEWTQQW3RGKV67IK2K64BNXRFUYTPNID
 
 ## inspect
 
-Runs the indexer's own analysis on a local Wasm file and prints the declaration,
+Runs the indexer's own analysis on local Wasm files and prints the declaration,
 anomalies and inferred interface verdict, with the missing and mismatched
 functions. It opens no database and makes no RPC call, so it works offline,
-before a contract is deployed. The file is parsed, never executed.
+before a contract is deployed. Files are parsed, never executed.
+
+`inspect` takes one or more paths. A file is inspected as named, whatever its
+extension; a directory contributes every regular `.wasm` file below it, in
+lexical order, at most `--max-depth` directory levels down (default 8, at
+most 64; `0` reads only the directory itself). Symbolic links are not
+followed, and a path named twice is inspected once. Paths may come before,
+between or after the flags.
 
 It calls the same code `sync` uses to analyze and store a Wasm, with the same
 limits (by default 1 MiB per module, 256 KiB per section, 10,000 sections; see
@@ -457,11 +464,54 @@ to agree.
 
 | Flag | Default | Meaning |
 | --- | --- | --- |
-| `--json` | off | JSON output. |
-| `--require-match` | none | Exit 1 unless the inferred status for this SEP is `match`. A SEP with no rule file is an error. |
+| `--json` | off | JSON output; with several paths or a directory, one object per line. |
+| `--ndjson` | off | One JSON object per file, one per line, even for a single file. |
+| `--max-depth` | `8` | Directory levels searched below a directory argument, `0`..`64`. |
+| `--require-match` | none | Exit 1 unless the inferred status for this SEP is `match`, for every file. A SEP with no rule file is an error. |
 | `--partial-threshold` | `0.5` | `match.partial_threshold`, as for `sync`. |
 
 Exit codes: `0` analyzed, `1` error or a failed `--require-match`.
+
+### Many files
+
+With more than one path, a directory, or `--ndjson`, `inspect` reports every
+file before it decides the exit status. In text mode each file gets its own
+block, a blank line apart. With `--json` or `--ndjson` it writes one JSON
+object per line (NDJSON) to stdout:
+
+- `path`: the file, as given or as found under a directory.
+- `evidence`: the same object single-file `--json` prints, when the file was
+  analysed.
+- `required_match`: with `--require-match`, `{"sep", "status", "ok"}`. A SEP
+  the analysis did not evaluate is `not_evaluated` and not ok.
+- `error`: `{"code", "message"}` from the [error catalog](errors.md) when the
+  file could not be analysed (missing, unreadable, over `--max-wasm-bytes`), or
+  a directory held no `.wasm` file within `--max-depth`.
+
+If any file failed, the run then fails once, listing every failing path. The
+code is `not_matched` when every failure is a `--require-match` miss, and
+otherwise the first other failure's code, with that code's exit status.
+`--ndjson` also makes that final error JSON. A single file argument without
+`--ndjson` keeps the output shown above, so existing scripts are unaffected.
+
+Captured on 22 December 2026 from a darwin/arm64 build (Go 1.27.5), in the
+repository root:
+
+```text
+$ sep47idx inspect testdata/wasm/token_full_sep.wasm testdata/wasm/token_partial.wasm testdata/wasm/truncated.wasm --require-match 41 --json 2>err.json | jq -c '{path, parse: .evidence.parse_status, sep41: .required_match.status, ok: .required_match.ok}'
+{"path":"testdata/wasm/token_full_sep.wasm","parse":"ok","sep41":"match","ok":true}
+{"path":"testdata/wasm/token_partial.wasm","parse":"ok","sep41":"partial","ok":false}
+{"path":"testdata/wasm/truncated.wasm","parse":"error","sep41":"no_spec","ok":false}
+$ grep '"error"' err.json
+{"error":{"code":"not_matched","message":"2 of 3 files failed: testdata/wasm/token_partial.wasm (not_matched: SEP-41 is partial); testdata/wasm/truncated.wasm (not_matched: SEP-41 is no_spec)"}}
+$ sep47idx inspect testdata/wasm --max-depth 0 --ndjson | wc -l
+      17
+```
+
+Cargo writes a second copy of each contract under `release/deps/`; point
+`inspect` at the `release` directory with `--max-depth 0` to check each
+contract once. The [GitHub Action](contract-authors.md) runs this mode when
+its `wasm` input is a directory or several paths.
 
 Captured on 21 November 2026 from the committed fixtures in `testdata/wasm`:
 
