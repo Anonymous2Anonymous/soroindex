@@ -529,6 +529,26 @@ Type: object or null.
 | `created_tx_hash` | string | no | Transaction that created the contract, when recorded |
 | `created_source_account` | string | no | Source account of that transaction, when recorded |
 | `claims` | array of `ClaimDetail` | yes |  |
+| `changes` | `Changes` | no | SEPs gained or lost in each tier compared with the previous version; absent for the first version |
+
+#### `Changes`
+
+SEPs gained or lost in each tier compared with the previous version; absent for the first version
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `declared` | `TierChanges` | no | SEPs that appeared or disappeared in one tier |
+| `inferred` | `TierChanges` | no | SEPs that appeared or disappeared in one tier |
+| `protocol` | `TierChanges` | no | SEPs that appeared or disappeared in one tier |
+
+#### `TierChanges`
+
+SEPs that appeared or disappeared in one tier
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `gained` | array of integer | yes |  |
+| `lost` | array of integer | yes |  |
 
 #### `HistoryDetail`
 

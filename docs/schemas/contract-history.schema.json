@@ -43,6 +43,43 @@
     }
   },
   "$defs": {
+    "TierChanges": {
+      "type": "object",
+      "description": "SEPs that appeared or disappeared in one tier",
+      "required": [
+        "gained",
+        "lost"
+      ],
+      "properties": {
+        "gained": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "lost": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "Changes": {
+      "type": "object",
+      "description": "SEPs gained or lost in each tier compared with the previous version; absent for the first version",
+      "properties": {
+        "declared": {
+          "$ref": "#/$defs/TierChanges"
+        },
+        "inferred": {
+          "$ref": "#/$defs/TierChanges"
+        },
+        "protocol": {
+          "$ref": "#/$defs/TierChanges"
+        }
+      }
+    },
     "ExecRef": {
       "type": [
         "object",
@@ -289,6 +326,9 @@
         "created_source_account": {
           "type": "string",
           "description": "Source account of that transaction, when recorded"
+        },
+        "changes": {
+          "$ref": "#/$defs/Changes"
         },
         "claims": {
           "type": "array",
