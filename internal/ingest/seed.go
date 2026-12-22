@@ -55,8 +55,9 @@ func (SeedFileSource) Name() string { return "seed-file" }
 // fn for each unique contract ID. Duplicates are dropped; an invalid
 // contract ID is an error naming its row number.
 func (s SeedFileSource) Rows(ctx context.Context, fn func(SeedRow) error) error {
-	cr := csv.NewReader(s.R)
+	cr := csv.NewReader(newRecordLimitReader(s.R, MaxSeedRecordBytes))
 	cr.FieldsPerRecord = -1
+	cr.ReuseRecord = true
 	first, err := cr.Read()
 	if errors.Is(err, io.EOF) {
 		return errors.New("seed file is empty")
@@ -76,7 +77,7 @@ func (s SeedFileSource) Rows(ctx context.Context, fn func(SeedRow) error) error 
 		}
 		id := strings.TrimSpace(rec[idCol])
 		if !isContractID(id) {
-			return fmt.Errorf("seed file row %d: %q is not a contract ID", rowNum, id)
+			return fmt.Errorf("seed file row %d: %q is not a contract ID", rowNum, truncateForError(id))
 		}
 		if seen[id] {
 			return nil
@@ -85,6 +86,9 @@ func (s SeedFileSource) Rows(ctx context.Context, fn func(SeedRow) error) error 
 		r := SeedRow{ContractID: id}
 		if hashCol >= 0 && hashCol < len(rec) {
 			r.WasmHash = strings.ToLower(strings.TrimSpace(rec[hashCol]))
+		}
+		if !validWasmHashHint(r.WasmHash) {
+			return fmt.Errorf("seed file row %d: wasm_hash %q is not 64 hex characters", rowNum, truncateForError(r.WasmHash))
 		}
 		return fn(r)
 	}
@@ -106,7 +110,7 @@ func (s SeedFileSource) Rows(ctx context.Context, fn func(SeedRow) error) error 
 			}
 		}
 		if idCol < 0 {
-			return fmt.Errorf("seed file header %v has no contract_id column", first)
+			return fmt.Errorf("seed file header has no contract_id column (%d fields)", len(first))
 		}
 	}
 
