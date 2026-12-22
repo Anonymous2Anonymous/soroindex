@@ -45,6 +45,10 @@ func main() {
 // run is main without os.Exit, so tests can drive the dispatcher.
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
+		// SEP47IDX_JSON can ask for JSON even when no argument was given.
+		if jsonRequested(args) {
+			return fail(stderr, true, "sep47idx", clierr.Newf("bad_request", "no command given; run sep47idx help"))
+		}
 		errorf(stderr, "%s", usage())
 		return exitError
 	}
@@ -71,15 +75,22 @@ func run(args []string, stdout, stderr io.Writer) int {
 func usage() string {
 	var b strings.Builder
 	b.WriteString("usage: sep47idx <command> [flags]\n\ncommands:\n")
+	for _, n := range commandNames() {
+		fmt.Fprintf(&b, "  %-12s %s\n", n, commands[n].summary)
+	}
+	return b.String()
+}
+
+// commandNames lists the registered commands in name order. Help, shell
+// completion and the docs check all walk the table through it, so they agree
+// on what exists.
+func commandNames() []string {
 	names := make([]string, 0, len(commands))
 	for n := range commands {
 		names = append(names, n)
 	}
 	sort.Strings(names)
-	for _, n := range names {
-		fmt.Fprintf(&b, "  %-12s %s\n", n, commands[n].summary)
-	}
-	return b.String()
+	return names
 }
 
 // errorf writes a diagnostic to stderr. The write error is discarded on

@@ -2,11 +2,10 @@ package main
 
 import (
 	"context"
-	"errors"
-	"flag"
 	"fmt"
 	"io"
 
+	"github.com/Soroban-CII/soroindex/internal/clierr"
 	"github.com/Soroban-CII/soroindex/internal/config"
 	"github.com/Soroban-CII/soroindex/internal/store"
 )
@@ -23,12 +22,11 @@ func init() {
 // Neither subcommand makes any change to the database.
 func runMigrate(args []string, stdout, stderr io.Writer) int {
 	jsonMode := jsonRequested(args)
-	fs := flag.NewFlagSet("migrate", flag.ContinueOnError)
-	fs.SetOutput(stderr)
+	fs := newFlagSet("migrate", stderr, jsonMode)
 	resolve := config.RegisterCommon(fs)
 	status := fs.Bool("status", false, "list all migrations with applied/pending state and checksums")
 	dryRun := fs.Bool("dry-run", false, "list pending migrations that would be applied, without changing the database")
-	if err := fs.Parse(args); err != nil {
+	if err := parse(fs, args); err != nil {
 		return readExit("migrate", err, stderr, jsonMode)
 	}
 	cfg, err := resolve()
@@ -36,13 +34,13 @@ func runMigrate(args []string, stdout, stderr io.Writer) int {
 		return readExit("migrate", err, stderr, jsonMode)
 	}
 	if fs.NArg() != 0 {
-		return readExit("migrate", errors.New("takes no positional arguments"), stderr, jsonMode)
+		return readExit("migrate", clierr.Newf("bad_request", "takes no positional arguments"), stderr, jsonMode)
 	}
 	if !*status && !*dryRun {
-		return readExit("migrate", errors.New("one of --status or --dry-run is required"), stderr, jsonMode)
+		return readExit("migrate", clierr.Newf("bad_request", "one of --status or --dry-run is required"), stderr, jsonMode)
 	}
 	if *status && *dryRun {
-		return readExit("migrate", errors.New("--status and --dry-run are mutually exclusive"), stderr, jsonMode)
+		return readExit("migrate", clierr.Newf("bad_request", "--status and --dry-run are mutually exclusive"), stderr, jsonMode)
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), cfg.RPCTimeout)

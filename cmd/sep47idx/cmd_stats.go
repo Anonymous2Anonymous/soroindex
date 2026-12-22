@@ -62,7 +62,7 @@ func rpcTip(ctx context.Context, cfg config.Common) (uint32, error) {
 		return 0, fmt.Errorf("lag: %w", err)
 	}
 	if network.Passphrase != cfg.Network.Passphrase {
-		return 0, fmt.Errorf("lag: RPC network does not match %s", cfg.Network.Name)
+		return 0, clierr.Newf("network_mismatch", "lag: RPC network does not match %s", cfg.Network.Name)
 	}
 	latest, err := client.GetLatestLedger(ctx)
 	if err != nil {

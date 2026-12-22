@@ -60,7 +60,7 @@ func runServe(args []string, stdout, stderr io.Writer) int {
 		return readExit("serve", clierr.Newf("bad_request", "max-header-bytes must not be negative"), stderr, jsonMode)
 	}
 	if *waitForDB < 0 {
-		return readExit("serve", fmt.Errorf("wait-for-db must not be negative"), stderr, jsonMode)
+		return readExit("serve", clierr.Newf("bad_request", "wait-for-db must not be negative"), stderr, jsonMode)
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -239,7 +239,7 @@ func parseCORSAllowedOrigins(value string) ([]string, error) {
 	for _, part := range parts {
 		origin := strings.TrimSpace(part)
 		if origin == "" {
-			return nil, fmt.Errorf("--cors-allowed-origins must not contain an empty origin")
+			return nil, clierr.Newf("bad_request", "--cors-allowed-origins must not contain an empty origin")
 		}
 		origins = append(origins, origin)
 	}

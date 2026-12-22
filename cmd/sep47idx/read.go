@@ -5,10 +5,10 @@ import (
 	"encoding/json"
 	"errors"
 	"flag"
-	"fmt"
 	"io"
 	"strings"
 
+	"github.com/Soroban-CII/soroindex/internal/clierr"
 	"github.com/Soroban-CII/soroindex/internal/config"
 	"github.com/Soroban-CII/soroindex/internal/match"
 	"github.com/Soroban-CII/soroindex/internal/store"
@@ -73,7 +73,7 @@ func parseObject(fs *flag.FlagSet, args []string) (string, error) {
 			return "", err
 		}
 		if fs.NArg() != 0 {
-			return "", fmt.Errorf("exactly one identifier is required")
+			return "", clierr.Newf("bad_request", "exactly one identifier is required")
 		}
 		return id, nil
 	}
@@ -81,7 +81,7 @@ func parseObject(fs *flag.FlagSet, args []string) (string, error) {
 		return "", err
 	}
 	if fs.NArg() != 1 {
-		return "", fmt.Errorf("exactly one identifier is required")
+		return "", clierr.Newf("bad_request", "exactly one identifier is required")
 	}
 	return fs.Arg(0), nil
 }

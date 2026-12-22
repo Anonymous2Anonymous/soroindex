@@ -3,13 +3,13 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"flag"
 	"fmt"
 	"io"
 	"sort"
 	"strings"
 
+	"github.com/Soroban-CII/soroindex/internal/clierr"
 	"github.com/Soroban-CII/soroindex/internal/config"
 	"github.com/Soroban-CII/soroindex/internal/match"
 	"github.com/Soroban-CII/soroindex/internal/store"
@@ -596,8 +596,7 @@ func verdictText(v *verdictSide) string {
 // is exactly what the index already holds.
 func runDiff(args []string, stdout, stderr io.Writer) int {
 	jsonMode := jsonRequested(args)
-	fs := flag.NewFlagSet("diff", flag.ContinueOnError)
-	fs.SetOutput(stderr)
+	fs := newFlagSet("diff", stderr, jsonMode)
 	resolve := config.RegisterCommon(fs)
 	fromHash, toHash, err := parseHashPair(fs, args)
 	if err != nil {
@@ -661,10 +660,10 @@ func readDiffSide(ctx context.Context, s *store.Store, hash string, rulesets map
 // parseHashPair accepts both documented argument orders, as parseObject does
 // for the single-identifier commands: hashes first, or flags first.
 func parseHashPair(fs *flag.FlagSet, args []string) (string, string, error) {
-	errWant := errors.New("exactly two Wasm hashes are required")
+	errWant := clierr.Newf("bad_request", "exactly two Wasm hashes are required")
 	if len(args) >= 2 && !strings.HasPrefix(args[0], "-") && !strings.HasPrefix(args[1], "-") {
 		a, b := args[0], args[1]
-		if err := fs.Parse(args[2:]); err != nil {
+		if err := parse(fs, args[2:]); err != nil {
 			return "", "", err
 		}
 		if fs.NArg() != 0 {
@@ -672,7 +671,7 @@ func parseHashPair(fs *flag.FlagSet, args []string) (string, string, error) {
 		}
 		return a, b, nil
 	}
-	if err := fs.Parse(args); err != nil {
+	if err := parse(fs, args); err != nil {
 		return "", "", err
 	}
 	if fs.NArg() != 2 {

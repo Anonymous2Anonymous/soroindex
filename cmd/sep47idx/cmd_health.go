@@ -2,11 +2,12 @@ package main
 
 import (
 	"context"
-	"flag"
 	"fmt"
 	"io"
 	"net/http"
 	"time"
+
+	"github.com/Soroban-CII/soroindex/internal/clierr"
 )
 
 func init() {
@@ -18,32 +19,30 @@ func init() {
 
 func runHealth(args []string, stdout, stderr io.Writer) int {
 	jsonMode := jsonRequested(args)
-	fs := flag.NewFlagSet("health", flag.ContinueOnError)
-	fs.SetOutput(stderr)
+	fs := newFlagSet("health", stderr, jsonMode)
 	probeURL := fs.String("url", "http://127.0.0.1:8080/v1/health", "health check URL to probe")
 	timeout := fs.Duration("timeout", 5*time.Second, "HTTP probe timeout")
-	if err := fs.Parse(args); err != nil {
+	// Read by jsonRequested before parsing; defined so --json is accepted.
+	fs.Bool("json", false, "print errors as JSON (env SEP47IDX_JSON); success still prints ok")
+	if err := parse(fs, args); err != nil {
 		return readExit("health", err, stderr, jsonMode)
 	}
 	if fs.NArg() != 0 {
-		return readExit("health", fmt.Errorf("takes no positional arguments"), stderr, jsonMode)
+		return readExit("health", clierr.Newf("bad_request", "takes no positional arguments"), stderr, jsonMode)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), *timeout)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, *probeURL, nil)
 	if err != nil {
-		errorf(stderr, "sep47idx health: %v\n", err)
-		return exitError
+		return fail(stderr, jsonMode, "health", clierr.Newf("bad_request", "%v", err))
 	}
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		errorf(stderr, "sep47idx health: %v\n", err)
-		return exitError
+		return fail(stderr, jsonMode, "health", clierr.Newf("unhealthy", "%v", err))
 	}
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
-		errorf(stderr, "sep47idx health: unexpected HTTP status %d\n", resp.StatusCode)
-		return exitError
+		return fail(stderr, jsonMode, "health", clierr.Newf("unhealthy", "unexpected HTTP status %d", resp.StatusCode))
 	}
 	_, _ = fmt.Fprintln(stdout, "ok")
 	return exitOK
