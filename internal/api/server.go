@@ -52,6 +52,7 @@ type Options struct {
 type Server struct {
 	options  Options
 	versions match.Versions // current and historical rule files, for matched_version
+	rules    RulesResponse  // GET /v1/rules, built once from the loaded rule files
 	mux      *http.ServeMux
 	limiter  *ipLimiter
 	backends map[string]Backend
@@ -110,8 +111,12 @@ func New(o Options) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
+	loaded, err := loadedRules(rules.FS, current, versions)
+	if err != nil {
+		return nil, err
+	}
 	limiter := newIPLimiter()
-	s := &Server{options: o, versions: versions, mux: http.NewServeMux(), backends: o.Networks, limiter: limiter}
+	s := &Server{options: o, versions: versions, rules: loaded, mux: http.NewServeMux(), backends: o.Networks, limiter: limiter}
 	s.mux.HandleFunc("GET /v1/health", s.health)
 	s.mux.HandleFunc("GET /v1/contracts", s.contracts)
 	s.mux.HandleFunc("GET /contracts", s.contracts)
@@ -121,6 +126,7 @@ func New(o Options) (*Server, error) {
 	s.mux.HandleFunc("GET /v1/seps", s.seps)
 	s.mux.HandleFunc("GET /v1/stats", s.stats)
 	s.mux.HandleFunc("GET /v1/stats/toolchains", s.toolchains)
+	s.mux.HandleFunc("GET /v1/rules", s.rulesets)
 	s.mux.HandleFunc("GET /v1/events/upgrades", s.upgradesSSE)
 	s.mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
 		writeError(w, http.StatusNotFound, "not_found", "endpoint not found")

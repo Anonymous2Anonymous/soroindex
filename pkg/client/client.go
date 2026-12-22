@@ -539,6 +539,19 @@ func (c *Client) GetToolchains(ctx context.Context) (*ToolchainStats, error) {
 	return &stats, nil
 }
 
+// --- /v1/rules ---
+
+// GetRules returns the rule files the server loaded, so a caller can record
+// exactly which rules (version and SHA-256 of the file) produced the inferred
+// results it reads.
+func (c *Client) GetRules(ctx context.Context) (*Rules, error) {
+	var rules Rules
+	if err := c.doRequest(ctx, "GET", "/v1/rules", nil, &rules); err != nil {
+		return nil, err
+	}
+	return &rules, nil
+}
+
 // --- /v1/health ---
 
 // GetHealth returns the health check response.

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://soroban-cii.github.io/soroindex/latest/schemas/rules.schema.json",
+  "title": "Rules",
+  "description": "soroindex API response: GET /v1/rules. Generated alongside docs/openapi.yaml components.schemas.Rules and checked against it, and against every golden snapshot and fuzzed response, by go test.",
+  "type": "object",
+  "required": [
+    "rules"
+  ],
+  "properties": {
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RulesetInfo"
+      }
+    }
+  },
+  "$defs": {
+    "RulesetInfo": {
+      "type": "object",
+      "required": [
+        "sep",
+        "ruleset_version",
+        "source",
+        "sha256",
+        "required_functions",
+        "optional_functions",
+        "history_versions"
+      ],
+      "properties": {
+        "sep": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999999
+        },
+        "ruleset_version": {
+          "type": "string",
+          "description": "The version inferred results report for this SEP",
+          "pattern": "^sep[0-9]{1,6}-v[0-9]+\\.[0-9]+\\.[0-9]+(-r[0-9]+)?$"
+        },
+        "source": {
+          "type": "string",
+          "description": "Where the rules came from, as the rule file states it"
+        },
+        "sha256": {
+          "type": "string",
+          "description": "Lowercase hex SHA-256 of the rule file as loaded",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "required_functions": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "optional_functions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "history_versions": {
+          "type": "array",
+          "description": "Older versions of this SEP shipped in rules/history, newest first; never the current version",
+          "items": {
+            "type": "string",
+            "pattern": "^sep[0-9]{1,6}-v[0-9]+\\.[0-9]+\\.[0-9]+(-r[0-9]+)?$"
+          }
+        }
+      }
+    }
+  }
+}

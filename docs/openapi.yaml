@@ -243,6 +243,32 @@ paths:
         "500":
           $ref: "#/components/responses/Internal"
 
+  /v1/rules:
+    get:
+      operationId: getRules
+      summary: The rule files this server loaded and matches against
+      description: |
+        One entry per rule file in SEP order: the `ruleset_version` that inferred results
+        name, where the rules came from, the SHA-256 of the file's bytes (the value sync
+        stores with every match), how many required and optional functions it lists, and
+        the older versions of the SEP shipped with it, newest first. The list is fixed
+        when the server starts. Takes only `network`.
+      parameters:
+        - $ref: "#/components/parameters/network"
+      responses:
+        "200":
+          description: Loaded rule files
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rules"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/Internal"
+
   /v1/health:
     get:
       operationId: getHealth
@@ -1022,6 +1048,40 @@ components:
           type: number
         sep41_match_pct_by_contract:
           type: number
+
+    Rules:
+      type: object
+      required: [rules]
+      properties:
+        rules:
+          type: array
+          items:
+            $ref: "#/components/schemas/RulesetInfo"
+
+    RulesetInfo:
+      type: object
+      required: [sep, ruleset_version, source, sha256, required_functions, optional_functions, history_versions]
+      properties:
+        sep:
+          type: integer
+        ruleset_version:
+          type: string
+          description: The version inferred results report for this SEP
+        source:
+          type: string
+          description: Where the rules came from, as the rule file states it
+        sha256:
+          type: string
+          description: Lowercase hex SHA-256 of the rule file as loaded
+        required_functions:
+          type: integer
+        optional_functions:
+          type: integer
+        history_versions:
+          type: array
+          description: Older versions of this SEP shipped in rules/history, newest first; never the current version
+          items:
+            type: string
 
     Health:
       type: object

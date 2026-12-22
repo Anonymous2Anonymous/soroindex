@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Add `GET /v1/rules`: every rule file the server loaded, with its SEP,
+  `ruleset_version`, source, the SHA-256 of the file (the value stored in
+  `interface_matches.rule_file_sha256`), required and optional function
+  counts, and the history versions shipped with it. Published as
+  `docs/schemas/rules.schema.json`, in OpenAPI and `docs/api.md`, and in
+  `pkg/client` as `GetRules` (#271).
 - Filter `GET /v1/events/upgrades` with `contract` (up to 100 contract IDs)
   and `sep` (SEP numbers whose declared or inferred status the upgrade
   changes). Filters are validated before the stream starts and apply to a
