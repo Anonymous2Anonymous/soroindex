@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -260,7 +261,11 @@ func fuzzFixture(tb testing.TB) *Server {
 	}
 	tb.Cleanup(func() { _ = ro.Close() })
 
-	s, err := New(Options{Store: ro, Network: "testnet", RPC: tip{sequence: 100}})
+	// The adoption history comes from the fixture report. The committed
+	// report's method text is English prose, which the leak check would read
+	// as SQL ("scanned from its start"); TestStatsHistoryDefaultsToTheEmbeddedReport
+	// checks the committed report against the schema instead.
+	s, err := New(Options{Store: ro, Network: "testnet", RPC: tip{sequence: 100}, ReportFS: os.DirFS("testdata/report")})
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -364,6 +369,7 @@ func FuzzRouter(f *testing.F) {
 		{"GET", "/v1/seps", "", "", ""},
 		{"GET", "/v1/stats", "network=testnet", "", ""},
 		{"GET", "/v1/stats/toolchains", "", "", ""},
+		{"GET", "/v1/stats/history", "", "If-None-Match", "*"},
 		{"GET", "/v1/health", "", "", ""},
 		{"OPTIONS", "/v1/contracts", "", "Access-Control-Request-Method", "GET"},
 		{"POST", "/v1/contracts", "", "Content-Type", "application/json"},
@@ -495,6 +501,8 @@ func routeSchema(pattern, body string) string {
 		return "stats"
 	case "GET /v1/stats/toolchains":
 		return "toolchain-stats"
+	case "GET /v1/stats/history":
+		return "stats-history"
 	case "GET /v1/health":
 		return "health"
 	}

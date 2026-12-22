@@ -1,0 +1,146 @@
+{
+  "network": "testnet",
+  "points": [
+    {
+      "generated_at": "2026-10-01T00:00:00Z",
+      "latest_ledger": 5000000,
+      "method": "Fixture sample: 20 strata over the retention window.",
+      "parser_version": "1",
+      "ruleset_versions": [
+        "sep41-v0.5.2"
+      ],
+      "declares_any_by_hash": {
+        "n": 0,
+        "of": 400,
+        "pct": 0
+      },
+      "declares_any_by_contract": {
+        "n": 0,
+        "of": 1500,
+        "pct": 0
+      },
+      "per_sep": [
+        {
+          "sep": 41,
+          "declared": {
+            "hashes": 0,
+            "contracts": 0
+          },
+          "inferred": {
+            "hashes": 6,
+            "contracts": 25
+          }
+        }
+      ]
+    },
+    {
+      "generated_at": "2026-11-01T00:00:00Z",
+      "latest_ledger": 5400000,
+      "method": "Fixture sample: 20 strata over the retention window.",
+      "parser_version": "1",
+      "ruleset_versions": [
+        "sep40-v0.1.0",
+        "sep41-v0.5.2",
+        "sep50-v0.2.0"
+      ],
+      "declares_any_by_hash": {
+        "n": 2,
+        "of": 500,
+        "pct": 0.4
+      },
+      "declares_any_by_contract": {
+        "n": 5,
+        "of": 2000,
+        "pct": 0.25
+      },
+      "per_sep": [
+        {
+          "sep": 40,
+          "declared": {
+            "hashes": 0,
+            "contracts": 0
+          },
+          "inferred": {
+            "hashes": 0,
+            "contracts": 0
+          }
+        },
+        {
+          "sep": 41,
+          "declared": {
+            "hashes": 2,
+            "contracts": 5
+          },
+          "inferred": {
+            "hashes": 8,
+            "contracts": 30
+          }
+        },
+        {
+          "sep": 50,
+          "declared": {
+            "hashes": 1,
+            "contracts": 1
+          },
+          "inferred": {
+            "hashes": 0,
+            "contracts": 0
+          }
+        },
+        {
+          "sep": 56,
+          "declared": {
+            "hashes": 1,
+            "contracts": 2
+          }
+        }
+      ]
+    },
+    {
+      "generated_at": "2026-12-01T00:00:00Z",
+      "latest_ledger": 5800000,
+      "method": "Fixture sample: 40 strata over the retention window.",
+      "parser_version": "2",
+      "ruleset_versions": [
+        "sep40-v0.1.0",
+        "sep41-v0.5.2",
+        "sep50-v0.2.0",
+        "sep56-v0.1.2-r1"
+      ],
+      "declares_any_by_hash": {
+        "n": 3,
+        "of": 600,
+        "pct": 0.5
+      },
+      "declares_any_by_contract": {
+        "n": 6,
+        "of": 2400,
+        "pct": 0.25
+      },
+      "per_sep": [
+        {
+          "sep": 41,
+          "declared": {
+            "hashes": 3,
+            "contracts": 6
+          },
+          "inferred": {
+            "hashes": 9,
+            "contracts": 33
+          }
+        },
+        {
+          "sep": 56,
+          "declared": {
+            "hashes": 1,
+            "contracts": 2
+          },
+          "inferred": {
+            "hashes": 1,
+            "contracts": 2
+          }
+        }
+      ]
+    }
+  ]
+}

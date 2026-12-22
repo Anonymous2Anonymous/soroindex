@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"net/url"
@@ -16,6 +17,7 @@ import (
 	"github.com/Soroban-CII/soroindex/internal/match"
 	"github.com/Soroban-CII/soroindex/internal/rpc"
 	"github.com/Soroban-CII/soroindex/internal/store"
+	"github.com/Soroban-CII/soroindex/report"
 	"github.com/Soroban-CII/soroindex/rules"
 )
 
@@ -46,6 +48,10 @@ type Options struct {
 	Metrics bool
 	// Logger receives one access line per request; nil uses slog.Default.
 	Logger *slog.Logger
+	// ReportFS is the Phase 0 report directory GET /v1/stats/history reads
+	// (phase0.ReadHistory). nil uses report.FS, the report committed with
+	// this build, so the history a server reports is the one it shipped.
+	ReportFS fs.FS
 }
 
 // Server is an HTTP handler with bounded request contexts.
@@ -92,6 +98,9 @@ func New(o Options) (*Server, error) {
 			return nil, err
 		}
 	}
+	if o.ReportFS == nil {
+		o.ReportFS = report.FS
+	}
 	if o.Rulesets == nil {
 		o.Rulesets = map[int]string{}
 		loaded, err := match.LoadRules(rules.FS)
@@ -121,6 +130,7 @@ func New(o Options) (*Server, error) {
 	s.mux.HandleFunc("GET /v1/seps", s.seps)
 	s.mux.HandleFunc("GET /v1/stats", s.stats)
 	s.mux.HandleFunc("GET /v1/stats/toolchains", s.toolchains)
+	s.mux.HandleFunc("GET /v1/stats/history", s.statsHistory)
 	s.mux.HandleFunc("GET /v1/events/upgrades", s.upgradesSSE)
 	s.mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
 		writeError(w, http.StatusNotFound, "not_found", "endpoint not found")

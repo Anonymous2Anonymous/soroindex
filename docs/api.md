@@ -103,8 +103,9 @@ malformed value gets a normal `200`. A CSV listing has a tag of its own, derived
 from the JSON tag and the CSV media type, so a JSON tag never revalidates a CSV
 body or the reverse.
 
-Error responses carry no `ETag`. `/v1/health` (it reports the live RPC tip) and
-`/v1/events/upgrades` (a stream) are not tagged.
+Error responses carry no `ETag`. `/v1/health` (it reports the live RPC tip),
+`/v1/events/upgrades` (a stream) and `/v1/stats/history` (it serves report data
+built into the binary, which the index position does not track) are not tagged.
 
 Captured from the test fixture server (`/v1/seps`, last ledger 100), not from
 testnet:
@@ -242,6 +243,30 @@ The `wasm_ref` detail carries `{owner, tag}`. Unresolved references have a null
 Wasm hash and no fabricated claims. Archival preserves details and history while
 excluding the contract from live lists and counts.
 
+## Adoption history
+
+`GET /v1/stats/history` serves the adoption trend that `sep47idx phase0` recorded
+for the network: each run's declaration rates by hash and by contract, and each
+SEP's declared and inferred counts. It does not read the index.
+
+- **Source.** The runs come from the Phase 0 report committed with the server's
+  build and embedded in the binary: `report/<network>-trend.json`, or
+  `report/<network>-summary.json` as a single run when the trend file has not been
+  written yet. `source` names the file. When the report has neither, the response
+  is `200` with `"source": null` and an empty `series`. A server picks up new runs
+  when it is rebuilt.
+- **One series per method.** Every point keeps the method, parser version and
+  ruleset versions it was measured with. Runs with different methods go in
+  different series, in the order each method first ran, with runs oldest first, so
+  a chart never draws one line across a change of method. `ADOPTION.md` splits its
+  trend tables the same way (`phase0.TrendSeries`).
+- **Not measured is null.** A SEP's `inferred` is null when that run loaded no rule
+  file for the SEP, so "not measured" never reads as zero.
+- **No `ETag`.** A rebuilt server can serve a different history at the same index
+  position, so the response is never tagged and `If-None-Match` always gets a
+  `200`.
+- Only `network` is accepted. Any other parameter returns 400.
+
 <!-- BEGIN API reference: generated from docs/openapi.yaml by `make api-reference`; do not edit by hand -->
 ## Reference
 
@@ -257,6 +282,7 @@ This section is generated from [openapi.yaml](openapi.yaml) (OpenAPI 3.1.0). Edi
 | `GET /v1/seps` | Live contract counts per SEP number and trust tier |
 | `GET /v1/stats` | Stored adoption numbers, anomalies, and sync state |
 | `GET /v1/stats/toolchains` | Toolchain versions of the measured code, with declaration and SEP-41 match rates |
+| `GET /v1/stats/history` | Adoption trend recorded by phase0, one series per census method |
 | `GET /v1/health` | Network, last indexed ledger, fresh RPC tip, and sync lag |
 | `GET /v1/events/upgrades` | Server-Sent Events stream of contract version upgrades |
 
@@ -446,6 +472,30 @@ unique Wasm hashes and live contracts side by side. Takes only `network`.
 | Status | Meaning | Body |
 | --- | --- | --- |
 | 200 | Toolchain distribution | `ToolchainStats` |
+| 400 | Invalid parameter or cursor | `Error` |
+| 429 | `serve --rate-limit` is set and this client IP used its per-minute budget | `Error`; header `Retry-After` |
+| 500 | Internal server error | `Error` |
+
+### `GET /v1/stats/history`
+
+Adoption trend recorded by phase0, one series per census method.
+
+Serves the adoption trend `sep47idx phase0` recorded for the network: each run's
+declaration rates and per-SEP declared and inferred counts, with the method, parser
+version and ruleset versions it was measured with. Runs with different methods are in
+different series, so they are never compared in one table. The points come from the
+Phase 0 report committed with the server's build: `report/<network>-trend.json`, or
+`report/<network>-summary.json` as a single point when no run has written the trend file yet.
+`source` names the file. It does not read the index. The response has no `ETag`,
+because a new build can change it at the same index position. Takes only `network`.
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `network` | query | string: `mainnet`, `testnet` | no | `mainnet` or `testnet`. Required, exactly once, when the server was started with more than one database; a single-network server also accepts its own name. |
+
+| Status | Meaning | Body |
+| --- | --- | --- |
+| 200 | Adoption history; `series` is empty and `source` null when the report holds no run for the network | `StatsHistory` |
 | 400 | Invalid parameter or cursor | `Error` |
 | 429 | `serve --rate-limit` is set and this client IP used its per-minute budget | `Error`; header `Retry-After` |
 | 500 | Internal server error | `Error` |
@@ -822,6 +872,67 @@ One issuing account and its number of live SACs, one per asset code
 | `declaring_pct_by_contract` | number | yes |  |
 | `sep41_match_pct_by_hash` | number | yes |  |
 | `sep41_match_pct_by_contract` | number | yes |  |
+
+#### `StatsHistory`
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `network` | string | yes |  |
+| `source` | string or null | yes | Report file the points were read from, for example report/testnet-trend.json; null when the report holds no run for the network |
+| `series` | array of `TrendSeries` | yes | One series per census method, in the order each method first ran |
+
+#### `TrendSeries`
+
+The runs that used one method, oldest first
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `method` | string | yes |  |
+| `points` | array of `TrendPoint` | yes |  |
+
+#### `TrendPoint`
+
+One phase0 run, with the method, parser and ruleset versions it was measured with
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `generated_at` | string (date-time) | yes | UTC RFC 3339 time of the run |
+| `latest_ledger` | integer (int64) | yes | Latest ledger when the run read the network |
+| `method` | string | yes |  |
+| `parser_version` | string | yes |  |
+| `ruleset_versions` | array of string | yes |  |
+| `declares_any_by_hash` | `TrendRate` | yes | n of the measured population declare a SEP; pct is 100 n / of |
+| `declares_any_by_contract` | `TrendRate` | yes | n of the measured population declare a SEP; pct is 100 n / of |
+| `per_sep` | array of `TrendSEP` | yes |  |
+
+#### `TrendRate`
+
+n of the measured population declare a SEP; pct is 100 n / of
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `n` | integer | yes |  |
+| `of` | integer | yes |  |
+| `pct` | number | yes |  |
+
+#### `TrendSEP`
+
+One SEP's counts at one run
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `sep` | integer | yes |  |
+| `declared` | `TrendCount` | yes | Wasm hashes and contracts |
+| `inferred` | `TrendCount` or null | yes | null when the run loaded no rule file for the SEP, so "not measured" never reads as zero |
+
+#### `TrendCount`
+
+Wasm hashes and contracts
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `hashes` | integer | yes |  |
+| `contracts` | integer | yes |  |
 
 #### `Health`
 

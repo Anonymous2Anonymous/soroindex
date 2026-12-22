@@ -309,6 +309,35 @@ paths:
         "500":
           $ref: "#/components/responses/Internal"
 
+  /v1/stats/history:
+    get:
+      operationId: getStatsHistory
+      summary: Adoption trend recorded by phase0, one series per census method
+      description: |
+        Serves the adoption trend `sep47idx phase0` recorded for the network: each run's
+        declaration rates and per-SEP declared and inferred counts, with the method, parser
+        version and ruleset versions it was measured with. Runs with different methods are in
+        different series, so they are never compared in one table. The points come from the
+        Phase 0 report committed with the server's build: `report/<network>-trend.json`, or
+        `report/<network>-summary.json` as a single point when no run has written the trend file yet.
+        `source` names the file. It does not read the index. The response has no `ETag`,
+        because a new build can change it at the same index position. Takes only `network`.
+      parameters:
+        - $ref: "#/components/parameters/network"
+      responses:
+        "200":
+          description: Adoption history; `series` is empty and `source` null when the report holds no run for the network
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsHistory"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/Internal"
+
   /v1/health:
     get:
       operationId: getHealth
@@ -1127,6 +1156,100 @@ components:
           type: number
         sep41_match_pct_by_contract:
           type: number
+
+    StatsHistory:
+      type: object
+      required: [network, source, series]
+      properties:
+        network:
+          type: string
+        source:
+          type: ["string", "null"]
+          description: Report file the points were read from, for example report/testnet-trend.json; null when the report holds no run for the network
+        series:
+          type: array
+          description: One series per census method, in the order each method first ran
+          items:
+            $ref: "#/components/schemas/TrendSeries"
+
+    TrendSeries:
+      type: object
+      description: The runs that used one method, oldest first
+      required: [method, points]
+      properties:
+        method:
+          type: string
+        points:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendPoint"
+
+    TrendPoint:
+      type: object
+      description: One phase0 run, with the method, parser and ruleset versions it was measured with
+      required: [generated_at, latest_ledger, method, parser_version, ruleset_versions, declares_any_by_hash, declares_any_by_contract, per_sep]
+      properties:
+        generated_at:
+          type: string
+          format: date-time
+          description: UTC RFC 3339 time of the run
+        latest_ledger:
+          type: integer
+          format: int64
+          description: Latest ledger when the run read the network
+        method:
+          type: string
+        parser_version:
+          type: string
+        ruleset_versions:
+          type: array
+          items:
+            type: string
+        declares_any_by_hash:
+          $ref: "#/components/schemas/TrendRate"
+        declares_any_by_contract:
+          $ref: "#/components/schemas/TrendRate"
+        per_sep:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendSEP"
+
+    TrendRate:
+      type: object
+      description: n of the measured population declare a SEP; pct is 100 n / of
+      required: [n, of, pct]
+      properties:
+        n:
+          type: integer
+        of:
+          type: integer
+        pct:
+          type: number
+
+    TrendSEP:
+      type: object
+      description: One SEP's counts at one run
+      required: [sep, declared, inferred]
+      properties:
+        sep:
+          type: integer
+        declared:
+          $ref: "#/components/schemas/TrendCount"
+        inferred:
+          oneOf:
+            - $ref: "#/components/schemas/TrendCount"
+            - type: "null"
+          description: null when the run loaded no rule file for the SEP, so "not measured" never reads as zero
+
+    TrendCount:
+      type: object
+      description: Wasm hashes and contracts
+      required: [hashes, contracts]
+      properties:
+        hashes:
+          type: integer
+        contracts:
+          type: integer
 
     Health:
       type: object

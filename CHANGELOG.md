@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Add `GET /v1/stats/history`: the adoption trend that `phase0` recorded for the
+  network, from the report committed with the build (`report/<network>-trend.json`,
+  or the summary as a single run). Each run keeps its method, parser version and
+  ruleset versions, and runs with different methods are in separate series. A
+  SEP's `inferred` is null when the run loaded no rule file for it. The response
+  has no `ETag`, and takes no parameter but `network` (#274).
 - Add `matched_version` to `GET /v1/contracts` and `--matched-version` to
   `query`: on the inferred tier, keep contracts whose newest implemented version of
   a SEP is the one given, so `implements=41&matched_version=sep41-v0.5.2` finds the
