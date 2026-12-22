@@ -283,6 +283,7 @@ This section is generated from [openapi.yaml](openapi.yaml) (OpenAPI 3.1.0). Edi
 | `GET /v1/stats` | Stored adoption numbers, anomalies, and sync state |
 | `GET /v1/stats/toolchains` | Toolchain versions of the measured code, with declaration and SEP-41 match rates |
 | `GET /v1/stats/history` | Adoption trend recorded by phase0, one series per census method |
+| `GET /v1/rules` | The rule files this server loaded and matches against |
 | `GET /v1/health` | Network, last indexed ledger, fresh RPC tip, and sync lag |
 | `GET /v1/events/upgrades` | Server-Sent Events stream of contract version upgrades |
 
@@ -488,6 +489,15 @@ Phase 0 report committed with the server's build: `report/<network>-trend.json`,
 `report/<network>-summary.json` as a single point when no run has written the trend file yet.
 `source` names the file. It does not read the index. The response has no `ETag`,
 because a new build can change it at the same index position. Takes only `network`.
+### `GET /v1/rules`
+
+The rule files this server loaded and matches against.
+
+One entry per rule file in SEP order: the `ruleset_version` that inferred results
+name, where the rules came from, the SHA-256 of the file's bytes (the value sync
+stores with every match), how many required and optional functions it lists, and
+the older versions of the SEP shipped with it, newest first. The list is fixed
+when the server starts. Takes only `network`.
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
@@ -496,6 +506,7 @@ because a new build can change it at the same index position. Takes only `networ
 | Status | Meaning | Body |
 | --- | --- | --- |
 | 200 | Adoption history; `series` is empty and `source` null when the report holds no run for the network | `StatsHistory` |
+| 200 | Loaded rule files | `Rules` |
 | 400 | Invalid parameter or cursor | `Error` |
 | 429 | `serve --rate-limit` is set and this client IP used its per-minute budget | `Error`; header `Retry-After` |
 | 500 | Internal server error | `Error` |
@@ -526,11 +537,17 @@ Server-Sent Events stream of contract version upgrades.
 
 Each event has `id` set to its ledger and `data` set to a `VersionChange` as JSON.
 Resume with `since` or the `Last-Event-ID` header; the header takes precedence.
+`contract` and `sep` narrow the stream and combine with AND. They are validated
+before the stream starts, like every other query parameter, and apply to a
+resumed stream exactly as to a new one. Events of one ledger are never split
+across reads, so resuming after the last `id` received loses nothing.
 Connection limits and idle timeouts follow the server's settings.
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `since` | query | integer; 0 to 4294967295 | no | Replay upgrades from after this ledger |
+| `contract` | query | string | no | Comma-separated contract IDs (full C… strkeys), at most 100; only upgrades of these contracts. |
+| `sep` | query | string; example `41` | no | Comma-separated SEP numbers; only upgrades that change, for at least one of them, whether the code declares the SEP or the code's inferred status under the server's loaded ruleset. A contract's first version counts as a change from no code. |
 | `Last-Event-ID` | header | string | no | The last event `id` received; resumes after that ledger and takes precedence over `since` |
 | `network` | query | string: `mainnet`, `testnet` | no | `mainnet` or `testnet`. Required, exactly once, when the server was started with more than one database; a single-network server also accepts its own name. |
 
@@ -918,6 +935,13 @@ n of the measured population declare a SEP; pct is 100 n / of
 #### `TrendSEP`
 
 One SEP's counts at one run
+#### `Rules`
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `rules` | array of `RulesetInfo` | yes |  |
+
+#### `RulesetInfo`
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -933,6 +957,12 @@ Wasm hashes and contracts
 | --- | --- | --- | --- |
 | `hashes` | integer | yes |  |
 | `contracts` | integer | yes |  |
+| `ruleset_version` | string | yes | The version inferred results report for this SEP |
+| `source` | string | yes | Where the rules came from, as the rule file states it |
+| `sha256` | string | yes | Lowercase hex SHA-256 of the rule file as loaded |
+| `required_functions` | integer | yes |  |
+| `optional_functions` | integer | yes |  |
+| `history_versions` | array of string | yes | Older versions of this SEP shipped in rules/history, newest first; never the current version |
 
 #### `Health`
 
@@ -2774,6 +2804,58 @@ GET /v1/stats/toolchains
   "sep41_ruleset_version": "sep41-v0.5.2",
   "parser_version": "1",
   "as_of_ledger": 5062910
+}
+```
+
+### Loaded rule files
+
+```text
+GET /v1/rules
+```
+
+```json
+{
+  "rules": [
+    {
+      "sep": 40,
+      "ruleset_version": "sep40-v0.1.0",
+      "source": "stellar/stellar-protocol ecosystem/sep-0040.md, Draft v0.1.0; diffed against live text on 2026-11-21",
+      "sha256": "f326d0ab501981b419506d54bfb27719633803190b2d8a919790469e52c6ac72",
+      "required_functions": 7,
+      "optional_functions": 0,
+      "history_versions": []
+    },
+    {
+      "sep": 41,
+      "ruleset_version": "sep41-v0.5.2",
+      "source": "stellar/stellar-protocol ecosystem/sep-0041.md, Version 0.5.2, Updated 2026-08-24; diffed against live text (commit 4db3e802b2) on 2026-10-07",
+      "sha256": "9f42f15ea2e03e6f6e872dd62f719491f5a0abbb089f48dc2a1774eaeeb06305",
+      "required_functions": 10,
+      "optional_functions": 0,
+      "history_versions": [
+        "sep41-v0.3.0",
+        "sep41-v0.1.0"
+      ]
+    },
+    {
+      "sep": 50,
+      "ruleset_version": "sep50-v0.2.0",
+      "source": "stellar/stellar-protocol ecosystem/sep-0050.md, Version 0.2.0, Updated 2026-12-11, commit 347763fe47; events quoted from its Events section, functions unchanged since Version 0.1.0; diffed against live text on 2026-12-20",
+      "sha256": "149cf9c49010f40341deb5e81573cc412e83e9ff422fd2262546e7d4e06d6e25",
+      "required_functions": 11,
+      "optional_functions": 0,
+      "history_versions": []
+    },
+    {
+      "sep": 56,
+      "ruleset_version": "sep56-v0.1.2-r1",
+      "source": "stellar/stellar-protocol ecosystem/sep-0056.md, Version 0.1.2, Updated 2026-11-16, commit 23d0cd3daa; events quoted from its Events section (r1 adds them); diffed against live text on 2026-12-20",
+      "sha256": "b7198e5f74971e5f74dd8a459027c3948554658cfc44a63e1882e60e9717bdca",
+      "required_functions": 27,
+      "optional_functions": 0,
+      "history_versions": []
+    }
+  ]
 }
 ```
 

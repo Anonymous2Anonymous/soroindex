@@ -167,6 +167,7 @@ var snapshotSchemas = []struct{ prefix, schema string }{
 	{"stats_history", "stats-history"},
 	{"stats", "stats"},
 	{"health", "health"},
+	{"rules", "rules"},
 	{"error_", "error"},
 }
 

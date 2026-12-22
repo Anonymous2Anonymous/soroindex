@@ -31,6 +31,31 @@
   default: no `Accept`, `*/*` or a tie gets JSON, and bulk lookups and errors are
   always JSON. Listings carry `Vary: Accept`, and a CSV response has its own
   `ETag` (#277).
+- Per-network metrics and rate limits for multi-network `serve`. Both HTTP
+  metrics and the access log carry a `network` label: a served network's
+  name, or `none` for requests answered before one was chosen.
+  `--network-rate-limit mainnet=60,testnet=600` (also
+  `SEP47IDX_NETWORK_RATE_LIMIT` and the `network-rate-limit` config-file key)
+  overrides `--rate-limit` per network. Each network keeps its own per-IP
+  window, and the `RateLimit-*` headers report the answering network's limit
+  (#270).
+- Add `GET /v1/rules`: every rule file the server loaded, with its SEP,
+  `ruleset_version`, source, the SHA-256 of the file (the value stored in
+  `interface_matches.rule_file_sha256`), required and optional function
+  counts, and the history versions shipped with it. Published as
+  `docs/schemas/rules.schema.json`, in OpenAPI and `docs/api.md`, and in
+  `pkg/client` as `GetRules` (#271).
+- Filter `GET /v1/events/upgrades` with `contract` (up to 100 contract IDs)
+  and `sep` (SEP numbers whose declared or inferred status the upgrade
+  changes). Filters are validated before the stream starts and apply to a
+  stream resumed with `Last-Event-ID`. A page of events no longer ends partway
+  through a ledger, so resuming after the last `id` never skips the rest of
+  that ledger. `pkg/client` gains `UpgradesStreamFiltered` (#273).
+- `serve` from a read-only data directory is now tested: with sync running, a
+  reader with no write access follows every batch. With no writer and no
+  `-wal` file it fails with `wal_unavailable` (`store.ErrReadOnlyNoWAL`),
+  which `--wait-for-db` retries. The systemd serve unit uses `ReadOnlyPaths=`
+  (#272).
 - Add `TestSyncSurvivesSIGKILL` (build tag `killresume`, `make kill-resume`),
   run nightly by the `integration` workflow. It builds `sep47idx` and
   `scripts/fakerpc`, kills `sync` with SIGKILL at 50 or more random moments

@@ -145,6 +145,42 @@ func TestWithLastEventIDTakesPrecedenceOverSince(t *testing.T) {
 	}
 }
 
+func TestUpgradesStreamFilteredSendsFilters(t *testing.T) {
+	rc, srv := newRecorder(t, func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/event-stream")
+		_, _ = w.Write([]byte("id: 30\ndata: {\"contract_id\":\"C1\",\"ledger\":30}\n\n"))
+	})
+	c := NewClient(srv.URL, WithLastEventID("25"))
+	var got []VersionChange
+	err := c.UpgradesStreamFiltered(context.Background(), 0, UpgradeFilter{Contracts: []string{"CA", "CB"}, SEPs: []int{41, 46}}, func(v VersionChange) error {
+		got = append(got, v)
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := rc.last(t)
+	q := req.URL.Query()
+	if q.Get("contract") != "CA,CB" || q.Get("sep") != "41,46" {
+		t.Fatalf("query = %q, want contract=CA,CB and sep=41,46", req.URL.RawQuery)
+	}
+	if h := req.Header.Get("Last-Event-ID"); h != "25" {
+		t.Fatalf("Last-Event-ID = %q: a resumed stream must keep its filters and its position", h)
+	}
+	if len(got) != 1 || got[0].Ledger != 30 {
+		t.Fatalf("events = %+v", got)
+	}
+
+	// The zero filter adds no parameters.
+	c = NewClient(srv.URL)
+	if err := c.UpgradesStreamFiltered(context.Background(), 0, UpgradeFilter{}, func(VersionChange) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if raw := rc.last(t).URL.RawQuery; raw != "" {
+		t.Fatalf("zero filter sent query %q", raw)
+	}
+}
+
 func TestUpgradesStreamErrors(t *testing.T) {
 	t.Run("API error shape", func(t *testing.T) {
 		_, srv := newRecorder(t, func(w http.ResponseWriter, _ *http.Request) {
