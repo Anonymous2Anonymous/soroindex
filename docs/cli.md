@@ -719,6 +719,11 @@ JSON, and prints both in text output. The lowest ledger is `null` when the queue
 is empty or any queued entry has no recorded ledger; seeded fetch failures
 also have no originating ledger. `/v1/stats` returns the same fields.
 
+The JSON also carries `sac`, the breakdown of live Stellar Asset Contracts by
+asset that `GET /v1/stats` serves (see
+[Stellar Asset Contracts](api.md#stellar-asset-contracts)). The captures below
+were recorded before that field was added, so they do not show it.
+
 ```text
 $ /workspace/scratch/stage-g/sep47idx stats --db /workspace/scratch/stage-g/testnet.db
 testnet: last indexed ledger 5097816; 200 stored contracts, 9 archived

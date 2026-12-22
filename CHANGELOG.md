@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Add `sac_asset` to `GET /v1/contracts`: `native` or `CODE:ISSUER` lists the
+  Stellar Asset Contracts for one asset. The value is validated (code of 1 to 12
+  ASCII letters and digits, issuer a G... account strkey) before any query. An
+  omitted `tier` becomes `protocol`, and any other tier is a 400. `GET /v1/stats`
+  gains `sac`: live SACs split into `native`, `issued` and `unknown`, which add up
+  to `adoption.LiveSAC`, and the ten issuers with the most live SACs (#275).
 - Serve contract listings as CSV. `GET /v1/contracts` (and `/contracts`) and the
   contract listing of `GET /v1/wasm/{hash}` answer an `Accept` header that
   prefers `text/csv` with RFC 4180 CSV (CRLF line ends, a header row) in the

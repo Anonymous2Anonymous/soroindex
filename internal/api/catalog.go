@@ -11,7 +11,7 @@ import (
 )
 
 func (s *Server) contracts(w http.ResponseWriter, r *http.Request) {
-	q, err := parseQuery(r, "ids", "implements", "implements_any", "tier", "kind", "archived", "exec_ref_owner", "limit", "cursor", "expiring_before")
+	q, err := parseQuery(r, "ids", "implements", "implements_any", "tier", "kind", "archived", "exec_ref_owner", "limit", "cursor", "expiring_before", "sac_asset")
 	if detailError(w, err) {
 		return
 	}
@@ -52,6 +52,19 @@ func (s *Server) contracts(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// sac_asset is checked here, before any query, so that a malformed
+	// asset and a tier that holds no SACs each get their own message.
+	sacAsset := q.Get("sac_asset")
+	if sacAsset != "" {
+		if _, err := store.ParseSACAsset(sacAsset); err != nil {
+			writeError(w, 400, "bad_request", "sac_asset must be native or CODE:ISSUER")
+			return
+		}
+		if tier := q.Get("tier"); tier != "" && tier != "protocol" {
+			writeError(w, 400, "bad_request", "sac_asset applies to tier=protocol only")
+			return
+		}
+	}
 	limit := 50
 	if _, ok := q["limit"]; ok {
 		limit, err = strconv.Atoi(q.Get("limit"))
@@ -71,7 +84,7 @@ func (s *Server) contracts(w http.ResponseWriter, r *http.Request) {
 		expiringBefore = &v
 	}
 	b := backendFrom(r.Context())
-	result, err := b.Store.Contracts(r.Context(), store.Filter{Implements: all, ImplementsAny: anySEPs, Tier: q.Get("tier"), Kind: q.Get("kind"), Archived: archived, ExecRefOwner: execRefOwner, Limit: limit, Cursor: q.Get("cursor"), Rulesets: s.options.Rulesets, ExpiringBefore: expiringBefore})
+	result, err := b.Store.Contracts(r.Context(), store.Filter{Implements: all, ImplementsAny: anySEPs, Tier: q.Get("tier"), Kind: q.Get("kind"), Archived: archived, ExecRefOwner: execRefOwner, Limit: limit, Cursor: q.Get("cursor"), Rulesets: s.options.Rulesets, ExpiringBefore: expiringBefore, SACAsset: sacAsset})
 	if errors.Is(err, store.ErrBadQuery) {
 		if errors.Is(err, store.ErrStaleCursor) || errors.Is(err, store.ErrInvalidCursor) {
 			detailError(w, err)

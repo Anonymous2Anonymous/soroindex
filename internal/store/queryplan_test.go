@@ -254,6 +254,14 @@ var planCases = []planCase{
 		queries: []planQuery{{match: catalogQuery, indexes: []string{idxContractsPK}}},
 	},
 	{
+		name: "catalog protocol sac_asset=native",
+		run: func(ctx context.Context, s *Store, _ fixtureInfo) error {
+			_, err := s.Contracts(ctx, Filter{SACAsset: "native", Limit: 50})
+			return err
+		},
+		queries: []planQuery{{match: catalogQuery, indexes: []string{idxContractsPK}}},
+	},
+	{
 		name: "contract detail",
 		run: func(ctx context.Context, s *Store, in fixtureInfo) error {
 			_, err := s.Contract(ctx, in.SEP41Contract, "testnet", fixtureRulesets)
@@ -321,6 +329,9 @@ var planCases = []planCase{
 			{match: `^SELECT count\(\*\) FROM ` + measured + ` m JOIN interface_matches`, indexes: []string{"idx_matches_sep", "idx_contracts_hash", idxWasmPK, idxClaimsPK}},
 			{match: `^SELECT count\(DISTINCT m\.h\) FROM ` + measured + ` m JOIN interface_matches`, indexes: []string{"idx_matches_sep", "idx_contracts_hash", idxWasmPK, idxClaimsPK}},
 			{match: `^SELECT im\.status, count\(\*\), count\(DISTINCT m\.h\) FROM`, indexes: []string{"idx_matches_sep", "idx_contracts_hash", idxWasmPK}},
+			// The SAC breakdown reads live SACs the way the counts above do.
+			{match: `^SELECT count\(\*\), COALESCE\(sum\(sac_asset = 'native'\), 0\)`},
+			{match: `^SELECT substr\(sac_asset, instr\(sac_asset, ':'\) \+ 1\) AS issuer`},
 			{match: `^SELECT COALESCE\(sum\(archived\),0\),count\(\*\) FROM contracts$`},
 			{match: `^SELECT count\(\*\) FROM wasm_fetch_queue$`},
 			{match: `^SELECT CASE`, indexes: []string{"idx_wasm_fetch_queue_first_failed_ledger"}},

@@ -172,6 +172,28 @@ spreadsheet without a script.
 - **Exceptions.** A bulk lookup (`ids`) and every error response stay JSON,
   whatever `Accept` asks for.
 
+## Stellar Asset Contracts
+
+Stellar Asset Contracts (SACs) are in the `protocol` tier only. The index
+records the asset a SAC wraps from the `name` field of the METADATA entry the
+protocol writes into the SAC's instance storage: `native`, or `CODE:ISSUER`.
+
+- **Finding the contract for an asset.** `GET /v1/contracts?sac_asset=native`
+  or `?sac_asset=USDC:G...` lists the SACs for that asset. The value must be
+  `native`, or a code of 1 to 12 ASCII letters and digits, a colon and a G…
+  account strkey. Anything else returns 400 before any query runs. Matching is
+  exact, and asset codes are case-sensitive. An omitted `tier` becomes
+  `protocol`. Any other `tier` returns 400, because no other tier holds SACs.
+  `archived`, `kind`, `limit` and `cursor` combine as usual. An asset with no
+  SAC returns 200 with an empty list.
+- **Breakdown in stats.** `GET /v1/stats` has a `sac` object over live SACs.
+  `native`, `issued` (`CODE:ISSUER`) and `unknown` add up to
+  `adoption.LiveSAC`. `top_issuers` lists the ten issuers with the most live
+  SACs (one SAC per asset code), most first, ties ordered by issuer.
+- **Unknown assets.** A SAC whose asset name the index did not record counts
+  as `unknown` and matches no `sac_asset` value. The index does not guess an
+  asset.
+
 ## Toolchain statistics
 
 `GET /v1/stats/toolchains` buckets the code the index measures by the `rsver`,
@@ -233,11 +255,12 @@ then it is CSV with the columns of `sep47idx query --csv`, and the next page is 
 | --- | --- | --- | --- | --- |
 | `implements` | query | string; example `41` | no | Comma-separated SEP numbers; contract must implement all of them (AND) |
 | `implements_any` | query | string; example `41,46` | no | Comma-separated SEP numbers; contract must implement at least one (OR) |
-| `tier` | query | string: `declared`, `inferred`, `verified`, `protocol`; default `declared` | no | Trust tier to query. Default is `declared`. |
+| `tier` | query | string: `declared`, `inferred`, `verified`, `protocol`; default `declared` | no | Trust tier to query. Default is `declared`, or `protocol` when `sac_asset` is given. |
 | `kind` | query | string: `wasm`, `wasm_ref`, `sac` | no | Filter by executable kind |
 | `archived` | query | string: `true`, `false`; default `false` | no | `true` lists archived contracts only; `false` (the default) lists live contracts only |
 | `exec_ref_owner` | query | string; pattern `^C[A-Z2-7]{55}$` | no | Only contracts whose CAP-85 executable reference is owned by this contract (full C… strkey) |
 | `expiring_before` | query | integer; 0 to 4294967295 | no | Only contracts whose `live_until_ledger` is less than this ledger, that is, archived before it |
+| `sac_asset` | query | string; example `native` | no | Only Stellar Asset Contracts for this asset: `native`, or `CODE:ISSUER` with a 1–12 character code of ASCII letters and digits and a G… account strkey, as the protocol writes it in the SAC's METADATA. Matching is exact and case-sensitive. SACs are only in the `protocol` tier, which an omitted `tier` becomes; any other `tier` is a 400. A SAC whose asset name the index did not record matches no value. |
 | `limit` | query | integer; 1 to 500; default `50` | no | Page size, 1–500. Default 50. |
 | `cursor` | query | string | no | Opaque base64url continuation token from `next_cursor` |
 | `ids` | query | string | no | Comma-separated contract IDs (full C… strkeys) for a bulk lookup, at most 100. One invalid entry fails the request with 400 naming its 1-based position. Duplicates collapse to their first position. |
@@ -260,11 +283,12 @@ Same handler, parameters and responses as `/v1/contracts`, including CSV listing
 | --- | --- | --- | --- | --- |
 | `implements` | query | string; example `41` | no | Comma-separated SEP numbers; contract must implement all of them (AND) |
 | `implements_any` | query | string; example `41,46` | no | Comma-separated SEP numbers; contract must implement at least one (OR) |
-| `tier` | query | string: `declared`, `inferred`, `verified`, `protocol`; default `declared` | no | Trust tier to query. Default is `declared`. |
+| `tier` | query | string: `declared`, `inferred`, `verified`, `protocol`; default `declared` | no | Trust tier to query. Default is `declared`, or `protocol` when `sac_asset` is given. |
 | `kind` | query | string: `wasm`, `wasm_ref`, `sac` | no | Filter by executable kind |
 | `archived` | query | string: `true`, `false`; default `false` | no | `true` lists archived contracts only; `false` (the default) lists live contracts only |
 | `exec_ref_owner` | query | string; pattern `^C[A-Z2-7]{55}$` | no | Only contracts whose CAP-85 executable reference is owned by this contract (full C… strkey) |
 | `expiring_before` | query | integer; 0 to 4294967295 | no | Only contracts whose `live_until_ledger` is less than this ledger, that is, archived before it |
+| `sac_asset` | query | string; example `native` | no | Only Stellar Asset Contracts for this asset: `native`, or `CODE:ISSUER` with a 1–12 character code of ASCII letters and digits and a G… account strkey, as the protocol writes it in the SAC's METADATA. Matching is exact and case-sensitive. SACs are only in the `protocol` tier, which an omitted `tier` becomes; any other `tier` is a 400. A SAC whose asset name the index did not record matches no value. |
 | `limit` | query | integer; 1 to 500; default `50` | no | Page size, 1–500. Default 50. |
 | `cursor` | query | string | no | Opaque base64url continuation token from `next_cursor` |
 | `ids` | query | string | no | Comma-separated contract IDs (full C… strkeys) for a bulk lookup, at most 100. One invalid entry fails the request with 400 naming its 1-based position. Duplicates collapse to their first position. |
@@ -708,12 +732,33 @@ Adoption counters over measured contracts and used Wasm hashes; field names are 
 | `GapContracts` | integer | yes |  |
 | `GapUsedHashes` | integer | yes |  |
 
+#### `SACBreakdown`
+
+Live Stellar Asset Contracts split by the asset each wraps, read from the asset name the protocol writes in each SAC's METADATA; native + issued + unknown equals adoption.LiveSAC
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `native` | integer | yes | Live SACs for the native asset |
+| `issued` | integer | yes | Live SACs for issued assets (CODE:ISSUER) |
+| `unknown` | integer | yes | Live SACs whose asset name the index did not record |
+| `top_issuers` | array of `SACIssuer` | yes | Issuers ranked by live SACs, most first, ties by issuer; at most 10, empty when no issued SAC is live |
+
+#### `SACIssuer`
+
+One issuing account and its number of live SACs, one per asset code
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `issuer` | string | yes | Issuing account (G... strkey), as the SAC's asset name records it |
+| `contracts` | integer | yes |  |
+
 #### `Stats`
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `network` | string | yes |  |
 | `adoption` | `Adoption` | yes | Adoption counters over measured contracts and used Wasm hashes; field names are served as written |
+| `sac` | `SACBreakdown` | yes | Live Stellar Asset Contracts split by the asset each wraps, read from the asset name the protocol writes in each SAC's METADATA; native + issued + unknown equals adoption.LiveSAC |
 | `anomalies` | object of integer | yes | Anomaly token counts keyed by anomaly code |
 | `archived_contracts` | integer | yes |  |
 | `total_contracts` | integer | yes |  |

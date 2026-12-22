@@ -28,6 +28,11 @@ type Filter struct {
 	// ExpiringBefore, when non-nil, restricts results to contracts whose
 	// live_until_ledger is less than this value (i.e. archived before that ledger).
 	ExpiringBefore *uint32
+	// SACAsset keeps only Stellar Asset Contracts for one asset: "native" or
+	// "CODE:ISSUER", as ParseSACAsset accepts it. SACs exist only in the
+	// protocol tier, so an empty Tier becomes "protocol" and any other tier
+	// is a bad query rather than an empty page.
+	SACAsset string
 }
 
 // ContractSummary is the current executable of one contract.
@@ -66,6 +71,40 @@ func ValidateContractID(id string) error {
 	return nil
 }
 
+// maxSACAssetLen is the longest valid sac_asset: a 12-character code, a
+// colon and a 56-character account strkey.
+const maxSACAssetLen = 12 + 1 + 56
+
+// ParseSACAsset checks a Stellar Asset Contract's asset before any query:
+// "native", or CODE:ISSUER with a 1-12 character code of ASCII letters and
+// digits and an issuer that decodes as a G... account strkey. That is the
+// form the protocol writes in a SAC's METADATA name, which the index
+// stores in contracts.sac_asset. Matching is exact: asset codes are case
+// sensitive, so nothing is normalized.
+func ParseSACAsset(s string) (string, error) {
+	if s == "native" {
+		return s, nil
+	}
+	bad := fmt.Errorf("%w: sac_asset must be native or CODE:ISSUER", ErrBadQuery)
+	if len(s) > maxSACAssetLen {
+		return "", bad
+	}
+	code, issuer, ok := strings.Cut(s, ":")
+	if !ok || len(code) < 1 || len(code) > 12 {
+		return "", bad
+	}
+	for i := 0; i < len(code); i++ {
+		c := code[i]
+		if (c < '0' || c > '9') && (c < 'A' || c > 'Z') && (c < 'a' || c > 'z') {
+			return "", bad
+		}
+	}
+	if raw, err := strkey.Decode(strkey.VersionByteAccountID, issuer); err != nil || len(raw) != 32 {
+		return "", bad
+	}
+	return s, nil
+}
+
 // ParseSEPs accepts a comma list of positive decimal SEP numbers.
 func ParseSEPs(s string) ([]int, error) {
 	out := []int{}
@@ -101,6 +140,10 @@ func (s *Store) Contracts(ctx context.Context, f Filter) (Page, error) {
 	}
 	if f.Tier == "" {
 		f.Tier = "declared"
+		if f.SACAsset != "" {
+			// Only the protocol tier holds SACs; the filter names it.
+			f.Tier = "protocol"
+		}
 	}
 	page.Tier = f.Tier
 	if f.Tier == "inferred" {
@@ -121,6 +164,14 @@ func (s *Store) Contracts(ctx context.Context, f Filter) (Page, error) {
 	if f.ExecRefOwner != "" {
 		if err := ValidateContractID(f.ExecRefOwner); err != nil {
 			return page, ErrBadQuery
+		}
+	}
+	if f.SACAsset != "" {
+		if _, err := ParseSACAsset(f.SACAsset); err != nil {
+			return page, err
+		}
+		if f.Tier != "protocol" {
+			return page, fmt.Errorf("%w: sac_asset applies to the protocol tier only", ErrBadQuery)
 		}
 	}
 	after := ""
@@ -149,6 +200,10 @@ func (s *Store) Contracts(ctx context.Context, f Filter) (Page, error) {
 	if f.ExpiringBefore != nil {
 		where = append(where, "c.live_until_ledger IS NOT NULL AND c.live_until_ledger < ?")
 		args = append(args, *f.ExpiringBefore)
+	}
+	if f.SACAsset != "" {
+		where = append(where, "c.sac_asset = ?")
+		args = append(args, f.SACAsset)
 	}
 	predicate := func(sep int) (string, []any, error) {
 		if sep < 0 || sep > 999999 {

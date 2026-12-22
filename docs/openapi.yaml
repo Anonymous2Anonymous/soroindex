@@ -37,6 +37,7 @@ paths:
         - $ref: "#/components/parameters/archived"
         - $ref: "#/components/parameters/exec_ref_owner"
         - $ref: "#/components/parameters/expiring_before"
+        - $ref: "#/components/parameters/sac_asset"
         - $ref: "#/components/parameters/limit"
         - $ref: "#/components/parameters/cursor"
         - $ref: "#/components/parameters/ids"
@@ -88,6 +89,7 @@ paths:
         - $ref: "#/components/parameters/archived"
         - $ref: "#/components/parameters/exec_ref_owner"
         - $ref: "#/components/parameters/expiring_before"
+        - $ref: "#/components/parameters/sac_asset"
         - $ref: "#/components/parameters/limit"
         - $ref: "#/components/parameters/cursor"
         - $ref: "#/components/parameters/ids"
@@ -390,7 +392,7 @@ components:
       name: tier
       in: query
       required: false
-      description: Trust tier to query. Default is `declared`.
+      description: Trust tier to query. Default is `declared`, or `protocol` when `sac_asset` is given.
       schema:
         type: string
         enum: [declared, inferred, verified, protocol]
@@ -452,6 +454,21 @@ components:
         type: integer
         minimum: 0
         maximum: 4294967295
+
+    sac_asset:
+      name: sac_asset
+      in: query
+      required: false
+      description: |
+        Only Stellar Asset Contracts for this asset: `native`, or `CODE:ISSUER` with a 1–12
+        character code of ASCII letters and digits and a G… account strkey, as the protocol
+        writes it in the SAC's METADATA. Matching is exact and case-sensitive. SACs are only in
+        the `protocol` tier, which an omitted `tier` becomes; any other `tier` is a 400. A SAC
+        whose asset name the index did not record matches no value.
+      schema:
+        type: string
+        maxLength: 69
+        example: native
 
     ids:
       name: ids
@@ -966,14 +983,48 @@ components:
         GapUsedHashes:
           type: integer
 
+    SACBreakdown:
+      type: object
+      description: Live Stellar Asset Contracts split by the asset each wraps, read from the asset name the protocol writes in each SAC's METADATA; native + issued + unknown equals adoption.LiveSAC
+      required: [native, issued, unknown, top_issuers]
+      properties:
+        native:
+          type: integer
+          description: Live SACs for the native asset
+        issued:
+          type: integer
+          description: Live SACs for issued assets (CODE:ISSUER)
+        unknown:
+          type: integer
+          description: Live SACs whose asset name the index did not record
+        top_issuers:
+          type: array
+          description: Issuers ranked by live SACs, most first, ties by issuer; at most 10, empty when no issued SAC is live
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/SACIssuer"
+
+    SACIssuer:
+      type: object
+      description: One issuing account and its number of live SACs, one per asset code
+      required: [issuer, contracts]
+      properties:
+        issuer:
+          type: string
+          description: Issuing account (G... strkey), as the SAC's asset name records it
+        contracts:
+          type: integer
+
     Stats:
       type: object
-      required: [network, adoption, anomalies, archived_contracts, total_contracts, last_ledger, last_protocol, ruleset_versions, parser_version, queued_wasm_fetches, oldest_queued_wasm_ledger]
+      required: [network, adoption, sac, anomalies, archived_contracts, total_contracts, last_ledger, last_protocol, ruleset_versions, parser_version, queued_wasm_fetches, oldest_queued_wasm_ledger]
       properties:
         network:
           type: string
         adoption:
           $ref: "#/components/schemas/Adoption"
+        sac:
+          $ref: "#/components/schemas/SACBreakdown"
         anomalies:
           type: object
           description: Anomaly token counts keyed by anomaly code

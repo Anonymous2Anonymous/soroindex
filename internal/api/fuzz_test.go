@@ -114,11 +114,12 @@ func FuzzContractsQueryParams(f *testing.F) {
 
 	params := []string{
 		"implements=", "implements_any=", "tier=", "kind=",
-		"limit=", "cursor=", "expiring_before=",
+		"limit=", "cursor=", "expiring_before=", "sac_asset=",
 	}
 	// Seed corpus: values that are always valid or always invalid.
 	seeds := []string{
 		"41", "41,46", "0", "-1", "declared", "inferred", "wasm", "sac",
+		"native", "USDC:GA",
 		"wasm_ref", "1", "500", "501", "abc", "", "%27+OR+1%3D1--",
 		strings.Repeat("a", 1000),
 	}
