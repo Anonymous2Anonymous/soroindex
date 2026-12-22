@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -143,6 +144,22 @@ func ParseSEPs(s string) ([]int, error) {
 	return out, nil
 }
 
+// tiers and kinds are the values Contracts accepts for Filter.Tier and
+// Filter.Kind. Shell completion lists the same slices through Tiers and Kinds,
+// so it offers exactly what a query validates.
+var (
+	tiers = []string{"declared", "inferred", "verified", "protocol"}
+	kinds = []string{"wasm", "wasm_ref", "sac"}
+)
+
+// Tiers returns the trust tiers a contract query accepts. The slice is a
+// copy, so callers cannot change what Contracts validates against.
+func Tiers() []string { return slices.Clone(tiers) }
+
+// Kinds returns the contract kinds a contract query accepts. The slice is a
+// copy, so callers cannot change what Contracts validates against.
+func Kinds() []string { return slices.Clone(kinds) }
+
 // Contracts queries live current contracts. Historical and stale verifications
 // never satisfy filters, and protocol SACs never satisfy the declared tier.
 func (s *Store) Contracts(ctx context.Context, f Filter) (Page, error) {
@@ -175,10 +192,10 @@ func (s *Store) Contracts(ctx context.Context, f Filter) (Page, error) {
 	if f.Limit < 1 || f.Limit > 500 {
 		return page, ErrBadQuery
 	}
-	if f.Tier != "declared" && f.Tier != "inferred" && f.Tier != "verified" && f.Tier != "protocol" {
+	if !slices.Contains(tiers, f.Tier) {
 		return page, ErrBadQuery
 	}
-	if f.Kind != "" && f.Kind != "wasm" && f.Kind != "wasm_ref" && f.Kind != "sac" {
+	if f.Kind != "" && !slices.Contains(kinds, f.Kind) {
 		return page, ErrBadQuery
 	}
 	if f.ExecRefOwner != "" {

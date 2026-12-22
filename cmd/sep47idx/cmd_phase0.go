@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -70,8 +69,7 @@ func runPhase0(args []string, stdout, stderr io.Writer) int {
 	// Validated before any RPC call, so a bad limit cannot waste a census.
 	limits, err := resolveLimits()
 	if err != nil {
-		errorf(stderr, "sep47idx phase0: %v\n", err)
-		return exitError
+		return fail(stderr, jsonMode, "phase0", err)
 	}
 	if *verifyDB != "" {
 		return verifyPhase0DB(cfg, *out, *verifyDB, stdout, stderr, jsonMode)
@@ -147,7 +145,7 @@ func runPhase0(args []string, stdout, stderr io.Writer) int {
 
 func runMainnetPhase0(ctx context.Context, c *rpc.Client, hashes, instances, execRefs string, o phase0.Options) (phase0.Result, error) {
 	if hashes == "" || instances == "" {
-		return phase0.Result{}, errors.New("mainnet needs --hashes and --instances (export them with scripts/hubble-export.sql)")
+		return phase0.Result{}, clierr.Newf("bad_request", "mainnet needs --hashes and --instances (export them with scripts/hubble-export.sql)")
 	}
 	open := func(p string) (*os.File, error) { return os.Open(p) } // #nosec G304 -- operator-supplied input path
 	hf, err := open(hashes)

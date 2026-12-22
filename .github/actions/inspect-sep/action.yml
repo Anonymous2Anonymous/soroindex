@@ -1,5 +1,6 @@
 # Composite action: download sep47idx, verify its SHA256SUMS, and run
-# `sep47idx inspect --require-match` on a Wasm file.
+# `sep47idx inspect --require-match` on one Wasm file, or on every .wasm
+# file under one or more paths.
 #
 # Usage in a contract repository's CI workflow:
 #
@@ -8,9 +9,20 @@
 #       wasm: target/wasm32-unknown-unknown/release/my_contract.wasm
 #       require-sep: 41
 #
-# The step exits 0 when the binary's inferred interface matches the SEP
-# and exits 1 otherwise, failing the job.  Set verify-checksums: false
-# only if you supply your own pre-downloaded binary at bin-path.
+# Multi-file mode: give a directory, or several paths one per line. Every
+# .wasm file found is inspected in one call; the job summary gets a table
+# and each failing file an error annotation:
+#
+#   - uses: Soroban-CII/soroindex/.github/actions/inspect-sep@main
+#     with:
+#       wasm: |
+#         target/wasm32v1-none/release
+#         contracts/legacy/token.wasm
+#       max-depth: 0
+#
+# The step exits 0 when every file's inferred interface matches the SEP
+# and exits non-zero otherwise, failing the job.  Set verify-checksums:
+# false only if you supply your own pre-downloaded binary at bin-path.
 name: 'Check SEP declarations'
 description: >
   Download sep47idx from a release, verify its SHA256SUMS, and run
@@ -23,8 +35,18 @@ branding:
 
 inputs:
   wasm:
-    description: 'Path to the compiled Wasm file to inspect (relative to the workspace).'
+    description: >
+      Path to the compiled Wasm file to inspect (relative to the workspace).
+      A directory, or several paths one per line, selects multi-file mode:
+      every .wasm file found is inspected and must match.
     required: true
+  max-depth:
+    description: >
+      Multi-file mode: directory levels searched below a directory for .wasm
+      files (sep47idx inspect --max-depth, 0..64). 0 reads only the
+      directory itself, which skips Cargo's release/deps copies.
+    required: false
+    default: '8'
   require-sep:
     description: 'SEP number whose inferred interface must be "match". Default: 41.'
     required: false
@@ -51,11 +73,20 @@ inputs:
 
 outputs:
   hash:
-    description: 'SHA-256 hash of the inspected Wasm, as reported by sep47idx.'
+    description: 'Single-file mode: SHA-256 hash of the inspected Wasm, as reported by sep47idx.'
     value: ${{ steps.inspect.outputs.hash }}
   parse-status:
-    description: 'Parse status reported by sep47idx (ok, partial, error).'
+    description: 'Single-file mode: parse status reported by sep47idx (ok, partial, error).'
     value: ${{ steps.inspect.outputs.parse_status }}
+  results:
+    description: 'Multi-file mode: path of the NDJSON file with one sep47idx inspect result per line.'
+    value: ${{ steps.inspect.outputs.results }}
+  files:
+    description: 'Multi-file mode: number of results (files inspected, plus paths that could not be read).'
+    value: ${{ steps.inspect.outputs.files }}
+  failed:
+    description: 'Multi-file mode: number of results that failed to analyse or did not match.'
+    value: ${{ steps.inspect.outputs.failed }}
 
 runs:
   using: 'composite'
@@ -134,19 +165,74 @@ runs:
         BIN: ${{ steps.bin.outputs.path }}
         WASM: ${{ inputs.wasm }}
         SEP: ${{ inputs.require-sep }}
+        DEPTH: ${{ inputs.max-depth }}
       run: |
         set -euo pipefail
 
-        OUTPUT=$("$BIN" inspect "$WASM" --require-match "$SEP" 2>&1) || {
-          echo "$OUTPUT"
-          echo "::error::sep47idx inspect failed: inferred SEP-${SEP} interface is not 'match', or the file could not be read."
+        # One path per line; blank lines and surrounding spaces are ignored.
+        PATHS=()
+        while IFS= read -r line; do
+          line="${line#"${line%%[![:space:]]*}"}"
+          line="${line%"${line##*[![:space:]]}"}"
+          [ -n "$line" ] && PATHS+=("$line")
+        done <<< "$WASM"
+        if [ "${#PATHS[@]}" -eq 0 ]; then
+          echo "::error::The wasm input names no path."
           exit 1
-        }
-        echo "$OUTPUT"
+        fi
 
-        # Extract hash and parse status from the first line, e.g.:
-        #   <hash>: ok (parser N), local file <path>, not indexed
-        HASH=$(echo "$OUTPUT" | head -1 | cut -d: -f1)
-        PARSE=$(echo "$OUTPUT" | head -1 | sed 's/.*: \([a-z]*\) (.*/\1/')
-        echo "hash=$HASH" >> "$GITHUB_OUTPUT"
-        echo "parse_status=$PARSE" >> "$GITHUB_OUTPUT"
+        if [ "${#PATHS[@]}" -eq 1 ] && [ ! -d "${PATHS[0]}" ]; then
+          # ── Single file: the original behaviour and outputs ──
+          OUTPUT=$("$BIN" inspect "${PATHS[0]}" --require-match "$SEP" 2>&1) || {
+            echo "$OUTPUT"
+            echo "::error::sep47idx inspect failed: inferred SEP-${SEP} interface is not 'match', or the file could not be read."
+            exit 1
+          }
+          echo "$OUTPUT"
+
+          # Extract hash and parse status from the first line, e.g.:
+          #   <hash>: ok (parser N), local file <path>, not indexed
+          HASH=$(echo "$OUTPUT" | head -1 | cut -d: -f1)
+          PARSE=$(echo "$OUTPUT" | head -1 | sed 's/.*: \([a-z]*\) (.*/\1/')
+          echo "hash=$HASH" >> "$GITHUB_OUTPUT"
+          echo "parse_status=$PARSE" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        # ── Multi-file: one NDJSON result per file ──
+        command -v jq >/dev/null || { echo "::error::Multi-file mode needs jq on the runner."; exit 1; }
+        RESULTS="$RUNNER_TEMP/sep47idx-inspect.ndjson"
+        STATUS=0
+        "$BIN" inspect "${PATHS[@]}" --ndjson --max-depth "$DEPTH" --require-match "$SEP" > "$RESULTS" || STATUS=$?
+
+        FILES=$(jq -s 'length' "$RESULTS")
+        FAILED=$(jq -s '[.[] | select(.error != null or .required_match.ok == false)] | length' "$RESULTS")
+        {
+          echo "results=$RESULTS"
+          echo "files=$FILES"
+          echo "failed=$FAILED"
+        } >> "$GITHUB_OUTPUT"
+
+        {
+          echo "### sep47idx inspect: SEP-${SEP}"
+          echo
+          echo "$FAILED of $FILES failed."
+          echo
+          echo "| File | Wasm hash | Parse | SEP-${SEP} |"
+          echo "| --- | --- | --- | --- |"
+          jq -r '"| `\(.path)` | " +
+            (if .error then "— | — | \(.error.code): \(.error.message) |"
+             else "`\(.evidence.wasm_hash)` | \(.evidence.parse_status) | \(.required_match.status)" +
+               (if .required_match.ok then " |" else " (not match) |" end) end)' "$RESULTS"
+        } >> "$GITHUB_STEP_SUMMARY"
+
+        jq -r 'select(.error != null or .required_match.ok == false) |
+          "::error file=\(.path)::" +
+          (if .error then "sep47idx inspect could not analyse it: \(.error.code): \(.error.message)"
+           else "inferred SEP-\(.required_match.sep) interface is \(.required_match.status), not match" end)' "$RESULTS"
+
+        if [ "$STATUS" -ne 0 ]; then
+          echo "::error::sep47idx inspect: $FAILED of $FILES files failed (exit $STATUS)."
+          exit "$STATUS"
+        fi
+        echo "All $FILES files match SEP-${SEP}."

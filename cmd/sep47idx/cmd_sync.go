@@ -61,19 +61,16 @@ func runSync(args []string, stdout, stderr io.Writer) int {
 	// surfacing part-way through an ingest.
 	limits, err := resolveLimits()
 	if err != nil {
-		errorf(stderr, "sep47idx sync: %v\n", err)
-		return exitError
+		return fail(stderr, jsonMode, "sync", err)
 	}
 	if *start > uint64(^uint32(0)) || (*start == 0 && wasSet(flags, "start-ledger")) || *interval <= 0 || flags.NArg() != 0 {
 		return fail(stderr, jsonMode, "sync", clierr.Newf("bad_request", "start-ledger must be 1..4294967295, interval must be positive, and positional arguments are not accepted"))
 	}
 	if *stop > uint64(^uint32(0)) || (*stop == 0 && wasSet(flags, "stop-ledger")) {
-		errorf(stderr, "sep47idx sync: stop-ledger must be 1..4294967295\n")
-		return exitError
+		return fail(stderr, jsonMode, "sync", clierr.Newf("bad_request", "stop-ledger must be 1..4294967295"))
 	}
 	if *stop > 0 && *start > 0 && *stop < *start {
-		errorf(stderr, "sep47idx sync: --stop-ledger %d must not be less than --start-ledger %d\n", *stop, *start)
-		return exitError
+		return fail(stderr, jsonMode, "sync", clierr.Newf("bad_request", "--stop-ledger %d must not be less than --start-ledger %d", *stop, *start))
 	}
 	incremental := *seed == "" && !*recompute || *start != 0 || *follow
 	log := slog.New(slog.NewJSONHandler(stderr, nil))
@@ -125,8 +122,7 @@ func runSync(args []string, stdout, stderr io.Writer) int {
 	// a new key is data, not a schema change.
 	limitsJSON, err := limits.JSON()
 	if err != nil {
-		errorf(stderr, "sep47idx sync: %v\n", err)
-		return exitError
+		return fail(stderr, jsonMode, "sync", err)
 	}
 
 	parserLimits := limits.Sepmeta()
@@ -201,17 +197,14 @@ func runSync(args []string, stdout, stderr io.Writer) int {
 		if *verifyURL != "" {
 			vc, verr := rpc.New(rpc.Config{URL: *verifyURL, Timeout: cfg.RPCTimeout, Concurrency: cfg.Concurrency, Logger: log})
 			if verr != nil {
-				errorf(stderr, "sep47idx sync: verify-url: %v\n", verr)
-				return exitError
+				return fail(stderr, jsonMode, "sync", fmt.Errorf("verify-url: %w", verr))
 			}
 			vn, verr := vc.GetNetwork(ctx)
 			if verr != nil {
-				errorf(stderr, "sep47idx sync: verify-url getNetwork: %v\n", verr)
-				return exitError
+				return fail(stderr, jsonMode, "sync", fmt.Errorf("verify-url getNetwork: %w", verr))
 			}
 			if vn.Passphrase != cfg.Network.Passphrase {
-				errorf(stderr, "sep47idx sync: verify-url serves %q, not %s\n", vn.Passphrase, cfg.Network.Name)
-				return exitError
+				return fail(stderr, jsonMode, "sync", clierr.Newf("network_mismatch", "verify-url serves %q, not %s", vn.Passphrase, cfg.Network.Name))
 			}
 			vs := &ingest.LedgerSource{RPC: vc}
 			loop.VerifyBatch = func(vctx context.Context, b ingest.Batch) error {

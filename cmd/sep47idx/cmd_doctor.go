@@ -3,13 +3,13 @@ package main
 import (
 	"context"
 	"errors"
-	"flag"
 	"fmt"
 	"io"
 	"path/filepath"
 	"strconv"
 	"strings"
 
+	"github.com/Soroban-CII/soroindex/internal/clierr"
 	"github.com/Soroban-CII/soroindex/internal/config"
 	"github.com/Soroban-CII/soroindex/internal/match"
 	"github.com/Soroban-CII/soroindex/internal/rpc"
@@ -60,12 +60,11 @@ func (r *doctorReport) add(c doctorCheck) {
 // one invocation shows all the problems.
 func runDoctor(args []string, stdout, stderr io.Writer) int {
 	jsonMode := jsonRequested(args)
-	fs := flag.NewFlagSet("doctor", flag.ContinueOnError)
-	fs.SetOutput(stderr)
+	fs := newFlagSet("doctor", stderr, jsonMode)
 	resolve := config.RegisterCommon(fs)
 	maxLag := fs.Uint("max-lag", 0, "fail when the index is more than this many ledgers behind; 0 reports lag without failing")
 	minFreeMB := fs.Uint64("min-free-mb", 100, "fail when the database filesystem has less free space than this")
-	if err := fs.Parse(args); err != nil {
+	if err := parse(fs, args); err != nil {
 		return readExit("doctor", err, stderr, jsonMode)
 	}
 	cfg, err := resolve()
@@ -73,7 +72,7 @@ func runDoctor(args []string, stdout, stderr io.Writer) int {
 		return readExit("doctor", err, stderr, jsonMode)
 	}
 	if fs.NArg() != 0 {
-		return readExit("doctor", fmt.Errorf("takes no positional arguments"), stderr, jsonMode)
+		return readExit("doctor", clierr.Newf("bad_request", "takes no positional arguments"), stderr, jsonMode)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), cfg.RPCTimeout)
 	defer cancel()

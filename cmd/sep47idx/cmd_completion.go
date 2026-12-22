@@ -1,0 +1,350 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"regexp"
+	"sort"
+	"strings"
+
+	"github.com/Soroban-CII/soroindex/internal/clierr"
+)
+
+func init() {
+	commands["completion"] = command{
+		summary:   "print a bash, zsh or fish completion script for these commands and flags",
+		run:       runCompletion,
+		argValues: completionShells,
+	}
+}
+
+// shellWriters renders one completion script per supported shell.
+var shellWriters = map[string]func(io.Writer, []completionCommand) error{
+	"bash": writeBashCompletion,
+	"fish": writeFishCompletion,
+	"zsh":  writeZshCompletion,
+}
+
+// completionShells lists the shells `completion` accepts, in name order.
+func completionShells() []string {
+	names := make([]string, 0, len(shellWriters))
+	for n := range shellWriters {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	return names
+}
+
+// helpSummary describes the `help` pseudo-command the dispatcher answers.
+const helpSummary = "list the commands"
+
+// runCompletion prints a completion script built from the command table
+// and each command's own flag set, so the script offers what this binary
+// accepts and nothing it does not.
+func runCompletion(args []string, stdout, stderr io.Writer) int {
+	jsonMode := jsonRequested(args)
+	fs := newFlagSet("completion", stderr, jsonMode)
+	fs.Bool("json", false, "print errors as JSON (env SEP47IDX_JSON); the script itself is plain text")
+	var shell string
+	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
+		shell, args = args[0], args[1:]
+	}
+	if err := parse(fs, args); err != nil {
+		return readExit("completion", err, stderr, jsonMode)
+	}
+	if shell == "" && fs.NArg() == 1 {
+		shell = fs.Arg(0)
+	} else if fs.NArg() != 0 {
+		return fail(stderr, jsonMode, "completion", clierr.Newf("bad_request", "exactly one shell is required"))
+	}
+	if shell == "" {
+		return fail(stderr, jsonMode, "completion", clierr.Newf("bad_request", "name a shell: %s", strings.Join(completionShells(), ", ")))
+	}
+	write, ok := shellWriters[shell]
+	if !ok {
+		return fail(stderr, jsonMode, "completion", clierr.Newf("bad_request", "unsupported shell %q: want one of %s", shell, strings.Join(completionShells(), ", ")))
+	}
+	cmds, err := completionSpec()
+	if err != nil {
+		return fail(stderr, jsonMode, "completion", err)
+	}
+	// Render fully before writing, so a failure never leaves half a script
+	// on stdout for a shell to source.
+	var b bytes.Buffer
+	if err := write(&b, cmds); err != nil {
+		return fail(stderr, jsonMode, "completion", err)
+	}
+	if _, err := stdout.Write(b.Bytes()); err != nil {
+		return fail(stderr, jsonMode, "completion", err)
+	}
+	return exitOK
+}
+
+// completionCommand is one command as a completion script needs it.
+type completionCommand struct {
+	Name      string
+	Summary   string
+	Flags     []flagInfo
+	ArgValues []string
+	Files     bool
+}
+
+// completionSpec walks the command table in name order and reads each
+// command's flags from the flag set it really parses.
+func completionSpec() ([]completionCommand, error) {
+	var out []completionCommand
+	for _, name := range commandNames() {
+		fs, err := commandFlags(name)
+		if err != nil {
+			return nil, err
+		}
+		c := commands[name]
+		cc := completionCommand{Name: name, Summary: c.summary, Flags: listFlags(fs), Files: c.files}
+		if c.argValues != nil {
+			cc.ArgValues = c.argValues()
+		}
+		out = append(out, cc)
+	}
+	return out, nil
+}
+
+// shellWord matches the names and values a script embeds unquoted. Every
+// command, flag and enumerated value today fits it; refusing anything else
+// keeps a future value from breaking a generated script.
+var shellWord = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]*$`)
+
+func checkWords(words ...string) error {
+	for _, w := range words {
+		if !shellWord.MatchString(w) {
+			return fmt.Errorf("completion: %q is not a plain shell word", w)
+		}
+	}
+	return nil
+}
+
+func checkSpec(cmds []completionCommand) error {
+	for _, c := range cmds {
+		if err := checkWords(c.Name); err != nil {
+			return err
+		}
+		if err := checkWords(c.ArgValues...); err != nil {
+			return err
+		}
+		for _, f := range c.Flags {
+			if err := checkWords(f.Name); err != nil {
+				return err
+			}
+			if err := checkWords(f.Values...); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func commandWords(cmds []completionCommand) string {
+	names := make([]string, 0, len(cmds)+1)
+	for _, c := range cmds {
+		names = append(names, c.Name)
+	}
+	names = append(names, "help")
+	sort.Strings(names)
+	return strings.Join(names, " ")
+}
+
+// writeBashCompletion renders a script for bash 3.2 and later. It needs
+// no bash-completion package. A free-form flag value, and an argument of a
+// command whose arguments are files, falls back to file-name completion.
+func writeBashCompletion(w io.Writer, cmds []completionCommand) error {
+	if err := checkSpec(cmds); err != nil {
+		return err
+	}
+	var b strings.Builder
+	b.WriteString(`# bash completion for sep47idx, generated by "sep47idx completion bash" from
+# the binary's own command and flag definitions. Regenerate it after
+# upgrading sep47idx. Install: see "Shell completion" in docs/cli.md.
+
+_sep47idx() {
+    local cur prev flag
+    COMPREPLY=()
+    cur=${COMP_WORDS[COMP_CWORD]}
+    prev=
+    if [ "$COMP_CWORD" -gt 0 ]; then
+        prev=${COMP_WORDS[COMP_CWORD-1]}
+    fi
+    if [ "$COMP_CWORD" -le 1 ]; then
+`)
+	fmt.Fprintf(&b, "        COMPREPLY=($(compgen -W \"%s\" -- \"$cur\"))\n", commandWords(cmds))
+	b.WriteString(`        return 0
+    fi
+    # "=" is in COMP_WORDBREAKS, so --flag=value arrives as three words.
+    flag=$prev
+    if [ "$cur" = "=" ]; then
+        cur=
+    elif [ "$prev" = "=" ] && [ "$COMP_CWORD" -gt 2 ]; then
+        flag=${COMP_WORDS[COMP_CWORD-2]}
+    fi
+    case ${COMP_WORDS[1]} in
+`)
+	for _, c := range cmds {
+		fmt.Fprintf(&b, "    %s)\n", c.Name)
+		var freeForm, all []string
+		var enums strings.Builder
+		for _, f := range c.Flags {
+			all = append(all, "--"+f.Name)
+			switch {
+			case f.Bool:
+			case len(f.Values) > 0:
+				fmt.Fprintf(&enums, "        --%s|-%s)\n            COMPREPLY=($(compgen -W \"%s\" -- \"$cur\"))\n            return 0 ;;\n",
+					f.Name, f.Name, strings.Join(f.Values, " "))
+			default:
+				freeForm = append(freeForm, "--"+f.Name, "-"+f.Name)
+			}
+		}
+		if enums.Len() > 0 || len(freeForm) > 0 {
+			b.WriteString("        case $flag in\n")
+			b.WriteString(enums.String())
+			if len(freeForm) > 0 {
+				fmt.Fprintf(&b, "        %s)\n            return 0 ;;\n", strings.Join(freeForm, "|"))
+			}
+			b.WriteString("        esac\n")
+		}
+		b.WriteString("        case $cur in\n        -*)\n")
+		fmt.Fprintf(&b, "            COMPREPLY=($(compgen -W \"%s\" -- \"$cur\")) ;;\n", strings.Join(all, " "))
+		if len(c.ArgValues) > 0 {
+			fmt.Fprintf(&b, "        *)\n            COMPREPLY=($(compgen -W \"%s\" -- \"$cur\")) ;;\n", strings.Join(c.ArgValues, " "))
+		}
+		b.WriteString("        esac\n        ;;\n")
+	}
+	b.WriteString(`    esac
+    return 0
+}
+complete -o default -F _sep47idx sep47idx
+`)
+	_, err := io.WriteString(w, b.String())
+	return err
+}
+
+// zshQuote quotes s as one zsh single-quoted word.
+func zshQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'" }
+
+// zshDescription escapes the characters _arguments and _describe treat as
+// syntax inside a description.
+func zshDescription(s string) string {
+	return strings.NewReplacer(`\`, `\\`, `[`, `\[`, `]`, `\]`, `:`, `\:`).Replace(s)
+}
+
+// writeZshCompletion renders a script that works both from $fpath, where
+// compinit autoloads it as _sep47idx, and when sourced after compinit.
+func writeZshCompletion(w io.Writer, cmds []completionCommand) error {
+	if err := checkSpec(cmds); err != nil {
+		return err
+	}
+	var b strings.Builder
+	b.WriteString(`#compdef sep47idx
+# zsh completion for sep47idx, generated by "sep47idx completion zsh" from
+# the binary's own command and flag definitions. Regenerate it after
+# upgrading sep47idx. Install: see "Shell completion" in docs/cli.md.
+
+_sep47idx() {
+  local -a subcommands
+  subcommands=(
+`)
+	type entry struct{ name, summary string }
+	entries := []entry{{"help", helpSummary}}
+	for _, c := range cmds {
+		entries = append(entries, entry{c.Name, c.Summary})
+	}
+	sort.Slice(entries, func(i, j int) bool { return entries[i].name < entries[j].name })
+	for _, e := range entries {
+		fmt.Fprintf(&b, "    %s\n", zshQuote(e.name+":"+zshDescription(e.summary)))
+	}
+	b.WriteString(`  )
+  if (( CURRENT == 2 )); then
+    _describe -t commands 'sep47idx command' subcommands
+    return
+  fi
+  local cmd=$words[2]
+  shift words
+  (( CURRENT-- ))
+  case $cmd in
+`)
+	for _, c := range cmds {
+		var specs []string
+		for _, f := range c.Flags {
+			desc := "[" + zshDescription(f.Usage) + "]"
+			switch {
+			case f.Bool:
+				specs = append(specs, zshQuote("--"+f.Name+desc))
+			case len(f.Values) > 0:
+				specs = append(specs, zshQuote("--"+f.Name+"="+desc+":"+f.Name+":("+strings.Join(f.Values, " ")+")"))
+			default:
+				specs = append(specs, zshQuote("--"+f.Name+"="+desc+":"+f.Name+":_default"))
+			}
+		}
+		switch {
+		case len(c.ArgValues) > 0:
+			specs = append(specs, zshQuote("1:argument:("+strings.Join(c.ArgValues, " ")+")"))
+		case c.Files:
+			specs = append(specs, zshQuote("*:file:_files"))
+		}
+		fmt.Fprintf(&b, "    (%s)\n      _arguments -S \\\n        %s\n      ;;\n", c.Name, strings.Join(specs, " \\\n        "))
+	}
+	b.WriteString(`  esac
+}
+
+if [ "$funcstack[1]" = "_sep47idx" ]; then
+  _sep47idx "$@"
+else
+  compdef _sep47idx sep47idx
+fi
+`)
+	_, err := io.WriteString(w, b.String())
+	return err
+}
+
+// fishQuote quotes s as one fish single-quoted word.
+func fishQuote(s string) string {
+	return "'" + strings.NewReplacer(`\`, `\\`, `'`, `\'`).Replace(s) + "'"
+}
+
+// writeFishCompletion renders one `complete` line per command and flag.
+func writeFishCompletion(w io.Writer, cmds []completionCommand) error {
+	if err := checkSpec(cmds); err != nil {
+		return err
+	}
+	var b strings.Builder
+	b.WriteString(`# fish completion for sep47idx, generated by "sep47idx completion fish" from
+# the binary's own command and flag definitions. Regenerate it after
+# upgrading sep47idx. Install: see "Shell completion" in docs/cli.md.
+
+complete -c sep47idx -e
+complete -c sep47idx -f
+`)
+	fmt.Fprintf(&b, "complete -c sep47idx -n __fish_use_subcommand -a help -d %s\n", fishQuote(helpSummary))
+	for _, c := range cmds {
+		fmt.Fprintf(&b, "complete -c sep47idx -n __fish_use_subcommand -a %s -d %s\n", c.Name, fishQuote(c.Summary))
+	}
+	for _, c := range cmds {
+		cond := fishQuote("__fish_seen_subcommand_from " + c.Name)
+		for _, f := range c.Flags {
+			switch {
+			case f.Bool:
+				fmt.Fprintf(&b, "complete -c sep47idx -n %s -l %s -d %s\n", cond, f.Name, fishQuote(f.Usage))
+			case len(f.Values) > 0:
+				fmt.Fprintf(&b, "complete -c sep47idx -n %s -l %s -x -a %s -d %s\n", cond, f.Name, fishQuote(strings.Join(f.Values, " ")), fishQuote(f.Usage))
+			default:
+				fmt.Fprintf(&b, "complete -c sep47idx -n %s -l %s -r -F -d %s\n", cond, f.Name, fishQuote(f.Usage))
+			}
+		}
+		switch {
+		case len(c.ArgValues) > 0:
+			fmt.Fprintf(&b, "complete -c sep47idx -n %s -a %s\n", cond, fishQuote(strings.Join(c.ArgValues, " ")))
+		case c.Files:
+			fmt.Fprintf(&b, "complete -c sep47idx -n %s -F\n", cond)
+		}
+	}
+	_, err := io.WriteString(w, b.String())
+	return err
+}

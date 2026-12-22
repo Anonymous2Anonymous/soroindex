@@ -8,14 +8,13 @@ import (
 	"encoding/csv"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
-	"flag"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"strconv"
 
+	"github.com/Soroban-CII/soroindex/internal/clierr"
 	"github.com/Soroban-CII/soroindex/internal/config"
 	"github.com/Soroban-CII/soroindex/internal/store"
 	"github.com/Soroban-CII/soroindex/pkg/sepmeta"
@@ -48,11 +47,10 @@ type exportManifestFile struct {
 
 func runExport(args []string, stdout, stderr io.Writer) int {
 	jsonMode := jsonRequested(args)
-	fs := flag.NewFlagSet("export", flag.ContinueOnError)
-	fs.SetOutput(stderr)
+	fs := newFlagSet("export", stderr, jsonMode)
 	resolve := config.RegisterCommon(fs)
 	out := fs.String("out", "", "directory to write the CSV bundle into (created if missing)")
-	if err := fs.Parse(args); err != nil {
+	if err := parse(fs, args); err != nil {
 		return readExit("export", err, stderr, jsonMode)
 	}
 	cfg, err := resolve()
@@ -60,10 +58,10 @@ func runExport(args []string, stdout, stderr io.Writer) int {
 		return readExit("export", err, stderr, jsonMode)
 	}
 	if fs.NArg() != 0 {
-		return readExit("export", fmt.Errorf("takes no positional arguments"), stderr, jsonMode)
+		return readExit("export", clierr.Newf("bad_request", "takes no positional arguments"), stderr, jsonMode)
 	}
 	if *out == "" {
-		return readExit("export", errors.New("--out is required: it names the directory to write"), stderr, jsonMode)
+		return readExit("export", clierr.Newf("bad_request", "--out is required: it names the directory to write"), stderr, jsonMode)
 	}
 	versions, err := loadedRulesets()
 	if err != nil {

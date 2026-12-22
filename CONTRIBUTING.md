@@ -41,6 +41,7 @@ GOPROXY=https://proxy.golang.org,direct make test
 | `make man` | Generates one man page per CLI command from its built-in flag help | — |
 | `make docs` | `mkdocs build --strict` | `docs` workflow |
 | `python3 scripts/check_tutorial.py` | Reruns the offline steps of `docs/tutorial_sep41.md` against `scripts/tutorialrpc` and fails on any changed output; `--update` rewrites them | `docs` workflow (`tutorial`) |
+| `make cli-docs` | Regenerates the help listing and every flag table in `docs/cli.md` from the binary's own flag definitions; `TestCLIDocsMatchTheBinary` fails when a command or flag is missing, extra or described differently | `test` |
 | `make api-reference` | Regenerates the reference section of `docs/api.md` from `docs/openapi.yaml`; `TestReferenceIsCurrent` fails when it is stale | `test` |
 | `make data-dictionary` | Regenerates `docs/data-dictionary.md` from a freshly migrated database and `migrations/dictionary.json`; `TestDataDictionary` fails when a column has no description or the page is stale | `test` |
 | `make bench` | p50/p95 for every API query and the materialized alternative, 1M-claim fixture | — |

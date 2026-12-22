@@ -96,11 +96,15 @@ var catalog = []Entry{
 		Meaning: "A seed CSV or data-lake export has a record longer than 1 MiB."},
 	{Code: "bad_request", Exit: ExitError, SentinelName: "config.ErrConfigFileTooLarge", Err: config.ErrConfigFileTooLarge,
 		Meaning: "The --config file is larger than 1 MiB."},
+	{Code: "bad_request", Exit: ExitError, SentinelName: "config.ErrInvalidValue", Err: config.ErrInvalidValue,
+		Meaning: "A flag, environment variable or config-file value is missing, malformed or out of range."},
 
 	{Code: "not_found", Exit: ExitNotFound, SentinelName: "store.ErrNotFound", Err: store.ErrNotFound,
 		Meaning: "The requested contract, Wasm, state key or page does not exist."},
 	{Code: "not_matched", Exit: ExitError,
 		Meaning: "`inspect --require-match` found the inferred interface status was not match."},
+	{Code: "unhealthy", Exit: ExitError,
+		Meaning: "`health` could not reach the API, or the API answered with a status other than 200."},
 
 	{Code: "database_uninitialized", Exit: ExitError, SentinelName: "store.ErrReadOnlyUninitialized", Err: store.ErrReadOnlyUninitialized,
 		Meaning: "The database has no schema yet; run sync or seed it first."},
