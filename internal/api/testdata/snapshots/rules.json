@@ -1,0 +1,43 @@
+{
+  "rules": [
+    {
+      "sep": 40,
+      "ruleset_version": "sep40-v0.1.0",
+      "source": "stellar/stellar-protocol ecosystem/sep-0040.md, Draft v0.1.0; diffed against live text on 2026-11-21",
+      "sha256": "f326d0ab501981b419506d54bfb27719633803190b2d8a919790469e52c6ac72",
+      "required_functions": 7,
+      "optional_functions": 0,
+      "history_versions": []
+    },
+    {
+      "sep": 41,
+      "ruleset_version": "sep41-v0.5.2",
+      "source": "stellar/stellar-protocol ecosystem/sep-0041.md, Version 0.5.2, Updated 2026-08-24; diffed against live text (commit 4db3e802b2) on 2026-10-07",
+      "sha256": "9f42f15ea2e03e6f6e872dd62f719491f5a0abbb089f48dc2a1774eaeeb06305",
+      "required_functions": 10,
+      "optional_functions": 0,
+      "history_versions": [
+        "sep41-v0.3.0",
+        "sep41-v0.1.0"
+      ]
+    },
+    {
+      "sep": 50,
+      "ruleset_version": "sep50-v0.2.0",
+      "source": "stellar/stellar-protocol ecosystem/sep-0050.md, Version 0.2.0, Updated 2026-12-11, commit 347763fe47; events quoted from its Events section, functions unchanged since Version 0.1.0; diffed against live text on 2026-12-20",
+      "sha256": "149cf9c49010f40341deb5e81573cc412e83e9ff422fd2262546e7d4e06d6e25",
+      "required_functions": 11,
+      "optional_functions": 0,
+      "history_versions": []
+    },
+    {
+      "sep": 56,
+      "ruleset_version": "sep56-v0.1.2-r1",
+      "source": "stellar/stellar-protocol ecosystem/sep-0056.md, Version 0.1.2, Updated 2026-11-16, commit 23d0cd3daa; events quoted from its Events section (r1 adds them); diffed against live text on 2026-12-20",
+      "sha256": "b7198e5f74971e5f74dd8a459027c3948554658cfc44a63e1882e60e9717bdca",
+      "required_functions": 27,
+      "optional_functions": 0,
+      "history_versions": []
+    }
+  ]
+}

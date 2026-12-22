@@ -315,6 +315,7 @@ func snapshotCases(f snapshotFixture) []snapshotCase {
 		c("seps", "SEP counts", "/v1/seps", 200, false),
 		c("stats", "Statistics", "/v1/stats", 200, false),
 		c("stats_toolchains", "Toolchain statistics", "/v1/stats/toolchains", 200, true),
+		c("rules", "Loaded rule files", "/v1/rules", 200, true),
 		c("error_not_found", "Unknown contract", "/v1/contracts/"+f.unknown, 404, false),
 		c("error_bad_request", "Invalid Wasm hash", "/v1/wasm/NOT-A-HASH", 400, false),
 		c("error_unknown_path", "Unknown path", "/v2/contracts", 404, false),
@@ -373,7 +374,7 @@ func TestSnapshotEveryEndpoint(t *testing.T) {
 		covered[routeOf(tc.path)] = true
 	}
 	// Every registered route has at least one snapshot.
-	for _, route := range []string{"/v1/health", "/v1/contracts", "/v1/contracts/{id}", "/v1/contracts/{id}/history", "/v1/wasm/{hash}", "/v1/seps", "/v1/stats", "/v1/stats/toolchains"} {
+	for _, route := range []string{"/v1/health", "/v1/contracts", "/v1/contracts/{id}", "/v1/contracts/{id}/history", "/v1/wasm/{hash}", "/v1/seps", "/v1/stats", "/v1/stats/toolchains", "/v1/rules"} {
 		if !covered[route] {
 			t.Errorf("no snapshot for %s", route)
 		}

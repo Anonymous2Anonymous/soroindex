@@ -48,6 +48,29 @@ func bodyLeaksInternals(body string) string {
 	return ""
 }
 
+// leakCheckedBody is the part of a 200 body the leak check reads. A rule
+// file's source is prose the maintainers wrote into rules/sep-NNNN.json
+// ("quoted from its Events section"), published on purpose, so GET /v1/rules
+// is checked with it blanked; every other field stays checked.
+func leakCheckedBody(tb testing.TB, pattern, body string) string {
+	tb.Helper()
+	if pattern != "GET /v1/rules" {
+		return body
+	}
+	var r RulesResponse
+	if err := json.Unmarshal([]byte(body), &r); err != nil {
+		tb.Fatalf("GET /v1/rules body: %v", err)
+	}
+	for i := range r.Rules {
+		r.Rules[i].Source = ""
+	}
+	out, err := json.Marshal(r)
+	if err != nil {
+		tb.Fatal(err)
+	}
+	return string(out)
+}
+
 func newFuzzServer(tb testing.TB) *Server {
 	tb.Helper()
 	ctx := context.Background()
@@ -364,11 +387,13 @@ func FuzzRouter(f *testing.F) {
 		{"GET", "/v1/stats", "network=testnet", "", ""},
 		{"GET", "/v1/stats/toolchains", "", "", ""},
 		{"GET", "/v1/health", "", "", ""},
+		{"GET", "/v1/rules", "", "", ""},
 		{"OPTIONS", "/v1/contracts", "", "Access-Control-Request-Method", "GET"},
 		{"POST", "/v1/contracts", "", "Content-Type", "application/json"},
 		{"GET", "/nope", "", "", ""},
 		{"GET", "/v1/contracts/", "", "", ""},
 		{"GET", "/v1/events/upgrades", "since=1", "Last-Event-ID", "1"},
+		{"GET", "/v1/events/upgrades", "sep=41&contract=" + knownID, "Last-Event-ID", "1"},
 		// Shapes that have historically broken routers: traversal, a double
 		// slash, an encoded NUL, a semicolon query separator.
 		{"GET", "/v1/../v1/contracts", "", "", ""},
@@ -458,7 +483,7 @@ func FuzzRouter(f *testing.F) {
 		if !json.Valid([]byte(body)) {
 			t.Fatalf("non-JSON 200 for %s %s: %s", method, target, body)
 		}
-		if needle := bodyLeaksInternals(body); needle != "" {
+		if needle := bodyLeaksInternals(leakCheckedBody(t, pattern, body)); needle != "" {
 			t.Fatalf("200 for %s %s leaks internal detail %q: %s", method, target, needle, body)
 		}
 		schema := routeSchema(pattern, body)
@@ -496,6 +521,8 @@ func routeSchema(pattern, body string) string {
 		return "toolchain-stats"
 	case "GET /v1/health":
 		return "health"
+	case "GET /v1/rules":
+		return "rules"
 	}
 	return ""
 }

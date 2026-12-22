@@ -243,6 +243,32 @@ paths:
         "500":
           $ref: "#/components/responses/Internal"
 
+  /v1/rules:
+    get:
+      operationId: getRules
+      summary: The rule files this server loaded and matches against
+      description: |
+        One entry per rule file in SEP order: the `ruleset_version` that inferred results
+        name, where the rules came from, the SHA-256 of the file's bytes (the value sync
+        stores with every match), how many required and optional functions it lists, and
+        the older versions of the SEP shipped with it, newest first. The list is fixed
+        when the server starts. Takes only `network`.
+      parameters:
+        - $ref: "#/components/parameters/network"
+      responses:
+        "200":
+          description: Loaded rule files
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rules"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/Internal"
+
   /v1/health:
     get:
       operationId: getHealth
@@ -276,9 +302,15 @@ paths:
       description: |
         Each event has `id` set to its ledger and `data` set to a `VersionChange` as JSON.
         Resume with `since` or the `Last-Event-ID` header; the header takes precedence.
+        `contract` and `sep` narrow the stream and combine with AND. They are validated
+        before the stream starts, like every other query parameter, and apply to a
+        resumed stream exactly as to a new one. Events of one ledger are never split
+        across reads, so resuming after the last `id` received loses nothing.
         Connection limits and idle timeouts follow the server's settings.
       parameters:
         - $ref: "#/components/parameters/since"
+        - $ref: "#/components/parameters/upgradeContract"
+        - $ref: "#/components/parameters/upgradeSep"
         - $ref: "#/components/parameters/lastEventId"
         - $ref: "#/components/parameters/network"
       responses:
@@ -422,6 +454,27 @@ components:
         type: integer
         minimum: 0
         maximum: 4294967295
+
+    upgradeContract:
+      name: contract
+      in: query
+      required: false
+      description: |
+        Comma-separated contract IDs (full C… strkeys), at most 100; only upgrades of these contracts.
+      schema:
+        type: string
+
+    upgradeSep:
+      name: sep
+      in: query
+      required: false
+      description: |
+        Comma-separated SEP numbers; only upgrades that change, for at least one of them, whether
+        the code declares the SEP or the code's inferred status under the server's loaded ruleset.
+        A contract's first version counts as a change from no code.
+      schema:
+        type: string
+        example: "41"
 
     lastEventId:
       name: Last-Event-ID
@@ -995,6 +1048,40 @@ components:
           type: number
         sep41_match_pct_by_contract:
           type: number
+
+    Rules:
+      type: object
+      required: [rules]
+      properties:
+        rules:
+          type: array
+          items:
+            $ref: "#/components/schemas/RulesetInfo"
+
+    RulesetInfo:
+      type: object
+      required: [sep, ruleset_version, source, sha256, required_functions, optional_functions, history_versions]
+      properties:
+        sep:
+          type: integer
+        ruleset_version:
+          type: string
+          description: The version inferred results report for this SEP
+        source:
+          type: string
+          description: Where the rules came from, as the rule file states it
+        sha256:
+          type: string
+          description: Lowercase hex SHA-256 of the rule file as loaded
+        required_functions:
+          type: integer
+        optional_functions:
+          type: integer
+        history_versions:
+          type: array
+          description: Older versions of this SEP shipped in rules/history, newest first; never the current version
+          items:
+            type: string
 
     Health:
       type: object

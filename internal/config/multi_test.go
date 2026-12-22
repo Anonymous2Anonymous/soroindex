@@ -23,3 +23,26 @@ func TestParseNetworkMap(t *testing.T) {
 		t.Fatal("IsNetworkMap")
 	}
 }
+
+func TestParseNetworkRateLimits(t *testing.T) {
+	got, err := ParseNetworkRateLimits("mainnet=60, testnet=0")
+	if err != nil || len(got) != 2 || got["mainnet"] != 60 || got["testnet"] != 0 {
+		t.Fatalf("got %v, %v", got, err)
+	}
+	if got, err := ParseNetworkRateLimits("  "); err != nil || got != nil {
+		t.Fatalf("empty value: got %v, %v; want no overrides", got, err)
+	}
+	for _, value := range []string{
+		"mainnet=-1",
+		"mainnet=ten",
+		"mainnet=1.5",
+		"mainnet=99999999999999999999",
+		"devnet=10",
+		"mainnet=1,mainnet=2",
+		"60",
+	} {
+		if _, err := ParseNetworkRateLimits(value); err == nil {
+			t.Errorf("%q accepted", value)
+		}
+	}
+}

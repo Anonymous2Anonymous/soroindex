@@ -9,7 +9,10 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -63,6 +66,9 @@ func TestServeHTTPReadsIndexAndShutsDown(t *testing.T) {
 func TestServeCLIRejectsInvalidConfiguration(t *testing.T) {
 	for _, args := range [][]string{
 		{"serve", "--rate-limit", "-1"},
+		{"serve", "--network-rate-limit", "mainnet=-1"},
+		{"serve", "--network-rate-limit", "devnet=5"},
+		{"serve", "--network-rate-limit", "testnet"},
 		{"serve", "--wait-for-db", "-1s"},
 		{"serve", "--cors-allowed-origins", "https://good.example,,https://bad.example"},
 		{"serve", "extra"},
@@ -74,6 +80,26 @@ func TestServeCLIRejectsInvalidConfiguration(t *testing.T) {
 		if code := run(args, &bytes.Buffer{}, &bytes.Buffer{}); code != 1 {
 			t.Fatal(args, code)
 		}
+	}
+}
+
+// TestServeNetworkRateLimitFromConfigFileAndEnv shows --network-rate-limit
+// is read from the config file under its flag name and from
+// SEP47IDX_NETWORK_RATE_LIMIT, like every other flag: an invalid value from
+// either source is rejected with the flag named, before anything is opened.
+func TestServeNetworkRateLimitFromConfigFileAndEnv(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "serve.json")
+	if err := os.WriteFile(path, []byte(`{"network-rate-limit": "testnet=-5"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var stderr bytes.Buffer
+	if code := run([]string{"serve", "--config", path}, &bytes.Buffer{}, &stderr); code != 1 || !strings.Contains(stderr.String(), "network-rate-limit") {
+		t.Fatalf("config file: exit %d, stderr %q", code, stderr.String())
+	}
+	t.Setenv("SEP47IDX_NETWORK_RATE_LIMIT", "devnet=5")
+	stderr.Reset()
+	if code := run([]string{"serve"}, &bytes.Buffer{}, &stderr); code != 1 || !strings.Contains(stderr.String(), "network-rate-limit") {
+		t.Fatalf("env: exit %d, stderr %q", code, stderr.String())
 	}
 }
 
@@ -142,6 +168,31 @@ func TestMultiNetworkHandlerServesBothIndexes(t *testing.T) {
 	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/v1/health", nil))
 	if w.Code != http.StatusBadRequest {
 		t.Fatalf("missing network: %d %s", w.Code, w.Body.String())
+	}
+
+	// Per-network limits: mainnet allows one request a minute per peer,
+	// testnet keeps the global (off), and the two do not share a budget.
+	limited, cleanupLimited, err := multiNetworkHandler(context.Background(), cfg, 0, nil, observability{networkRateLimits: map[string]int{"mainnet": 1}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cleanupLimited()
+	for i, want := range []int{200, http.StatusTooManyRequests} {
+		w := httptest.NewRecorder()
+		limited.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/v1/health?network=mainnet", nil))
+		if w.Code != want {
+			t.Fatalf("mainnet request %d: %d, want %d", i+1, w.Code, want)
+		}
+	}
+	for i := 0; i < 3; i++ {
+		w := httptest.NewRecorder()
+		limited.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/v1/health?network=testnet", nil))
+		if w.Code != 200 {
+			t.Fatalf("testnet request %d: %d with no testnet limit", i+1, w.Code)
+		}
+	}
+	if _, _, err := multiNetworkHandler(context.Background(), cfg, 0, nil, observability{networkRateLimits: map[string]int{"mainnet": -1}}); err == nil {
+		t.Fatal("negative per-network limit accepted")
 	}
 
 	cfg.RPCURL = "testnet=" + testnetRPC.URL
