@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+- Add `sep47idx completion bash|zsh|fish`. The script is built from the
+  command table and each command's own flag set, completes every command and
+  flag plus the values of `--network`, `--tier` and `--kind`, and is tested by
+  sourcing it in bash and fish. Installation for each shell is in
+  `docs/cli.md` (#280).
+- Every failure path honours `--json`: the remaining `errorf` paths and flag
+  syntax errors now go through the JSON error writer with a catalogued code.
+  `health` gains `--json` and the `unhealthy` code; invalid config values are
+  `bad_request` (`config.ErrInvalidValue`) instead of `internal`. A test
+  drives every command into an error with `--json` (#281).
+- `docs/cli.md`'s help listing and flag tables are generated from the binary
+  by `make cli-docs`, and `TestCLIDocsMatchTheBinary` fails on a missing,
+  extra or changed command or flag. The drift it found is fixed, including
+  sections for `backup`, `health`, `migrate` and `seed` (#282).
+- `inspect` takes several files and directories (walked for `.wasm` files up
+  to `--max-depth`, default 8) and writes one JSON object per file with
+  `--json` or `--ndjson`. `--require-match` checks every file and the failure
+  lists each failing path. The `inspect-sep` action gains a multi-file mode
+  with a job-summary table and per-file annotations (#283).
 - Add `TestSyncSurvivesSIGKILL` (build tag `killresume`, `make kill-resume`),
   run nightly by the `integration` workflow. It builds `sep47idx` and
   `scripts/fakerpc`, kills `sync` with SIGKILL at 50 or more random moments
