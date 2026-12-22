@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Per-network metrics and rate limits for multi-network `serve`. Both HTTP
+  metrics and the access log carry a `network` label: a served network's
+  name, or `none` for requests answered before one was chosen.
+  `--network-rate-limit mainnet=60,testnet=600` (also
+  `SEP47IDX_NETWORK_RATE_LIMIT` and the `network-rate-limit` config-file key)
+  overrides `--rate-limit` per network. Each network keeps its own per-IP
+  window, and the `RateLimit-*` headers report the answering network's limit
+  (#270).
 - Add `GET /v1/rules`: every rule file the server loaded, with its SEP,
   `ruleset_version`, source, the SHA-256 of the file (the value stored in
   `interface_matches.rule_file_sha256`), required and optional function

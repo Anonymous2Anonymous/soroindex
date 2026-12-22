@@ -27,6 +27,8 @@ Usage of serve:
         serve Prometheus-text request counts and latency histograms at /metrics
   -network string
         network: mainnet, testnet, or futurenet (env SEP47IDX_NETWORK) (default "testnet")
+  -network-rate-limit string
+        per-network override of --rate-limit, e.g. mainnet=60,testnet=600; a served network not named uses --rate-limit
   -rate-limit int
         requests per minute per peer IP; 0 disables limiting
   -read-header-timeout duration

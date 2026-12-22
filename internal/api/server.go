@@ -34,11 +34,17 @@ type Backend struct {
 // Options binds one or more read-only networks to a server. Set Networks to
 // serve several; Store, Network and RPC are the single-network shorthand.
 type Options struct {
-	Store              *store.Store
-	Network            string
-	RPC                LatestLedger
-	Networks           map[string]Backend
-	RateLimit          int
+	Store     *store.Store
+	Network   string
+	RPC       LatestLedger
+	Networks  map[string]Backend
+	RateLimit int
+	// NetworkRateLimits overrides RateLimit (requests per minute per peer
+	// IP, 0 = off) for the networks it names, so a public mainnet API and a
+	// testnet API in one process can carry different limits. A served
+	// network it does not name uses RateLimit. Every key must be a served
+	// network.
+	NetworkRateLimits  map[string]int
 	Rulesets           map[int]string
 	CORSAllowedOrigins []string
 	// Metrics serves request counts and latency histograms at /metrics.
@@ -91,6 +97,14 @@ func New(o Options) (*Server, error) {
 	for name, b := range o.Networks {
 		if err := validateBackend(name, b); err != nil {
 			return nil, err
+		}
+	}
+	for name, limit := range o.NetworkRateLimits {
+		if _, ok := o.Networks[name]; !ok {
+			return nil, fmt.Errorf("api: rate limit for %q, which is not served", name)
+		}
+		if limit < 0 {
+			return nil, fmt.Errorf("api: rate limit for %s must not be negative", name)
 		}
 	}
 	if o.Rulesets == nil {
@@ -149,8 +163,10 @@ func validateBackend(name string, b Backend) error {
 
 // dispatch adds GET CORS, selects the network and bounds the request context
 // before dispatching. A network query parameter is removed before handlers
-// see it, so handlers that reject unknown query parameters still work.
-func (s *Server) dispatch(w http.ResponseWriter, r *http.Request) string {
+// see it, so handlers that reject unknown query parameters still work. It
+// returns the matched route pattern and the network served, each "" when the
+// request was answered before it was known.
+func (s *Server) dispatch(w http.ResponseWriter, r *http.Request) (string, string) {
 	corsAllowed := s.setCORSHeaders(w, r)
 	if r.Method == http.MethodOptions {
 		if len(s.options.CORSAllowedOrigins) > 0 {
@@ -163,23 +179,23 @@ func (s *Server) dispatch(w http.ResponseWriter, r *http.Request) string {
 			}
 		}
 		w.WriteHeader(http.StatusNoContent)
-		return ""
+		return "", ""
 	}
 	if r.Method != http.MethodGet {
 		w.Header().Set("Allow", "GET, OPTIONS")
 		writeError(w, http.StatusMethodNotAllowed, "bad_request", "only GET is supported")
-		return ""
+		return "", ""
 	}
 	q, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "bad_request", "invalid query")
-		return ""
+		return "", ""
 	}
 	network := ""
 	if values, ok := q["network"]; ok {
 		if len(values) != 1 || values[0] == "" {
 			writeError(w, http.StatusBadRequest, "bad_request", "network must be given once")
-			return ""
+			return "", ""
 		}
 		network = values[0]
 		q.Del("network")
@@ -188,22 +204,23 @@ func (s *Server) dispatch(w http.ResponseWriter, r *http.Request) string {
 	b, err := s.selectBackend(network)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "bad_request", err.Error())
-		return ""
+		return "", ""
 	}
-	rateLimitAllowed, rateLimitRemaining, rateLimitReset := s.limiter.allowN(r.RemoteAddr, s.options.RateLimit, lookupCost(r.URL.Path, q), time.Now())
+	limit := s.rateLimit(b.Network)
+	rateLimitAllowed, rateLimitRemaining, rateLimitReset := s.limiter.allowN(b.Network, r.RemoteAddr, limit, lookupCost(r.URL.Path, q), time.Now())
 	if !rateLimitAllowed {
 		w.Header().Set("Retry-After", "60")
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "request limit exceeded")
-		return ""
+		return "", b.Network
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
 	defer cancel()
 	ctx = context.WithValue(ctx, backendKey{}, b)
-	// Add rate limit headers when --rate-limit is set (limit > 0).
-	if s.options.RateLimit > 0 {
+	// Add rate limit headers when this network has a limit (limit > 0).
+	if limit > 0 {
 		// Set before the handler runs: headers added after the first write
 		// are never sent.
-		w.Header().Set("RateLimit-Limit", strconv.Itoa(s.options.RateLimit))
+		w.Header().Set("RateLimit-Limit", strconv.Itoa(limit))
 		w.Header().Set("RateLimit-Remaining", strconv.Itoa(max(rateLimitRemaining, 0)))
 		// Reset is whole seconds until this peer's one-minute window ends.
 		w.Header().Set("RateLimit-Reset", strconv.FormatInt(max(rateLimitReset-time.Now().Unix(), 0), 10))
@@ -211,10 +228,10 @@ func (s *Server) dispatch(w http.ResponseWriter, r *http.Request) string {
 	r = r.WithContext(ctx)
 	if etagEligible(r.URL.Path) {
 		s.serveTagged(w, r, b, s.mux)
-		return r.Pattern
+		return r.Pattern, b.Network
 	}
 	s.mux.ServeHTTP(w, r)
-	return r.Pattern
+	return r.Pattern, b.Network
 }
 
 func (s *Server) setCORSHeaders(w http.ResponseWriter, r *http.Request) bool {
@@ -246,6 +263,14 @@ func validateCORSOrigin(origin string) error {
 		return fmt.Errorf("api: invalid CORS origin %q: expected an http(s) origin without a path", origin)
 	}
 	return nil
+}
+
+// rateLimit is the per-minute limit for one served network.
+func (s *Server) rateLimit(network string) int {
+	if limit, ok := s.options.NetworkRateLimits[network]; ok {
+		return limit
+	}
+	return s.options.RateLimit
 }
 
 func (s *Server) selectBackend(network string) (Backend, error) {
