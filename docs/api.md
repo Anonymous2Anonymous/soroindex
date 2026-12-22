@@ -384,11 +384,17 @@ Server-Sent Events stream of contract version upgrades.
 
 Each event has `id` set to its ledger and `data` set to a `VersionChange` as JSON.
 Resume with `since` or the `Last-Event-ID` header; the header takes precedence.
+`contract` and `sep` narrow the stream and combine with AND. They are validated
+before the stream starts, like every other query parameter, and apply to a
+resumed stream exactly as to a new one. Events of one ledger are never split
+across reads, so resuming after the last `id` received loses nothing.
 Connection limits and idle timeouts follow the server's settings.
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `since` | query | integer; 0 to 4294967295 | no | Replay upgrades from after this ledger |
+| `contract` | query | string | no | Comma-separated contract IDs (full C… strkeys), at most 100; only upgrades of these contracts. |
+| `sep` | query | string; example `41` | no | Comma-separated SEP numbers; only upgrades that change, for at least one of them, whether the code declares the SEP or the code's inferred status under the server's loaded ruleset. A contract's first version counts as a change from no code. |
 | `Last-Event-ID` | header | string | no | The last event `id` received; resumes after that ledger and takes precedence over `since` |
 | `network` | query | string: `mainnet`, `testnet` | no | `mainnet` or `testnet`. Required, exactly once, when the server was started with more than one database; a single-network server also accepts its own name. |
 

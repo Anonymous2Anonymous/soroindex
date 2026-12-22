@@ -341,8 +341,17 @@ func writeError(w http.ResponseWriter, status int, code, message string) {
 }
 
 // upgradesSSE streams contract version upgrades as Server-Sent Events.
-// Query parameter: since (uint32 ledger number, optional) - resume from this ledger.
-// Last-Event-ID header is also supported for automatic resume.
+// Query parameters, validated like every other endpoint's before the stream
+// starts:
+//   - since: uint32 ledger number, optional; resume after this ledger.
+//   - contract: comma list of contract IDs (at most store.MaxLookupIDs);
+//     only upgrades of these contracts.
+//   - sep: comma list of SEP numbers; only upgrades that change, for one of
+//     them, whether the code declares it or its inferred status under the
+//     loaded rulesets.
+//
+// Last-Event-ID is also supported for automatic resume and takes precedence
+// over since; the filters apply to the resumed stream as to a new one.
 // The stream sends events with id=<ledger> and data=<JSON VersionChange>.
 // Connection limits and idle timeouts are enforced by the HTTP server settings.
 func (s *Server) upgradesSSE(w http.ResponseWriter, r *http.Request) {
@@ -352,10 +361,15 @@ func (s *Server) upgradesSSE(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusMethodNotAllowed, "bad_request", "only GET is supported")
 		return
 	}
+	q, err := parseQuery(r, "since", "contract", "sep")
+	if err != nil {
+		writeError(w, 400, "bad_request", "unknown, repeated or empty query parameter")
+		return
+	}
 
 	// Parse since parameter (from query or Last-Event-ID header).
 	since := uint32(0)
-	if v := r.URL.Query().Get("since"); v != "" {
+	if v := q.Get("since"); v != "" {
 		n, err := strconv.ParseUint(v, 10, 32)
 		if err != nil {
 			writeError(w, 400, "bad_request", "invalid since parameter")
@@ -368,6 +382,21 @@ func (s *Server) upgradesSSE(w http.ResponseWriter, r *http.Request) {
 		n, err := strconv.ParseUint(lei, 10, 32)
 		if err == nil {
 			since = uint32(n)
+		}
+	}
+	filter := store.UpgradeFilter{Rulesets: s.options.Rulesets}
+	if v, ok := q["contract"]; ok {
+		filter.ContractIDs, err = store.ParseContractIDs(v[0])
+		if err != nil {
+			writeError(w, 400, "bad_request", fmt.Sprintf("contract must be a comma list of at most %d contract IDs", store.MaxLookupIDs))
+			return
+		}
+	}
+	if v, ok := q["sep"]; ok {
+		filter.SEPs, err = store.ParseSEPs(v[0])
+		if err != nil {
+			writeError(w, 400, "bad_request", "invalid sep list")
+			return
 		}
 	}
 
@@ -406,7 +435,7 @@ func (s *Server) upgradesSSE(w http.ResponseWriter, r *http.Request) {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			changes, err := b.Store.VersionChanges(ctx, lastSentLedger, 1000)
+			changes, err := b.Store.VersionChangesFiltered(ctx, lastSentLedger, 1000, filter)
 			if err != nil {
 				// Log error but keep connection alive.
 				slog.ErrorContext(ctx, "SSE version changes query failed", "error", err)

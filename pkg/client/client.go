@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -557,9 +558,39 @@ func (c *Client) GetHealth(ctx context.Context) (*HealthResponse, error) {
 // If the client has a Last-Event-ID set (via WithLastEventID), it will be
 // sent as a header and takes precedence over the `since` parameter.
 func (c *Client) UpgradesStream(ctx context.Context, since uint32, handler func(VersionChange) error) error {
+	return c.UpgradesStreamFiltered(ctx, since, UpgradeFilter{}, handler)
+}
+
+// UpgradeFilter narrows UpgradesStreamFiltered. The zero value streams every
+// upgrade; set fields combine with AND. The server validates both lists and
+// answers 400 for an invalid entry, more than 100 contracts, or more than 100
+// SEPs.
+type UpgradeFilter struct {
+	// Contracts keeps only upgrades of these contracts (C… strkeys), so a
+	// wallet can follow its own tokens without receiving every upgrade.
+	Contracts []string
+	// SEPs keeps only upgrades that change, for at least one listed SEP,
+	// whether the code declares it or its inferred status.
+	SEPs []int
+}
+
+// UpgradesStreamFiltered is UpgradesStream with server-side filters. The
+// filters are sent on every request, including one resumed with
+// WithLastEventID, so a resumed stream keeps the same selection.
+func (c *Client) UpgradesStreamFiltered(ctx context.Context, since uint32, filter UpgradeFilter, handler func(VersionChange) error) error {
 	q := url.Values{}
 	if since > 0 && c.lastEventID == "" {
 		q.Set("since", fmt.Sprintf("%d", since))
+	}
+	if len(filter.Contracts) > 0 {
+		q.Set("contract", strings.Join(filter.Contracts, ","))
+	}
+	if len(filter.SEPs) > 0 {
+		seps := make([]string, len(filter.SEPs))
+		for i, n := range filter.SEPs {
+			seps[i] = strconv.Itoa(n)
+		}
+		q.Set("sep", strings.Join(seps, ","))
 	}
 	u := c.baseURL + "/v1/events/upgrades"
 	if len(q) > 0 {

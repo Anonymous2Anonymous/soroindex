@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Filter `GET /v1/events/upgrades` with `contract` (up to 100 contract IDs)
+  and `sep` (SEP numbers whose declared or inferred status the upgrade
+  changes). Filters are validated before the stream starts and apply to a
+  stream resumed with `Last-Event-ID`. A page of events no longer ends partway
+  through a ledger, so resuming after the last `id` never skips the rest of
+  that ledger. `pkg/client` gains `UpgradesStreamFiltered` (#273).
+- `serve` from a read-only data directory is now tested: with sync running, a
+  reader with no write access follows every batch. With no writer and no
+  `-wal` file it fails with `wal_unavailable` (`store.ErrReadOnlyNoWAL`),
+  which `--wait-for-db` retries. The systemd serve unit uses `ReadOnlyPaths=`
+  (#272).
 - Add `TestSyncSurvivesSIGKILL` (build tag `killresume`, `make kill-resume`),
   run nightly by the `integration` workflow. It builds `sep47idx` and
   `scripts/fakerpc`, kills `sync` with SIGKILL at 50 or more random moments

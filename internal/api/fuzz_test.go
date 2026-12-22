@@ -369,6 +369,7 @@ func FuzzRouter(f *testing.F) {
 		{"GET", "/nope", "", "", ""},
 		{"GET", "/v1/contracts/", "", "", ""},
 		{"GET", "/v1/events/upgrades", "since=1", "Last-Event-ID", "1"},
+		{"GET", "/v1/events/upgrades", "sep=41&contract=" + knownID, "Last-Event-ID", "1"},
 		// Shapes that have historically broken routers: traversal, a double
 		// slash, an encoded NUL, a semicolon query separator.
 		{"GET", "/v1/../v1/contracts", "", "", ""},

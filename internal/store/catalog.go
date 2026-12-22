@@ -364,15 +364,66 @@ type VersionChange struct {
 	ExecRef      *Reference `json:"exec_ref"`
 }
 
+// UpgradeFilter narrows VersionChangesFiltered. The zero value matches every
+// change. Fields combine with AND.
+type UpgradeFilter struct {
+	// ContractIDs keeps only changes to these contracts. Callers pass IDs
+	// validated by ParseContractIDs; they are validated again here.
+	ContractIDs []string
+	// SEPs keeps only changes that alter, for at least one listed SEP,
+	// whether the code declares it or the code's inferred status under
+	// Rulesets. A contract's first version counts as a change from
+	// nothing, so creating a contract that declares the SEP matches.
+	SEPs []int
+	// Rulesets maps SEP to the loaded ruleset_version, so the inferred
+	// comparison reads the rows the API serves elsewhere, never a stale
+	// ruleset's.
+	Rulesets map[int]string
+}
+
 // VersionChanges returns all contract version changes (upgrades) with
 // from_ledger > after, ordered by ledger. This is used for SSE streaming.
 // A bounded window is enforced to limit replay size.
 func (s *Store) VersionChanges(ctx context.Context, after uint32, limit int) ([]VersionChange, error) {
+	return s.VersionChangesFiltered(ctx, after, limit, UpgradeFilter{})
+}
+
+// VersionChangesFiltered is VersionChanges narrowed by f. The stream's event
+// ID is the ledger, so a client resumes with "after this ledger"; a page
+// therefore never ends partway through a ledger. When limit cuts a ledger,
+// its rows are left for the next call, unless that ledger alone fills the
+// page, in which case the page is returned whole rather than never
+// advancing.
+func (s *Store) VersionChangesFiltered(ctx context.Context, after uint32, limit int, f UpgradeFilter) ([]VersionChange, error) {
 	if limit == 0 {
 		limit = 1000
 	}
 	if limit < 1 || limit > 10000 {
 		return nil, ErrBadQuery
+	}
+	if len(f.ContractIDs) > MaxLookupIDs || len(f.SEPs) > 100 {
+		return nil, ErrBadQuery
+	}
+	for _, id := range f.ContractIDs {
+		if ValidateContractID(id) != nil {
+			return nil, ErrBadQuery
+		}
+	}
+	ids, err := json.Marshal(f.ContractIDs)
+	if err != nil {
+		return nil, err
+	}
+	seps, err := json.Marshal(f.SEPs)
+	if err != nil {
+		return nil, err
+	}
+	rulesets := f.Rulesets
+	if rulesets == nil {
+		rulesets = map[int]string{}
+	}
+	versions, err := json.Marshal(rulesets)
+	if err != nil {
+		return nil, err
 	}
 	rows, err := s.DB.QueryContext(ctx, `
 		SELECT cv.contract_id, cv.wasm_hash, cv.from_ledger, cv.to_ledger, cv.exec_ref_owner, cv.exec_ref_tag, c.kind,
@@ -382,8 +433,18 @@ func (s *Store) VersionChanges(ctx context.Context, after uint32, limit int) ([]
 		LEFT JOIN contract_versions prev
 		       ON prev.contract_id = cv.contract_id AND prev.to_ledger = cv.from_ledger
 		WHERE cv.from_ledger > ?
+		  AND (? = 0 OR cv.contract_id IN (SELECT value FROM json_each(?)))
+		  AND (? = 0 OR EXISTS (
+		        SELECT 1 FROM json_each(?) s
+		        WHERE EXISTS (SELECT 1 FROM wasm_claims wc WHERE wc.wasm_hash = cv.wasm_hash AND wc.sep = s.value)
+		              <> EXISTS (SELECT 1 FROM wasm_claims wc WHERE wc.wasm_hash = prev.wasm_hash AND wc.sep = s.value)
+		           OR (SELECT im.status FROM interface_matches im
+		               WHERE im.wasm_hash = cv.wasm_hash AND im.sep = s.value AND im.ruleset_version = json_extract(?, '$.' || s.value))
+		              IS NOT
+		              (SELECT im.status FROM interface_matches im
+		               WHERE im.wasm_hash = prev.wasm_hash AND im.sep = s.value AND im.ruleset_version = json_extract(?, '$.' || s.value))))
 		ORDER BY cv.from_ledger, cv.contract_id
-		LIMIT ?`, after, limit)
+		LIMIT ?`, after, len(f.ContractIDs), string(ids), len(f.SEPs), string(seps), string(versions), string(versions), limit)
 	if err != nil {
 		return nil, err
 	}
@@ -424,5 +485,26 @@ func (s *Store) VersionChanges(ctx context.Context, after uint32, limit int) ([]
 
 		changes = append(changes, v)
 	}
-	return changes, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return wholeLedgers(changes, limit), nil
+}
+
+// wholeLedgers drops the trailing rows of the last ledger when a full page
+// may have cut that ledger short, so resuming after the last returned ledger
+// loses nothing. A page that holds only one ledger is kept whole.
+func wholeLedgers(changes []VersionChange, limit int) []VersionChange {
+	if len(changes) < limit || len(changes) == 0 {
+		return changes
+	}
+	last := changes[len(changes)-1].Ledger
+	cut := len(changes)
+	for cut > 0 && changes[cut-1].Ledger == last {
+		cut--
+	}
+	if cut == 0 {
+		return changes
+	}
+	return changes[:cut]
 }

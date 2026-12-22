@@ -276,9 +276,15 @@ paths:
       description: |
         Each event has `id` set to its ledger and `data` set to a `VersionChange` as JSON.
         Resume with `since` or the `Last-Event-ID` header; the header takes precedence.
+        `contract` and `sep` narrow the stream and combine with AND. They are validated
+        before the stream starts, like every other query parameter, and apply to a
+        resumed stream exactly as to a new one. Events of one ledger are never split
+        across reads, so resuming after the last `id` received loses nothing.
         Connection limits and idle timeouts follow the server's settings.
       parameters:
         - $ref: "#/components/parameters/since"
+        - $ref: "#/components/parameters/upgradeContract"
+        - $ref: "#/components/parameters/upgradeSep"
         - $ref: "#/components/parameters/lastEventId"
         - $ref: "#/components/parameters/network"
       responses:
@@ -422,6 +428,27 @@ components:
         type: integer
         minimum: 0
         maximum: 4294967295
+
+    upgradeContract:
+      name: contract
+      in: query
+      required: false
+      description: |
+        Comma-separated contract IDs (full C… strkeys), at most 100; only upgrades of these contracts.
+      schema:
+        type: string
+
+    upgradeSep:
+      name: sep
+      in: query
+      required: false
+      description: |
+        Comma-separated SEP numbers; only upgrades that change, for at least one of them, whether
+        the code declares the SEP or the code's inferred status under the server's loaded ruleset.
+        A contract's first version counts as a change from no code.
+      schema:
+        type: string
+        example: "41"
 
     lastEventId:
       name: Last-Event-ID
