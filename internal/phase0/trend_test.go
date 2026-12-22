@@ -1,6 +1,8 @@
 package phase0
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -133,5 +135,154 @@ func TestRenderTrend_MethodLabelVisible(t *testing.T) {
 	out := RenderTrend(tr)
 	if !strings.Contains(out, "retention-window") {
 		t.Error("method column should appear in trend output")
+	}
+}
+
+func withPerSEP(s Summary, declared, inferred []SEPCount) Summary {
+	s.PerSEP = declared
+	s.InferredPerSEP = inferred
+	return s
+}
+
+func TestPointFromSummary_PerSEP(t *testing.T) {
+	s := withPerSEP(makeSummary("mainnet", "census", "1", "2026-10-07T00:00:00Z", 100, 3, 50, 9, 400, []string{"sep41-v0.5.2"}),
+		[]SEPCount{{SEP: 41, Pair: Pair{Hashes: 2, Contracts: 8}}, {SEP: 40, Pair: Pair{Hashes: 1, Contracts: 1}}},
+		[]SEPCount{{SEP: 41, Pair: Pair{Hashes: 5, Contracts: 70}}, {SEP: 50, Pair: Pair{}}})
+	pt := PointFromSummary(s)
+	if len(pt.PerSEP) != 3 {
+		t.Fatalf("got %d SEPs, want 3: %+v", len(pt.PerSEP), pt.PerSEP)
+	}
+	byS := map[int]TrendSEP{}
+	for i, c := range pt.PerSEP {
+		if i > 0 && pt.PerSEP[i-1].SEP >= c.SEP {
+			t.Fatal("per-SEP points not sorted by SEP")
+		}
+		byS[c.SEP] = c
+	}
+	if c := byS[41]; c.Declared != (Pair{2, 8}) || c.Inferred == nil || *c.Inferred != (Pair{5, 70}) {
+		t.Errorf("SEP 41 = %+v", c)
+	}
+	if c := byS[40]; c.Declared != (Pair{1, 1}) || c.Inferred != nil {
+		t.Errorf("SEP 40 without a rule must be not measured, got %+v", c)
+	}
+	if c := byS[50]; c.Declared != (Pair{}) || c.Inferred == nil || *c.Inferred != (Pair{}) {
+		t.Errorf("SEP 50 with a rule and no match must be a measured zero, got %+v", c)
+	}
+}
+
+func TestPointFromSummary_OldSummaryUsesSEP41Status(t *testing.T) {
+	s := makeSummary("mainnet", "census", "1", "2026-10-07T00:00:00Z", 100, 0, 50, 0, 400, nil)
+	s.SEP41.Status = map[string]Pair{"match": {Hashes: 4, Contracts: 12}, "partial": {Hashes: 1}}
+	pt := PointFromSummary(s)
+	if len(pt.PerSEP) != 1 || pt.PerSEP[0].SEP != 41 || pt.PerSEP[0].Inferred == nil || *pt.PerSEP[0].Inferred != (Pair{4, 12}) {
+		t.Fatalf("got %+v", pt.PerSEP)
+	}
+}
+
+func TestAppendTrend(t *testing.T) {
+	dir := t.TempDir()
+	prev := withPerSEP(makeSummary("testnet", "retention-window", "1", "2026-09-01T00:00:00Z", 5000000, 2, 100, 5, 200, nil),
+		[]SEPCount{{SEP: 41, Pair: Pair{2, 5}}}, []SEPCount{{SEP: 41, Pair: Pair{3, 9}}})
+	if err := WriteSummary(dir, prev); err != nil {
+		t.Fatal(err)
+	}
+	next := withPerSEP(makeSummary("testnet", "retention-window", "1", "2026-10-01T00:00:00Z", 5097816, 3, 107, 7, 183, nil),
+		[]SEPCount{{SEP: 41, Pair: Pair{3, 7}}}, []SEPCount{{SEP: 41, Pair: Pair{4, 11}}})
+
+	// The first append keeps the summary already on disk as point one.
+	if err := AppendTrend(dir, next); err != nil {
+		t.Fatal(err)
+	}
+	pts, err := ReadTrendPoints(dir, "testnet")
+	if err != nil || len(pts) != 2 {
+		t.Fatalf("got %d points, %v; want 2", len(pts), err)
+	}
+	if pts[0].GeneratedAt != prev.GeneratedAt || pts[1].GeneratedAt != next.GeneratedAt {
+		t.Fatalf("points out of order: %s, %s", pts[0].GeneratedAt, pts[1].GeneratedAt)
+	}
+	// Appending the same run again replaces it rather than adding a row.
+	if err := AppendTrend(dir, next); err != nil {
+		t.Fatal(err)
+	}
+	if pts, _ = ReadTrendPoints(dir, "testnet"); len(pts) != 2 {
+		t.Fatalf("re-append duplicated a point: %d points", len(pts))
+	}
+	if pts[1].PerSEP[0].Inferred == nil || *pts[1].PerSEP[0].Inferred != (Pair{4, 11}) {
+		t.Fatalf("point 2 SEP 41 inferred = %+v", pts[1].PerSEP[0].Inferred)
+	}
+}
+
+func TestReadTrendPoints_MissingAndWrongNetwork(t *testing.T) {
+	dir := t.TempDir()
+	if pts, err := ReadTrendPoints(dir, "mainnet"); err != nil || pts != nil {
+		t.Fatalf("missing file: %v, %v", pts, err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "mainnet-trend.json"), []byte(`{"network":"testnet","points":[]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ReadTrendPoints(dir, "mainnet"); err == nil {
+		t.Fatal("trend file for another network accepted")
+	}
+}
+
+func TestTrendSeries_SplitsMethods(t *testing.T) {
+	a := PointFromSummary(makeSummary("testnet", "retention-window", "1", "2026-09-01T00:00:00Z", 1, 0, 1, 0, 1, nil))
+	b := PointFromSummary(makeSummary("testnet", "full-census", "1", "2026-10-01T00:00:00Z", 2, 0, 1, 0, 1, nil))
+	c := PointFromSummary(makeSummary("testnet", "retention-window", "1", "2026-11-01T00:00:00Z", 3, 0, 1, 0, 1, nil))
+	series := TrendSeries("testnet", []TrendPoint{a, b, c})
+	if len(series) != 2 || len(series[0].Points) != 2 || len(series[1].Points) != 1 {
+		t.Fatalf("got %+v", series)
+	}
+	for _, tr := range series {
+		for _, pt := range tr.Points {
+			if pt.Method != tr.Points[0].Method {
+				t.Fatal("a series mixes methods")
+			}
+		}
+	}
+}
+
+func TestRenderTrend_PerSEPTable(t *testing.T) {
+	s1 := withPerSEP(makeSummary("mainnet", "census", "1", "2026-10-07T00:00:00Z", 100, 3, 50, 9, 400, nil),
+		[]SEPCount{{SEP: 40, Pair: Pair{1, 1}}}, []SEPCount{{SEP: 41, Pair: Pair{5, 70}}})
+	var tr Trend
+	if err := tr.AddPoint(s1); err != nil {
+		t.Fatal(err)
+	}
+	out := RenderTrend(tr)
+	for _, want := range []string{
+		"### Per-SEP trend (Mainnet)",
+		"Method of every row: census",
+		"| 2026-10-07T00:00:00Z | 100 | 40 | 1 | 1 | not measured | not measured |",
+		"| 2026-10-07T00:00:00Z | 100 | 41 | 0 | 0 | 5 | 70 |",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in:\n%s", want, out)
+		}
+	}
+}
+
+func TestRegenerateAdoption_RendersTrendPerMethod(t *testing.T) {
+	dir := t.TempDir()
+	s1 := withPerSEP(makeSummary("testnet", "retention-window", "1", "2026-09-01T00:00:00Z", 1, 0, 1, 0, 1, nil), []SEPCount{{SEP: 41, Pair: Pair{1, 1}}}, nil)
+	s2 := withPerSEP(makeSummary("testnet", "full-census", "1", "2026-10-01T00:00:00Z", 2, 0, 1, 0, 1, nil), []SEPCount{{SEP: 41, Pair: Pair{2, 2}}}, nil)
+	if err := WriteSummary(dir, s1); err != nil {
+		t.Fatal(err)
+	}
+	if err := AppendTrend(dir, s2); err != nil {
+		t.Fatal(err)
+	}
+	if err := WriteSummary(dir, s2); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "ADOPTION.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	md := string(b)
+	for _, want := range []string{"Method of every row: retention-window", "Method of every row: full-census"} {
+		if strings.Count(md, want) != 1 {
+			t.Errorf("want one %q section, got %d", want, strings.Count(md, want))
+		}
 	}
 }

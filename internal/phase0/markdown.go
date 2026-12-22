@@ -9,6 +9,13 @@ import (
 // RenderAdoption renders report/ADOPTION.md from per-network summaries.
 // Every number in it comes from a Summary; nothing is typed in by hand.
 func RenderAdoption(sums []Summary) string {
+	return RenderAdoptionWithTrends(sums, nil)
+}
+
+// RenderAdoptionWithTrends renders ADOPTION.md with, for each network, the
+// trend series recorded for it (one table per method). A network with no
+// series gets no trend section.
+func RenderAdoptionWithTrends(sums []Summary, trends map[string][]Trend) string {
 	sort.Slice(sums, func(i, j int) bool { return order(sums[i].Network) < order(sums[j].Network) })
 	var b strings.Builder
 	p := func(format string, a ...any) { fmt.Fprintf(&b, format, a...) }
@@ -212,6 +219,9 @@ func RenderAdoption(sums []Summary) string {
 				p(". The original window and strata above were retained; expired ledgers were not sampled.\n\n")
 			}
 		}
+		for _, tr := range trends[s.Network] {
+			b.WriteString(RenderTrend(tr))
+		}
 	}
 	return b.String()
 }
@@ -317,5 +327,39 @@ func RenderTrend(tr Trend) string {
 			strings.Join(pt.RulesetVersions, ", "))
 	}
 	p("\n")
+	renderTrendPerSEP(p, tr)
 	return b.String()
+}
+
+// renderTrendPerSEP renders one row per run and SEP. Inferred is "not
+// measured" when the run loaded no rule file for that SEP, which is
+// different from a measured zero.
+func renderTrendPerSEP(p func(string, ...any), tr Trend) {
+	p("### Per-SEP trend (%s)\n\n", title(tr.Network))
+	p("Method of every row: %s\n\n", tr.Points[0].Method)
+	p("Declared counts come from SEP-47 meta; inferred counts are interface matches against the rule file named in the run's rulesets, whether or not the code declares the SEP. ")
+	p("Hashes and contracts are counted over the measured population of each run.\n\n")
+	hasRows := false
+	for _, pt := range tr.Points {
+		if len(pt.PerSEP) > 0 {
+			hasRows = true
+			break
+		}
+	}
+	if !hasRows {
+		p("No run declared or matched any SEP.\n\n")
+		return
+	}
+	p("| Run (UTC) | Ledger | SEP | Declared (hash) | Declared (contract) | Inferred match (hash) | Inferred match (contract) |\n")
+	p("| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n")
+	for _, pt := range tr.Points {
+		for _, c := range pt.PerSEP {
+			ih, ic := "not measured", "not measured"
+			if c.Inferred != nil {
+				ih, ic = fmt.Sprint(c.Inferred.Hashes), fmt.Sprint(c.Inferred.Contracts)
+			}
+			p("| %s | %d | %d | %d | %d | %s | %s |\n", pt.GeneratedAt, pt.LatestLedger, c.SEP, c.Declared.Hashes, c.Declared.Contracts, ih, ic)
+		}
+	}
+	p("\n")
 }
