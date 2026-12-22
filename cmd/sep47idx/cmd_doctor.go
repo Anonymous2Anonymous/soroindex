@@ -1,7 +1,6 @@
 package main
 
 import (
-	"time"
 	"context"
 	"errors"
 	"flag"
@@ -10,6 +9,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/Soroban-CII/soroindex/internal/config"
 	"github.com/Soroban-CII/soroindex/internal/match"

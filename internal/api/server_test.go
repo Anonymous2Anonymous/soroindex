@@ -56,7 +56,6 @@ func serve(t *testing.T, s *Server, path string) *httptest.ResponseRecorder {
 	return w
 }
 func TestHealthReportsFreshTipAndReadOnlyStore(t *testing.T) {
-	storePath := filepath.Join(t.TempDir(), "api.db")
 	ro := apiStore(t, func(w *store.Store) {
 		if err := w.SetState(context.Background(), store.KeyLastLedger, "100"); err != nil {
 			t.Fatal(err)

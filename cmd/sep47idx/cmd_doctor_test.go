@@ -7,18 +7,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Soroban-CII/soroindex/internal/store"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"github.com/Soroban-CII/soroindex/internal/config"
+	"github.com/Soroban-CII/soroindex/internal/store"
+	"github.com/stellar/go-stellar-sdk/strkey"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
-	"github.com/Soroban-CII/soroindex/internal/config"
-	"github.com/stellar/go-stellar-sdk/strkey"
 )
-
 
 func doctorRPC(t *testing.T, passphrase string, latest uint32) *httptest.Server {
 	t.Helper()
