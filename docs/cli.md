@@ -161,9 +161,15 @@ $ sep47idx sync --network testnet --db s20.db --seed report/testnet-contracts.cs
 seeded 2000 of 2000 contracts (0 not found, 37 archived, 0 hash hints differed); fetched 514 wasm; last_ledger 5066294
 ```
 
+`--recompute` also resolves `matched_version` again for every verdict under the loaded
+ruleset versions and rewrites the ones that differ: verdicts written before migration 0010,
+which carry none, and verdicts whose newest implemented version moved because a release added
+a historical rule file. It reads stored signatures only and never changes a status. This run
+is on a new, empty database:
+
 ```text
 $ sep47idx sync --network testnet --db smoke2.db --recompute
-recompute: 0 recomputed, 0 no_spec, 0 need a re-fetch (analyzed before migration 0002), 0 archived before parsing
+recompute: 0 recomputed, 0 no_spec, 0 need a re-fetch (analyzed before migration 0002), 0 archived before parsing, 0 matched versions refreshed
 ```
 
 The seed file needs a `contract_id` column (other columns are ignored), or no header and one contract ID per line. `--allow-invocation` exists for claim sources that simulate contract calls; none ships enabled.
@@ -244,6 +250,13 @@ Read-only current contract queries share the API's AND/OR and tier semantics.
 `--kind`, `--limit` (1..500, default 50) and `--cursor` match the API. JSON includes
 `next_cursor`; human and default one-page CSV output write continuation information to stderr.
 `--csv` and `--json` cannot be combined. Environment values follow the same flag rules.
+`--csv` writes the same columns as the API's CSV listings (`Accept: text/csv`, see
+[CSV listings](api.md#csv-listings)); the CLI ends rows with LF, the API with CRLF.
+`--matched-version` keeps contracts whose newest implemented version of a SEP is the one
+given, for example `--implements 41 --matched-version sep41-v0.5.2` for tokens that accept
+`MuxedAddress` (see [Matched versions](api.md#matched-versions)). It must be a version this
+binary has a rule file for. It narrows the inferred tier, which it selects when `--tier` is not
+set; another tier, from the flag, the environment or a config file, is an error.
 
 ```text
 $ /workspace/scratch/stage-g/sep47idx query --db /workspace/scratch/stage-g/testnet.db --implements 41 --tier inferred --limit 1 --json
@@ -716,6 +729,11 @@ The CLI also reports `queued_wasm_fetches` and `oldest_queued_wasm_ledger` in
 JSON, and prints both in text output. The lowest ledger is `null` when the queue
 is empty or any queued entry has no recorded ledger; seeded fetch failures
 also have no originating ledger. `/v1/stats` returns the same fields.
+
+The JSON also carries `sac`, the breakdown of live Stellar Asset Contracts by
+asset that `GET /v1/stats` serves (see
+[Stellar Asset Contracts](api.md#stellar-asset-contracts)). The captures below
+were recorded before that field was added, so they do not show it.
 
 ```text
 $ /workspace/scratch/stage-g/sep47idx stats --db /workspace/scratch/stage-g/testnet.db

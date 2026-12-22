@@ -3,7 +3,8 @@
 > Machine-readable spec: [docs/openapi.yaml](openapi.yaml) (OpenAPI 3.1.0)
 
 The server implements all `/v1` endpoints and opens the index read-only. Start it
-with `sep47idx serve`. It serves JSON and enables GET CORS. POST and other write
+with `sep47idx serve`. It serves JSON, and contract listings as CSV on request
+([CSV listings](#csv-listings)). It enables GET CORS. POST and other write
 methods return a JSON error. `--rate-limit` sets requests per minute per peer IP;
 0 disables it. Forwarding headers do not override the peer address.
 
@@ -98,10 +99,13 @@ whenever the index advances or its rules change, and it is computed without
 hashing the body. Send it back as `If-None-Match`; a match returns `304 Not
 Modified` with no body. A weak form (`W/"..."`), a list of tags and `*` also match
 (the weak comparison RFC 9110 requires for `If-None-Match`); a stale, unquoted or
-malformed value gets a normal `200`.
+malformed value gets a normal `200`. A CSV listing has a tag of its own, derived
+from the JSON tag and the CSV media type, so a JSON tag never revalidates a CSV
+body or the reverse.
 
-Error responses carry no `ETag`. `/v1/health` (it reports the live RPC tip) and
-`/v1/events/upgrades` (a stream) are not tagged.
+Error responses carry no `ETag`. `/v1/health` (it reports the live RPC tip),
+`/v1/events/upgrades` (a stream) and `/v1/stats/history` (it serves report data
+built into the binary, which the index position does not track) are not tagged.
 
 Captured from the test fixture server (`/v1/seps`, last ledger 100), not from
 testnet:
@@ -139,6 +143,82 @@ in one request, for clients such as wallets that check every token a user holds.
 The lookup reports what the index stores. It does not filter by tier. Use the
 contract detail endpoint, or a filtered list, for claims.
 
+## CSV listings
+
+`GET /v1/contracts` (and `/contracts`) and the contract listing of
+`GET /v1/wasm/{hash}` are also served as CSV, so a listing loads into a
+spreadsheet without a script.
+
+- **Negotiation.** CSV is sent when the `Accept` header gives `text/csv` a
+  higher quality than `application/json`. Each type takes the q-value of the
+  most specific range that matches it: `text/csv`, then `text/*`, then `*/*`.
+  No `Accept` header, `*/*`, or a tie such as `text/csv, application/json` gets
+  JSON, so JSON stays the default. Listing responses carry `Vary: Accept`.
+- **Columns.** The columns and values are those of `sep47idx query --csv`, in
+  the same order: `contract_id,kind,wasm_hash,exec_ref_owner,exec_ref_tag,archived,tier`.
+  A missing Wasm hash or reference is an empty field, and `archived` is `true`
+  or `false`. `tier` is the tier the listing was filtered by. It is empty in the
+  Wasm listing, which is by hash rather than by tier.
+- **Format.** The format is RFC 4180: `Content-Type: text/csv; charset=utf-8; header=present`,
+  CRLF line ends, and one header row. A field that holds a comma, a double quote
+  or a line break is quoted, with inner quotes doubled.
+- **Raw tag values.** `exec_ref_tag` is chosen by the owner of the reference and
+  is written as stored. A spreadsheet may read a tag that starts with `=`, `+`,
+  `-` or `@` as a formula, so import the column as text.
+- **Pagination.** A CSV body has no `next_cursor`. When another page exists,
+  the response carries `Link: <target>; rel="next"` (RFC 8288). The target is
+  relative to the request URL: the same path and query, with `cursor` set to
+  the next cursor and `network` set to the network served. The last page has no
+  `Link` header. Every page starts with the header row.
+- **Exceptions.** A bulk lookup (`ids`) and every error response stay JSON,
+  whatever `Accept` asks for.
+
+## Stellar Asset Contracts
+
+Stellar Asset Contracts (SACs) are in the `protocol` tier only. The index
+records the asset a SAC wraps from the `name` field of the METADATA entry the
+protocol writes into the SAC's instance storage: `native`, or `CODE:ISSUER`.
+
+- **Finding the contract for an asset.** `GET /v1/contracts?sac_asset=native`
+  or `?sac_asset=USDC:G...` lists the SACs for that asset. The value must be
+  `native`, or a code of 1 to 12 ASCII letters and digits, a colon and a G…
+  account strkey. Anything else returns 400 before any query runs. Matching is
+  exact, and asset codes are case-sensitive. An omitted `tier` becomes
+  `protocol`. Any other `tier` returns 400, because no other tier holds SACs.
+  `archived`, `kind`, `limit` and `cursor` combine as usual. An asset with no
+  SAC returns 200 with an empty list.
+- **Breakdown in stats.** `GET /v1/stats` has a `sac` object over live SACs.
+  `native`, `issued` (`CODE:ISSUER`) and `unknown` add up to
+  `adoption.LiveSAC`. `top_issuers` lists the ten issuers with the most live
+  SACs (one SAC per asset code), most first, ties ordered by issuer.
+- **Unknown assets.** A SAC whose asset name the index did not record counts
+  as `unknown` and matches no `sac_asset` value. The index does not guess an
+  asset.
+
+## Matched versions
+
+Inferred results carry `matched_version`: the newest version of the SEP whose own
+interface the Wasm implements, checked strictly against each shipped version's types.
+A token whose `transfer` takes `MuxedAddress` implements `sep41-v0.5.2`. One that
+takes `Address` still matches the current SEP-41 rule file, but implements
+`sep41-v0.3.0`.
+
+- **Filter.** `GET /v1/contracts?tier=inferred&implements=41&matched_version=sep41-v0.5.2`
+  lists the tokens that accept `MuxedAddress`. The value must be a version this server
+  has a rule file for, current or historical (`rules/` and `rules/history/`). Anything
+  else returns 400 before any query runs. Matching is exact.
+- **Tier.** The filter narrows the inferred tier: the contract's current Wasm must
+  match the version's SEP under the loaded rule file. An omitted `tier` becomes
+  `inferred`. Any other `tier`, or `sac_asset`, returns 400.
+- **Stored with each verdict.** The version is stored with each verdict
+  (`interface_matches.matched_version`, migration 0010), so the filter walks the
+  contracts primary key and looks up each verdict by its primary key. Verdicts written
+  before migration 0010 carry no version and match nothing until
+  `sep47idx sync --recompute` fills them in. `--recompute` also corrects stored
+  versions after a release adds a historical rule file.
+- **Detail responses.** Contract and Wasm detail still compute `matched_version` when
+  they are read, from the rule files of the binary that serves them.
+
 ## Toolchain statistics
 
 `GET /v1/stats/toolchains` buckets the code the index measures by the `rsver`,
@@ -163,6 +243,30 @@ The `wasm_ref` detail carries `{owner, tag}`. Unresolved references have a null
 Wasm hash and no fabricated claims. Archival preserves details and history while
 excluding the contract from live lists and counts.
 
+## Adoption history
+
+`GET /v1/stats/history` serves the adoption trend that `sep47idx phase0` recorded
+for the network: each run's declaration rates by hash and by contract, and each
+SEP's declared and inferred counts. It does not read the index.
+
+- **Source.** The runs come from the Phase 0 report committed with the server's
+  build and embedded in the binary: `report/<network>-trend.json`, or
+  `report/<network>-summary.json` as a single run when the trend file has not been
+  written yet. `source` names the file. When the report has neither, the response
+  is `200` with `"source": null` and an empty `series`. A server picks up new runs
+  when it is rebuilt.
+- **One series per method.** Every point keeps the method, parser version and
+  ruleset versions it was measured with. Runs with different methods go in
+  different series, in the order each method first ran, with runs oldest first, so
+  a chart never draws one line across a change of method. `ADOPTION.md` splits its
+  trend tables the same way (`phase0.TrendSeries`).
+- **Not measured is null.** A SEP's `inferred` is null when that run loaded no rule
+  file for the SEP, so "not measured" never reads as zero.
+- **No `ETag`.** A rebuilt server can serve a different history at the same index
+  position, so the response is never tagged and `If-None-Match` always gets a
+  `200`.
+- Only `network` is accepted. Any other parameter returns 400.
+
 <!-- BEGIN API reference: generated from docs/openapi.yaml by `make api-reference`; do not edit by hand -->
 ## Reference
 
@@ -178,6 +282,7 @@ This section is generated from [openapi.yaml](openapi.yaml) (OpenAPI 3.1.0). Edi
 | `GET /v1/seps` | Live contract counts per SEP number and trust tier |
 | `GET /v1/stats` | Stored adoption numbers, anomalies, and sync state |
 | `GET /v1/stats/toolchains` | Toolchain versions of the measured code, with declaration and SEP-41 match rates |
+| `GET /v1/stats/history` | Adoption trend recorded by phase0, one series per census method |
 | `GET /v1/rules` | The rule files this server loaded and matches against |
 | `GET /v1/health` | Network, last indexed ledger, fresh RPC tip, and sync lag |
 | `GET /v1/events/upgrades` | Server-Sent Events stream of contract version upgrades |
@@ -193,15 +298,21 @@ least one OR entry. `ids` switches to a bulk lookup of up to 100 contracts and c
 combined with any other parameter except `network`. `/contracts` is an alias for this
 endpoint.
 
+A listing is JSON unless the `Accept` header prefers `text/csv` to `application/json`;
+then it is CSV with the columns of `sep47idx query --csv`, and the next page is in the
+`Link` header. A bulk lookup and every error stay JSON.
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `implements` | query | string; example `41` | no | Comma-separated SEP numbers; contract must implement all of them (AND) |
 | `implements_any` | query | string; example `41,46` | no | Comma-separated SEP numbers; contract must implement at least one (OR) |
-| `tier` | query | string: `declared`, `inferred`, `verified`, `protocol`; default `declared` | no | Trust tier to query. Default is `declared`. |
+| `tier` | query | string: `declared`, `inferred`, `verified`, `protocol`; default `declared` | no | Trust tier to query. Default is `declared`, or `protocol` when `sac_asset` is given, or `inferred` when `matched_version` is given. |
 | `kind` | query | string: `wasm`, `wasm_ref`, `sac` | no | Filter by executable kind |
 | `archived` | query | string: `true`, `false`; default `false` | no | `true` lists archived contracts only; `false` (the default) lists live contracts only |
 | `exec_ref_owner` | query | string; pattern `^C[A-Z2-7]{55}$` | no | Only contracts whose CAP-85 executable reference is owned by this contract (full C… strkey) |
 | `expiring_before` | query | integer; 0 to 4294967295 | no | Only contracts whose `live_until_ledger` is less than this ledger, that is, archived before it |
+| `sac_asset` | query | string; example `native` | no | Only Stellar Asset Contracts for this asset: `native`, or `CODE:ISSUER` with a 1–12 character code of ASCII letters and digits and a G… account strkey, as the protocol writes it in the SAC's METADATA. Matching is exact and case-sensitive. SACs are only in the `protocol` tier, which an omitted `tier` becomes; any other `tier` is a 400. A SAC whose asset name the index did not record matches no value. |
+| `matched_version` | query | string; example `sep41-v0.5.2` | no | Only contracts whose current Wasm matches this version's SEP under the loaded rule file and whose newest implemented version of that SEP is this one, for example `sep41-v0.5.2` (`transfer` takes `MuxedAddress`) or `sep41-v0.3.0` (`transfer` takes `Address`). It must be a version this server has a rule file for, current or historical; anything else is a 400. It narrows the `inferred` tier, which an omitted `tier` becomes; any other `tier`, or `sac_asset`, is a 400. Verdicts stored before migration 0010 carry no version and match nothing until `sep47idx sync --recompute` fills them in. |
 | `limit` | query | integer; 1 to 500; default `50` | no | Page size, 1–500. Default 50. |
 | `cursor` | query | string | no | Opaque base64url continuation token from `next_cursor` |
 | `ids` | query | string | no | Comma-separated contract IDs (full C… strkeys) for a bulk lookup, at most 100. One invalid entry fails the request with 400 naming its 1-based position. Duplicates collapse to their first position. |
@@ -209,7 +320,7 @@ endpoint.
 
 | Status | Meaning | Body |
 | --- | --- | --- |
-| 200 | Page of matching contracts, or the bulk lookup result when `ids` is given | `ContractPage` or `ContractLookup` |
+| 200 | Page of matching contracts, or the bulk lookup result when `ids` is given | `ContractPage` or `ContractLookup`; string (`text/csv`); header `Link`; header `Vary` |
 | 400 | Invalid parameter or cursor | `Error` |
 | 429 | `serve --rate-limit` is set and this client IP used its per-minute budget | `Error`; header `Retry-After` |
 | 500 | Internal server error | `Error` |
@@ -218,17 +329,19 @@ endpoint.
 
 Alias for /v1/contracts.
 
-Same handler, parameters and responses as `/v1/contracts`.
+Same handler, parameters and responses as `/v1/contracts`, including CSV listings.
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `implements` | query | string; example `41` | no | Comma-separated SEP numbers; contract must implement all of them (AND) |
 | `implements_any` | query | string; example `41,46` | no | Comma-separated SEP numbers; contract must implement at least one (OR) |
-| `tier` | query | string: `declared`, `inferred`, `verified`, `protocol`; default `declared` | no | Trust tier to query. Default is `declared`. |
+| `tier` | query | string: `declared`, `inferred`, `verified`, `protocol`; default `declared` | no | Trust tier to query. Default is `declared`, or `protocol` when `sac_asset` is given, or `inferred` when `matched_version` is given. |
 | `kind` | query | string: `wasm`, `wasm_ref`, `sac` | no | Filter by executable kind |
 | `archived` | query | string: `true`, `false`; default `false` | no | `true` lists archived contracts only; `false` (the default) lists live contracts only |
 | `exec_ref_owner` | query | string; pattern `^C[A-Z2-7]{55}$` | no | Only contracts whose CAP-85 executable reference is owned by this contract (full C… strkey) |
 | `expiring_before` | query | integer; 0 to 4294967295 | no | Only contracts whose `live_until_ledger` is less than this ledger, that is, archived before it |
+| `sac_asset` | query | string; example `native` | no | Only Stellar Asset Contracts for this asset: `native`, or `CODE:ISSUER` with a 1–12 character code of ASCII letters and digits and a G… account strkey, as the protocol writes it in the SAC's METADATA. Matching is exact and case-sensitive. SACs are only in the `protocol` tier, which an omitted `tier` becomes; any other `tier` is a 400. A SAC whose asset name the index did not record matches no value. |
+| `matched_version` | query | string; example `sep41-v0.5.2` | no | Only contracts whose current Wasm matches this version's SEP under the loaded rule file and whose newest implemented version of that SEP is this one, for example `sep41-v0.5.2` (`transfer` takes `MuxedAddress`) or `sep41-v0.3.0` (`transfer` takes `Address`). It must be a version this server has a rule file for, current or historical; anything else is a 400. It narrows the `inferred` tier, which an omitted `tier` becomes; any other `tier`, or `sac_asset`, is a 400. Verdicts stored before migration 0010 carry no version and match nothing until `sep47idx sync --recompute` fills them in. |
 | `limit` | query | integer; 1 to 500; default `50` | no | Page size, 1–500. Default 50. |
 | `cursor` | query | string | no | Opaque base64url continuation token from `next_cursor` |
 | `ids` | query | string | no | Comma-separated contract IDs (full C… strkeys) for a bulk lookup, at most 100. One invalid entry fails the request with 400 naming its 1-based position. Duplicates collapse to their first position. |
@@ -236,7 +349,7 @@ Same handler, parameters and responses as `/v1/contracts`.
 
 | Status | Meaning | Body |
 | --- | --- | --- |
-| 200 | Page of matching contracts, or the bulk lookup result when `ids` is given | `ContractPage` or `ContractLookup` |
+| 200 | Page of matching contracts, or the bulk lookup result when `ids` is given | `ContractPage` or `ContractLookup`; string (`text/csv`); header `Link`; header `Vary` |
 | 400 | Invalid parameter or cursor | `Error` |
 | 429 | `serve --rate-limit` is set and this client IP used its per-minute budget | `Error`; header `Retry-After` |
 | 500 | Internal server error | `Error` |
@@ -290,6 +403,11 @@ Parsed meta, claims, anomalies, and interface matches for one Wasm hash.
 
 `limit` and `cursor` page through `contracts`, the current live users of the Wasm.
 
+When the `Accept` header prefers `text/csv` to `application/json`, the response is that
+contract listing alone, as CSV with the columns of `sep47idx query --csv` (`tier` is
+empty: the listing is by hash, not by tier), and the next page is in the `Link` header.
+Errors stay JSON.
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `hash` | path | string; pattern `^[0-9a-f]{64}$` | yes | 64 lowercase hex characters |
@@ -299,7 +417,7 @@ Parsed meta, claims, anomalies, and interface matches for one Wasm hash.
 
 | Status | Meaning | Body |
 | --- | --- | --- |
-| 200 | Wasm evidence record | `WasmDetail` |
+| 200 | Wasm evidence record, or its contract listing as CSV | `WasmDetail`; string (`text/csv`); header `Link`; header `Vary` |
 | 400 | Invalid parameter or cursor | `Error` |
 | 404 | Resource not found | `Error` |
 | 429 | `serve --rate-limit` is set and this client IP used its per-minute budget | `Error`; header `Retry-After` |
@@ -359,6 +477,18 @@ unique Wasm hashes and live contracts side by side. Takes only `network`.
 | 429 | `serve --rate-limit` is set and this client IP used its per-minute budget | `Error`; header `Retry-After` |
 | 500 | Internal server error | `Error` |
 
+### `GET /v1/stats/history`
+
+Adoption trend recorded by phase0, one series per census method.
+
+Serves the adoption trend `sep47idx phase0` recorded for the network: each run's
+declaration rates and per-SEP declared and inferred counts, with the method, parser
+version and ruleset versions it was measured with. Runs with different methods are in
+different series, so they are never compared in one table. The points come from the
+Phase 0 report committed with the server's build: `report/<network>-trend.json`, or
+`report/<network>-summary.json` as a single point when no run has written the trend file yet.
+`source` names the file. It does not read the index. The response has no `ETag`,
+because a new build can change it at the same index position. Takes only `network`.
 ### `GET /v1/rules`
 
 The rule files this server loaded and matches against.
@@ -375,6 +505,7 @@ when the server starts. Takes only `network`.
 
 | Status | Meaning | Body |
 | --- | --- | --- |
+| 200 | Adoption history; `series` is empty and `source` null when the report holds no run for the network | `StatsHistory` |
 | 200 | Loaded rule files | `Rules` |
 | 400 | Invalid parameter or cursor | `Error` |
 | 429 | `serve --rate-limit` is set and this client IP used its per-minute budget | `Error`; header `Retry-After` |
@@ -694,12 +825,33 @@ Adoption counters over measured contracts and used Wasm hashes; field names are 
 | `GapContracts` | integer | yes |  |
 | `GapUsedHashes` | integer | yes |  |
 
+#### `SACBreakdown`
+
+Live Stellar Asset Contracts split by the asset each wraps, read from the asset name the protocol writes in each SAC's METADATA; native + issued + unknown equals adoption.LiveSAC
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `native` | integer | yes | Live SACs for the native asset |
+| `issued` | integer | yes | Live SACs for issued assets (CODE:ISSUER) |
+| `unknown` | integer | yes | Live SACs whose asset name the index did not record |
+| `top_issuers` | array of `SACIssuer` | yes | Issuers ranked by live SACs, most first, ties by issuer; at most 10, empty when no issued SAC is live |
+
+#### `SACIssuer`
+
+One issuing account and its number of live SACs, one per asset code
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `issuer` | string | yes | Issuing account (G... strkey), as the SAC's asset name records it |
+| `contracts` | integer | yes |  |
+
 #### `Stats`
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `network` | string | yes |  |
 | `adoption` | `Adoption` | yes | Adoption counters over measured contracts and used Wasm hashes; field names are served as written |
+| `sac` | `SACBreakdown` | yes | Live Stellar Asset Contracts split by the asset each wraps, read from the asset name the protocol writes in each SAC's METADATA; native + issued + unknown equals adoption.LiveSAC |
 | `anomalies` | object of integer | yes | Anomaly token counts keyed by anomaly code |
 | `archived_contracts` | integer | yes |  |
 | `total_contracts` | integer | yes |  |
@@ -738,6 +890,51 @@ Adoption counters over measured contracts and used Wasm hashes; field names are 
 | `sep41_match_pct_by_hash` | number | yes |  |
 | `sep41_match_pct_by_contract` | number | yes |  |
 
+#### `StatsHistory`
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `network` | string | yes |  |
+| `source` | string or null | yes | Report file the points were read from, for example report/testnet-trend.json; null when the report holds no run for the network |
+| `series` | array of `TrendSeries` | yes | One series per census method, in the order each method first ran |
+
+#### `TrendSeries`
+
+The runs that used one method, oldest first
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `method` | string | yes |  |
+| `points` | array of `TrendPoint` | yes |  |
+
+#### `TrendPoint`
+
+One phase0 run, with the method, parser and ruleset versions it was measured with
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `generated_at` | string (date-time) | yes | UTC RFC 3339 time of the run |
+| `latest_ledger` | integer (int64) | yes | Latest ledger when the run read the network |
+| `method` | string | yes |  |
+| `parser_version` | string | yes |  |
+| `ruleset_versions` | array of string | yes |  |
+| `declares_any_by_hash` | `TrendRate` | yes | n of the measured population declare a SEP; pct is 100 n / of |
+| `declares_any_by_contract` | `TrendRate` | yes | n of the measured population declare a SEP; pct is 100 n / of |
+| `per_sep` | array of `TrendSEP` | yes |  |
+
+#### `TrendRate`
+
+n of the measured population declare a SEP; pct is 100 n / of
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `n` | integer | yes |  |
+| `of` | integer | yes |  |
+| `pct` | number | yes |  |
+
+#### `TrendSEP`
+
+One SEP's counts at one run
 #### `Rules`
 
 | Field | Type | Required | Description |
@@ -749,6 +946,17 @@ Adoption counters over measured contracts and used Wasm hashes; field names are 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `sep` | integer | yes |  |
+| `declared` | `TrendCount` | yes | Wasm hashes and contracts |
+| `inferred` | `TrendCount` or null | yes | null when the run loaded no rule file for the SEP, so "not measured" never reads as zero |
+
+#### `TrendCount`
+
+Wasm hashes and contracts
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `hashes` | integer | yes |  |
+| `contracts` | integer | yes |  |
 | `ruleset_version` | string | yes | The version inferred results report for this SEP |
 | `source` | string | yes | Where the rules came from, as the rule file states it |
 | `sha256` | string | yes | Lowercase hex SHA-256 of the rule file as loaded |

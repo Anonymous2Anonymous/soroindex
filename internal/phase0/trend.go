@@ -157,6 +157,12 @@ func ReadTrendPoints(dir, network string) ([]TrendPoint, error) {
 	if err != nil {
 		return nil, err
 	}
+	return decodeTrend(b, network)
+}
+
+// decodeTrend parses a <network>-trend.json body and checks it is for
+// network.
+func decodeTrend(b []byte, network string) ([]TrendPoint, error) {
 	var f trendFile
 	if err := json.Unmarshal(b, &f); err != nil {
 		return nil, fmt.Errorf("%s trend: %w", network, err)

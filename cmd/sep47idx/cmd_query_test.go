@@ -224,3 +224,107 @@ func (w *cancelCSVWriter) Write(p []byte) (int, error) {
 	w.cancel()
 	return n, err
 }
+
+// matchedVersionFixture writes two Wasm contracts whose SEP-41 verdicts
+// under the shipped ruleset implement v0.5.2 and v0.3.0 (#276).
+func matchedVersionFixture(t *testing.T) (db, muxed, legacy string) {
+	t.Helper()
+	db = filepath.Join(t.TempDir(), "testnet.db")
+	ctx := context.Background()
+	s, err := store.Open(ctx, db, store.Options{Passphrase: config.Testnet.Passphrase})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = s.Close() }()
+	rulesets, err := loadedRulesets()
+	if err != nil {
+		t.Fatal(err)
+	}
+	tx, err := s.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ids := []string{}
+	for i, version := range []string{"sep41-v0.5.2", "sep41-v0.3.0"} {
+		raw := make([]byte, 32)
+		raw[31] = byte(i + 1)
+		id, err := strkey.Encode(strkey.VersionByteContract, raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		hash := strings.Repeat(string(rune('a'+i)), 64)
+		if err := tx.UpsertWasm(ctx, store.WasmRow{Hash: hash, HasSpec: true, MetaJSON: "[]", ParseStatus: "ok", ParserVersion: "1"}); err != nil {
+			t.Fatal(err)
+		}
+		if err := tx.UpsertMatch(ctx, store.MatchRow{Hash: hash, SEP: 41, RulesetVersion: rulesets[41], Status: "match", OKCount: 10,
+			MissingJSON: "[]", MismatchedJSON: "[]", MatchedVariantsJSON: "{}", ComputedAt: "2026-12-01T00:00:00Z", MatchedVersion: version}); err != nil {
+			t.Fatal(err)
+		}
+		if err := tx.UpsertContract(ctx, store.ContractRow{ID: id, Kind: "wasm", CurrentWasmHash: hash}); err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, id)
+	}
+	if err := tx.SetLastLedger(ctx, 10); err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Commit(); err != nil {
+		t.Fatal(err)
+	}
+	return db, ids[0], ids[1]
+}
+
+func TestQueryCLIMatchedVersion(t *testing.T) {
+	db, muxed, legacy := matchedVersionFixture(t)
+	t.Setenv("SEP47IDX_DB", db)
+
+	for _, tt := range []struct {
+		name string
+		args []string
+		want string
+	}{
+		{"the tier defaults to inferred", []string{"query", "--matched-version", "sep41-v0.3.0", "--json"}, legacy},
+		{"an explicit inferred tier", []string{"query", "--matched-version", "sep41-v0.5.2", "--tier", "inferred", "--implements", "41", "--json"}, muxed},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var out, errb bytes.Buffer
+			if code := run(tt.args, &out, &errb); code != 0 {
+				t.Fatal(code, errb.String())
+			}
+			var p store.Page
+			if err := json.Unmarshal(out.Bytes(), &p); err != nil || len(p.Contracts) != 1 || p.Contracts[0].ID != tt.want || p.Tier != "inferred" {
+				t.Fatalf("page = %s, want only %s in the inferred tier", out.String(), tt.want)
+			}
+		})
+	}
+
+	t.Run("CSV carries the inferred tier", func(t *testing.T) {
+		var out, errb bytes.Buffer
+		if code := run([]string{"query", "--matched-version", "sep41-v0.5.2", "--csv"}, &out, &errb); code != 0 {
+			t.Fatal(code, errb.String())
+		}
+		rows, err := csv.NewReader(&out).ReadAll()
+		if err != nil || len(rows) != 2 || rows[1][0] != muxed || rows[1][6] != "inferred" {
+			t.Fatal(rows, err)
+		}
+	})
+
+	for _, tt := range []struct {
+		name, env, want string
+		args            []string
+	}{
+		{"a version no rule file has", "", "--matched-version must be a SEP version", []string{"query", "--matched-version", "sep41-v9.9.9"}},
+		{"another tier on the command line", "", "inferred tier", []string{"query", "--matched-version", "sep41-v0.5.2", "--tier", "declared"}},
+		{"another tier from the environment", "declared", "inferred tier", []string{"query", "--matched-version", "sep41-v0.5.2"}},
+	} {
+		t.Run(tt.name+" fails", func(t *testing.T) {
+			if tt.env != "" {
+				t.Setenv("SEP47IDX_TIER", tt.env)
+			}
+			var errb bytes.Buffer
+			if code := run(tt.args, &bytes.Buffer{}, &errb); code != 1 || !strings.Contains(errb.String(), tt.want) {
+				t.Fatalf("exit %d, stderr %q; want 1 mentioning %q", code, errb.String(), tt.want)
+			}
+		})
+	}
+}

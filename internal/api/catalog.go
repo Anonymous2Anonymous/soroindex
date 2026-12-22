@@ -11,7 +11,7 @@ import (
 )
 
 func (s *Server) contracts(w http.ResponseWriter, r *http.Request) {
-	q, err := parseQuery(r, "ids", "implements", "implements_any", "tier", "kind", "archived", "exec_ref_owner", "limit", "cursor", "expiring_before")
+	q, err := parseQuery(r, "ids", "implements", "implements_any", "tier", "kind", "archived", "exec_ref_owner", "limit", "cursor", "expiring_before", "sac_asset", "matched_version")
 	if detailError(w, err) {
 		return
 	}
@@ -19,6 +19,8 @@ func (s *Server) contracts(w http.ResponseWriter, r *http.Request) {
 		s.lookup(w, r, q)
 		return
 	}
+	// A listing is JSON or, on request, CSV; caches must key on Accept.
+	w.Header().Add("Vary", "Accept")
 	all, err := store.ParseSEPs(q.Get("implements"))
 	if err != nil {
 		writeError(w, 400, "bad_request", "invalid implements list")
@@ -50,6 +52,39 @@ func (s *Server) contracts(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// sac_asset is checked here, before any query, so that a malformed
+	// asset and a tier that holds no SACs each get their own message.
+	sacAsset := q.Get("sac_asset")
+	if sacAsset != "" {
+		if _, err := store.ParseSACAsset(sacAsset); err != nil {
+			writeError(w, 400, "bad_request", "sac_asset must be native or CODE:ISSUER")
+			return
+		}
+		if tier := q.Get("tier"); tier != "" && tier != "protocol" {
+			writeError(w, 400, "bad_request", "sac_asset applies to tier=protocol only")
+			return
+		}
+	}
+	// matched_version must name a version this server has a rule file
+	// for, current or historical; that also gives its SEP.
+	matchedVersion := q.Get("matched_version")
+	matchedSEP := 0
+	if matchedVersion != "" {
+		sep, ok := s.versions.SEPOf(matchedVersion)
+		if !ok {
+			writeError(w, 400, "bad_request", "matched_version must be a SEP version this server has a rule file for, such as sep41-v0.5.2")
+			return
+		}
+		if tier := q.Get("tier"); tier != "" && tier != "inferred" {
+			writeError(w, 400, "bad_request", "matched_version applies to tier=inferred only")
+			return
+		}
+		if sacAsset != "" {
+			writeError(w, 400, "bad_request", "sac_asset and matched_version cannot be combined")
+			return
+		}
+		matchedSEP = sep
+	}
 	limit := 50
 	if _, ok := q["limit"]; ok {
 		limit, err = strconv.Atoi(q.Get("limit"))
@@ -69,7 +104,7 @@ func (s *Server) contracts(w http.ResponseWriter, r *http.Request) {
 		expiringBefore = &v
 	}
 	b := backendFrom(r.Context())
-	result, err := b.Store.Contracts(r.Context(), store.Filter{Implements: all, ImplementsAny: anySEPs, Tier: q.Get("tier"), Kind: q.Get("kind"), Archived: archived, ExecRefOwner: execRefOwner, Limit: limit, Cursor: q.Get("cursor"), Rulesets: s.options.Rulesets, ExpiringBefore: expiringBefore})
+	result, err := b.Store.Contracts(r.Context(), store.Filter{Implements: all, ImplementsAny: anySEPs, Tier: q.Get("tier"), Kind: q.Get("kind"), Archived: archived, ExecRefOwner: execRefOwner, Limit: limit, Cursor: q.Get("cursor"), Rulesets: s.options.Rulesets, ExpiringBefore: expiringBefore, SACAsset: sacAsset, MatchedVersion: matchedVersion, MatchedVersionSEP: matchedSEP})
 	if errors.Is(err, store.ErrBadQuery) {
 		if errors.Is(err, store.ErrStaleCursor) || errors.Is(err, store.ErrInvalidCursor) {
 			detailError(w, err)
@@ -80,6 +115,10 @@ func (s *Server) contracts(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		writeError(w, 500, "internal", "cannot query contracts")
+		return
+	}
+	if wantsCSV(r) {
+		writeContractsCSV(w, r, b.Network, result.Contracts, result.Tier, result.NextCursor)
 		return
 	}
 	writeJSON(w, 200, result)

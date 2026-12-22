@@ -22,6 +22,11 @@ type RecomputeStats struct {
 	NeedsRefetch int // has a spec but no functions_json (analyzed before migration 0002)
 	NeverParsed  int // archived before it could ever be parsed: nothing to match
 	HashChanged  int // rule file SHA-256 changed, stale match
+	// VersionsRefreshed counts verdicts under the loaded ruleset versions
+	// whose stored matched_version was filled in or corrected: rows written
+	// before migration 0010, or after a release added a historical rule
+	// file. It stays 0 without Versions.
+	VersionsRefreshed int
 }
 
 // Recompute re-runs the matcher for every Wasm that has no match row under
@@ -31,6 +36,11 @@ type RecomputeStats struct {
 // Additionally, --recompute treats a rule file SHA-256 change as stale even
 // if the ruleset_version label is unchanged (CLAUDE.md §5.9, amended 2026-10-07).
 // The counts in RecomputeStats are per (Wasm, rule file) pair.
+//
+// With Versions set, it then resolves matched_version again for every
+// verdict under the loaded ruleset versions and rewrites the ones that
+// differ (see refreshVersions). It reads stored signatures only; it never
+// changes a status.
 func (ix *Indexer) Recompute(ctx context.Context) (RecomputeStats, error) {
 	var st RecomputeStats
 	for _, rf := range ix.Rules {
@@ -74,6 +84,7 @@ func (ix *Indexer) Recompute(ctx context.Context) (RecomputeStats, error) {
 		}
 		for _, w := range stale2 {
 			var res match.Result
+			var fns []sepmeta.FnSig
 			switch {
 			case !w.HasSpec && w.ParseStatus == ParseArchived:
 				st.NeverParsed++
@@ -85,7 +96,6 @@ func (ix *Indexer) Recompute(ctx context.Context) (RecomputeStats, error) {
 				st.NeedsRefetch++
 				continue
 			default:
-				var fns []sepmeta.FnSig
 				if err := json.Unmarshal([]byte(w.FunctionsJSON), &fns); err != nil {
 					_ = tx.Rollback() // the decode error is the one to report
 					return st, fmt.Errorf("functions_json of %s: %w", w.Hash, err)
@@ -93,7 +103,7 @@ func (ix *Indexer) Recompute(ctx context.Context) (RecomputeStats, error) {
 				res = ix.Matcher.Match(fns, rf)
 				st.Recomputed++
 			}
-			if err := ix.writeMatches(ctx, tx, w.Hash, []match.Result{res}); err != nil {
+			if err := ix.writeMatches(ctx, tx, w.Hash, []match.Result{res}, fns); err != nil {
 				_ = tx.Rollback() // the write error is the one to report
 				return st, err
 			}
@@ -101,12 +111,64 @@ func (ix *Indexer) Recompute(ctx context.Context) (RecomputeStats, error) {
 		if err := tx.Commit(); err != nil {
 			return st, err
 		}
+		n, err := ix.refreshVersions(ctx, rf)
+		if err != nil {
+			return st, err
+		}
+		st.VersionsRefreshed += n
 	}
 	var versions []string
 	for _, rf := range ix.Rules {
 		versions = append(versions, rf.RulesetVersion)
 	}
 	return st, ix.Store.SetState(ctx, store.KeyRulesetVersions, strings.Join(versions, ","))
+}
+
+// refreshVersions resolves matched_version again for every verdict of rf's
+// SEP under rf's ruleset version that can carry one, and rewrites the rows
+// whose stored value differs, in one transaction. Rows written before
+// migration 0010 hold NULL until this runs, and the catalog filter matches
+// no NULL row, so the gap claims less rather than more. A release that
+// adds a historical rule file can change the newest implemented version
+// without changing rf, which only this pass notices.
+func (ix *Indexer) refreshVersions(ctx context.Context, rf match.RuleFile) (int, error) {
+	if ix.Versions == nil {
+		return 0, nil
+	}
+	// Read before the write transaction: the writable store has one
+	// connection.
+	rows, err := ix.Store.MatchesForVersions(ctx, rf.SEP, rf.RulesetVersion)
+	if err != nil {
+		return 0, err
+	}
+	type change struct{ hash, version string }
+	var changes []change
+	for _, r := range rows {
+		var fns []sepmeta.FnSig
+		if err := json.Unmarshal([]byte(r.FunctionsJSON), &fns); err != nil {
+			return 0, fmt.Errorf("functions_json of %s: %w", r.Hash, err)
+		}
+		if v := ix.Versions(rf.SEP, fns); v != r.MatchedVersion {
+			changes = append(changes, change{r.Hash, v})
+		}
+	}
+	if len(changes) == 0 {
+		return 0, nil
+	}
+	tx, err := ix.Store.Begin(ctx)
+	if err != nil {
+		return 0, err
+	}
+	for _, c := range changes {
+		if _, err := tx.SetMatchedVersion(ctx, c.hash, rf.SEP, rf.RulesetVersion, c.version); err != nil {
+			_ = tx.Rollback() // the write error is the one to report
+			return 0, err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, err
+	}
+	return len(changes), nil
 }
 
 // findWasmWithHashChange finds Wasm that have an interface_matches row with a

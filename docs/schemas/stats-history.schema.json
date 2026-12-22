@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://soroban-cii.github.io/soroindex/latest/schemas/stats-history.schema.json",
+  "title": "StatsHistory",
+  "description": "soroindex API response: GET /v1/stats/history. Generated alongside docs/openapi.yaml components.schemas.StatsHistory and checked against it, and against every golden snapshot and fuzzed response, by go test.",
+  "type": "object",
+  "required": [
+    "network",
+    "source",
+    "series"
+  ],
+  "properties": {
+    "network": {
+      "type": "string"
+    },
+    "source": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Report file the points were read from, for example report/testnet-trend.json; null when the report holds no run for the network"
+    },
+    "series": {
+      "type": "array",
+      "description": "One series per census method, in the order each method first ran",
+      "items": {
+        "$ref": "#/$defs/TrendSeries"
+      }
+    }
+  },
+  "$defs": {
+    "TrendSeries": {
+      "type": "object",
+      "description": "The runs that used one method, oldest first",
+      "required": [
+        "method",
+        "points"
+      ],
+      "properties": {
+        "method": {
+          "type": "string"
+        },
+        "points": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/TrendPoint"
+          }
+        }
+      }
+    },
+    "TrendPoint": {
+      "type": "object",
+      "description": "One phase0 run, with the method, parser and ruleset versions it was measured with",
+      "required": [
+        "generated_at",
+        "latest_ledger",
+        "method",
+        "parser_version",
+        "ruleset_versions",
+        "declares_any_by_hash",
+        "declares_any_by_contract",
+        "per_sep"
+      ],
+      "properties": {
+        "generated_at": {
+          "type": "string",
+          "description": "UTC RFC 3339 time of the run"
+        },
+        "latest_ledger": {
+          "type": "integer",
+          "description": "Latest ledger when the run read the network",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "method": {
+          "type": "string"
+        },
+        "parser_version": {
+          "type": "string"
+        },
+        "ruleset_versions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "declares_any_by_hash": {
+          "$ref": "#/$defs/TrendRate"
+        },
+        "declares_any_by_contract": {
+          "$ref": "#/$defs/TrendRate"
+        },
+        "per_sep": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TrendSEP"
+          }
+        }
+      }
+    },
+    "TrendRate": {
+      "type": "object",
+      "description": "n of the measured population declare a SEP; pct is 100 n / of",
+      "required": [
+        "n",
+        "of",
+        "pct"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "of": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "TrendSEP": {
+      "type": "object",
+      "description": "One SEP's counts at one run",
+      "required": [
+        "sep",
+        "declared",
+        "inferred"
+      ],
+      "properties": {
+        "sep": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "declared": {
+          "type": "object",
+          "description": "Wasm hashes and contracts whose SEP-47 meta declares the SEP",
+          "required": [
+            "hashes",
+            "contracts"
+          ],
+          "properties": {
+            "hashes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "contracts": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "inferred": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Wasm hashes and contracts whose interface matches the SEP's rule file; null when the run loaded no rule file for the SEP",
+          "required": [
+            "hashes",
+            "contracts"
+          ],
+          "properties": {
+            "hashes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "contracts": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

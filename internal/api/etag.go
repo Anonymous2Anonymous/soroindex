@@ -18,7 +18,10 @@ import (
 // be tagged from the index position alone.
 func etagEligible(path string) bool {
 	switch path {
-	case "/v1/health", "/v1/events/upgrades":
+	// /v1/stats/history comes from report data built into the binary, which
+	// the index position a tag hashes does not track: a new release could
+	// change the body under an unchanged tag.
+	case "/v1/health", "/v1/events/upgrades", "/v1/stats/history":
 		return false
 	}
 	return path == "/contracts" || strings.HasPrefix(path, "/v1/")
@@ -39,6 +42,16 @@ func responseETag(network, path, rawQuery string, lastLedger uint64, parserVersi
 		parts = append(parts, strconv.Itoa(sep)+"="+rulesets[sep])
 	}
 	sum := sha256.Sum256([]byte(strings.Join(parts, "\x00")))
+	return `"` + hex.EncodeToString(sum[:16]) + `"`
+}
+
+// representationETag is the tag of a representation other than JSON (a CSV
+// listing) of the response tagged etag. The two representations of one URL
+// must not share a strong tag (RFC 9110 section 8.8.3), or a client holding
+// the JSON tag would be told its JSON body is current for a CSV request.
+// JSON keeps responseETag's value, so no existing tag changes.
+func representationETag(etag, contentType string) string {
+	sum := sha256.Sum256([]byte(etag + "\x00" + contentType))
 	return `"` + hex.EncodeToString(sum[:16]) + `"`
 }
 
@@ -108,7 +121,9 @@ func (s *Server) serveTagged(w http.ResponseWriter, r *http.Request, b Backend, 
 	}
 	out := w.Header()
 	for k, v := range buf.header {
-		out[k] = v
+		// Append rather than replace: the handler's Vary: Accept must not
+		// drop the Vary: Origin dispatch set for a CORS allow-list.
+		out[k] = append(out[k], v...)
 	}
 	if buf.status != http.StatusOK {
 		w.WriteHeader(buf.status)
@@ -116,6 +131,9 @@ func (s *Server) serveTagged(w http.ResponseWriter, r *http.Request, b Backend, 
 		return
 	}
 	etag := responseETag(b.Network, r.URL.Path, r.URL.RawQuery, last, sepmeta.ParserVersion, s.options.Rulesets)
+	if ct := buf.header.Get("Content-Type"); ct != "" && ct != "application/json" {
+		etag = representationETag(etag, ct)
+	}
 	out.Set("ETag", etag)
 	if etagMatches(r.Header.Get("If-None-Match"), etag) {
 		out.Del("Content-Type")

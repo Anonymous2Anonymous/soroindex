@@ -39,7 +39,10 @@ type Indexer struct {
 	// sets it from --rpc-concurrency; zero means DefaultConcurrency.
 	Concurrency int
 	// Versions, when set, lets Inspect report matched_version exactly as
-	// the API and the wasm command do (match.Versions.Highest).
+	// the API and the wasm command do (match.Versions.Highest), and is
+	// stored with every verdict written (interface_matches.matched_version,
+	// migration 0010) so the catalog can filter on it. Without it the stored
+	// value is NULL, which filters as no version.
 	Versions store.VersionResolver
 
 	cacheMu sync.Mutex
@@ -174,7 +177,11 @@ func (ix *Indexer) analyze(ctx context.Context, hash string, code []byte, seenLe
 			a.anomalies = append(a.anomalies, store.AnomalyRow{RawToken: t.Raw, Anomaly: t.Anomaly})
 		}
 	}
-	a.matches, err = ix.matchRows(hash, r.Matches)
+	var fns []sepmeta.FnSig
+	if r.HasSpec {
+		fns = r.Functions
+	}
+	a.matches, err = ix.matchRows(hash, r.Matches, fns)
 	return a, err
 }
 
@@ -215,8 +222,10 @@ func (ix *Indexer) writeRows(ctx context.Context, tx *store.Tx, hash string, a a
 	return nil
 }
 
-func (ix *Indexer) writeMatches(ctx context.Context, tx *store.Tx, hash string, ms []match.Result) error {
-	rows, err := ix.matchRows(hash, ms)
+// writeMatches stores verdicts for one Wasm; fns are its signatures, nil
+// when unknown.
+func (ix *Indexer) writeMatches(ctx context.Context, tx *store.Tx, hash string, ms []match.Result, fns []sepmeta.FnSig) error {
+	rows, err := ix.matchRows(hash, ms, fns)
 	if err != nil {
 		return err
 	}
@@ -229,8 +238,9 @@ func (ix *Indexer) writeMatches(ctx context.Context, tx *store.Tx, hash string, 
 }
 
 // matchRows encodes match results as interface_matches rows, each with the
-// SHA-256 of the rule file that produced it.
-func (ix *Indexer) matchRows(hash string, ms []match.Result) ([]store.MatchRow, error) {
+// SHA-256 of the rule file that produced it and, when Versions is set and
+// fns are known, the newest version of the SEP that fns implement.
+func (ix *Indexer) matchRows(hash string, ms []match.Result, fns []sepmeta.FnSig) ([]store.MatchRow, error) {
 	now := ix.Now().UTC().Format(time.RFC3339)
 	out := make([]store.MatchRow, 0, len(ms))
 	for _, m := range ms {
@@ -252,8 +262,12 @@ func (ix *Indexer) matchRows(hash string, ms []match.Result) ([]store.MatchRow, 
 				break
 			}
 		}
-		out = append(out, store.MatchRow{Hash: hash, SEP: m.SEP, RulesetVersion: m.RulesetVersion, RuleFileSHA256: ruleFileSHA256, Status: string(m.Status),
-			OKCount: m.OKCount, MissingJSON: string(missing), MismatchedJSON: string(mism), MatchedVariantsJSON: string(variants), ComputedAt: now})
+		row := store.MatchRow{Hash: hash, SEP: m.SEP, RulesetVersion: m.RulesetVersion, RuleFileSHA256: ruleFileSHA256, Status: string(m.Status),
+			OKCount: m.OKCount, MissingJSON: string(missing), MismatchedJSON: string(mism), MatchedVariantsJSON: string(variants), ComputedAt: now}
+		if ix.Versions != nil && fns != nil && m.Status != match.StatusNoSpec {
+			row.MatchedVersion = ix.Versions(m.SEP, fns)
+		}
+		out = append(out, row)
 	}
 	return out, nil
 }

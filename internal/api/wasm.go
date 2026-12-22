@@ -44,6 +44,9 @@ func pageParameters(r *http.Request) (int, string, error) {
 }
 
 func (s *Server) wasm(w http.ResponseWriter, r *http.Request) {
+	// The detail is JSON; its contract listing is also served as CSV on
+	// request, so caches must key on Accept.
+	w.Header().Add("Vary", "Accept")
 	limit, cursor, err := pageParameters(r)
 	if detailError(w, err) {
 		return
@@ -51,6 +54,12 @@ func (s *Server) wasm(w http.ResponseWriter, r *http.Request) {
 	b := backendFrom(r.Context())
 	d, err := b.Store.Wasm(r.Context(), r.PathValue("hash"), limit, cursor, s.options.Rulesets)
 	if detailError(w, err) {
+		return
+	}
+	if wantsCSV(r) {
+		// The listing is every live contract running this hash, not a
+		// tier filter, so the tier column is empty.
+		writeContractsCSV(w, r, b.Network, d.Contracts, "", d.NextCursor)
 		return
 	}
 	covResolver := func(sep int, fns []sepmeta.FnSig) (store.CoverageSummary, []string, bool) {

@@ -31,6 +31,26 @@ func TestShippedSEP41Versions(t *testing.T) {
 	}
 }
 
+func TestSEPOfNamesTheSEPOfEveryShippedVersion(t *testing.T) {
+	v := shippedVersions(t)
+	cur, err := LoadRules(rules.FS)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range cur {
+		for _, version := range v.Known(r.SEP) {
+			if sep, ok := v.SEPOf(version); !ok || sep != r.SEP {
+				t.Errorf("SEPOf(%q) = %d, %v; want %d, true", version, sep, ok, r.SEP)
+			}
+		}
+	}
+	for _, version := range []string{"", "sep41", "sep41-v9.9.9", "SEP41-v0.5.2", "sep41-v0.5.2 ", "sep40-v0.5.2"} {
+		if sep, ok := v.SEPOf(version); ok {
+			t.Errorf("SEPOf(%q) = %d, true; want no SEP for a version no rule file has", version, sep)
+		}
+	}
+}
+
 func TestHighestVersionOnGoldenFixtures(t *testing.T) {
 	v := shippedVersions(t)
 	tests := []struct{ fixture, want string }{

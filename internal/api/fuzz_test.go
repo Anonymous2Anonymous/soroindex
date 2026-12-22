@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -137,11 +138,12 @@ func FuzzContractsQueryParams(f *testing.F) {
 
 	params := []string{
 		"implements=", "implements_any=", "tier=", "kind=",
-		"limit=", "cursor=", "expiring_before=",
+		"limit=", "cursor=", "expiring_before=", "sac_asset=", "matched_version=",
 	}
 	// Seed corpus: values that are always valid or always invalid.
 	seeds := []string{
 		"41", "41,46", "0", "-1", "declared", "inferred", "wasm", "sac",
+		"native", "USDC:GA", "sep41-v0.5.2", "sep41-v9.9.9",
 		"wasm_ref", "1", "500", "501", "abc", "", "%27+OR+1%3D1--",
 		strings.Repeat("a", 1000),
 	}
@@ -282,7 +284,11 @@ func fuzzFixture(tb testing.TB) *Server {
 	}
 	tb.Cleanup(func() { _ = ro.Close() })
 
-	s, err := New(Options{Store: ro, Network: "testnet", RPC: tip{sequence: 100}})
+	// The adoption history comes from the fixture report. The committed
+	// report's method text is English prose, which the leak check would read
+	// as SQL ("scanned from its start"); TestStatsHistoryDefaultsToTheEmbeddedReport
+	// checks the committed report against the schema instead.
+	s, err := New(Options{Store: ro, Network: "testnet", RPC: tip{sequence: 100}, ReportFS: os.DirFS("testdata/report")})
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -386,6 +392,7 @@ func FuzzRouter(f *testing.F) {
 		{"GET", "/v1/seps", "", "", ""},
 		{"GET", "/v1/stats", "network=testnet", "", ""},
 		{"GET", "/v1/stats/toolchains", "", "", ""},
+		{"GET", "/v1/stats/history", "", "If-None-Match", "*"},
 		{"GET", "/v1/health", "", "", ""},
 		{"GET", "/v1/rules", "", "", ""},
 		{"OPTIONS", "/v1/contracts", "", "Access-Control-Request-Method", "GET"},
@@ -519,6 +526,8 @@ func routeSchema(pattern, body string) string {
 		return "stats"
 	case "GET /v1/stats/toolchains":
 		return "toolchain-stats"
+	case "GET /v1/stats/history":
+		return "stats-history"
 	case "GET /v1/health":
 		return "health"
 	case "GET /v1/rules":
