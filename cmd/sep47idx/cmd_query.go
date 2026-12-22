@@ -5,7 +5,6 @@ import (
 	"encoding/csv"
 	"fmt"
 	"io"
-	"strconv"
 
 	"github.com/Soroban-CII/soroindex/internal/clierr"
 	"github.com/Soroban-CII/soroindex/internal/config"
@@ -91,7 +90,7 @@ func runQuery(args []string, stdout, stderr io.Writer) int {
 // Each query observes its own database state; this is not a cross-page snapshot.
 func exportQueryCSV(ctx context.Context, out io.Writer, page store.Page, filter store.Filter, all bool, query func(context.Context, store.Filter) (store.Page, error)) error {
 	w := csv.NewWriter(out)
-	if err := w.Write([]string{"contract_id", "kind", "wasm_hash", "exec_ref_owner", "exec_ref_tag", "archived", "tier"}); err != nil {
+	if err := w.Write(store.ContractCSVHeader()); err != nil {
 		return err
 	}
 	for {
@@ -99,14 +98,7 @@ func exportQueryCSV(ctx context.Context, out io.Writer, page store.Page, filter 
 			return err
 		}
 		for _, c := range page.Contracts {
-			hash, owner, tag := "", "", ""
-			if c.WasmHash != nil {
-				hash = *c.WasmHash
-			}
-			if c.ExecRef != nil {
-				owner, tag = c.ExecRef.Owner, c.ExecRef.Tag
-			}
-			if err := w.Write([]string{c.ID, c.Kind, hash, owner, tag, strconv.FormatBool(c.Archived), page.Tier}); err != nil {
+			if err := w.Write(store.ContractCSVRecord(c, page.Tier)); err != nil {
 				return err
 			}
 		}

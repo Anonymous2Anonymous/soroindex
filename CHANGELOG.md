@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Serve contract listings as CSV. `GET /v1/contracts` (and `/contracts`) and the
+  contract listing of `GET /v1/wasm/{hash}` answer an `Accept` header that
+  prefers `text/csv` with RFC 4180 CSV (CRLF line ends, a header row) in the
+  columns of `query --csv`, which both now take from `store.ContractCSVHeader`.
+  The next page is in a `Link: <...>; rel="next"` header. JSON stays the
+  default: no `Accept`, `*/*` or a tie gets JSON, and bulk lookups and errors are
+  always JSON. Listings carry `Vary: Accept`, and a CSV response has its own
+  `ETag` (#277).
 - Add `TestSyncSurvivesSIGKILL` (build tag `killresume`, `make kill-resume`),
   run nightly by the `integration` workflow. It builds `sep47idx` and
   `scripts/fakerpc`, kills `sync` with SIGKILL at 50 or more random moments

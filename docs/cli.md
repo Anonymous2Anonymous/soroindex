@@ -244,6 +244,8 @@ Read-only current contract queries share the API's AND/OR and tier semantics.
 `--kind`, `--limit` (1..500, default 50) and `--cursor` match the API. JSON includes
 `next_cursor`; human and default one-page CSV output write continuation information to stderr.
 `--csv` and `--json` cannot be combined. Environment values follow the same flag rules.
+`--csv` writes the same columns as the API's CSV listings (`Accept: text/csv`, see
+[CSV listings](api.md#csv-listings)); the CLI ends rows with LF, the API with CRLF.
 
 ```text
 $ /workspace/scratch/stage-g/sep47idx query --db /workspace/scratch/stage-g/testnet.db --implements 41 --tier inferred --limit 1 --json

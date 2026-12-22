@@ -25,6 +25,10 @@ paths:
         least one OR entry. `ids` switches to a bulk lookup of up to 100 contracts and cannot be
         combined with any other parameter except `network`. `/contracts` is an alias for this
         endpoint.
+
+        A listing is JSON unless the `Accept` header prefers `text/csv` to `application/json`;
+        then it is CSV with the columns of `sep47idx query --csv`, and the next page is in the
+        `Link` header. A bulk lookup and every error stay JSON.
       parameters:
         - $ref: "#/components/parameters/implements"
         - $ref: "#/components/parameters/implements_any"
@@ -40,12 +44,30 @@ paths:
       responses:
         "200":
           description: Page of matching contracts, or the bulk lookup result when `ids` is given
+          headers:
+            Link:
+              description: |
+                CSV listings only: `<target>; rel="next"`, where the target is a relative reference
+                to the next page (this request with `cursor` replaced and `network` added). Absent on
+                the last page.
+              schema:
+                type: string
+            Vary:
+              description: "`Accept` on listings: the same URL is JSON or CSV depending on `Accept`"
+              schema:
+                type: string
           content:
             application/json:
               schema:
                 oneOf:
                   - $ref: "#/components/schemas/ContractPage"
                   - $ref: "#/components/schemas/ContractLookup"
+            text/csv:
+              schema:
+                type: string
+                description: |
+                  RFC 4180, CRLF line ends, UTF-8, with the header row
+                  `contract_id,kind,wasm_hash,exec_ref_owner,exec_ref_tag,archived,tier`.
         "400":
           $ref: "#/components/responses/BadRequest"
         "429":
@@ -57,7 +79,7 @@ paths:
     get:
       operationId: listContractsAlias
       summary: Alias for /v1/contracts
-      description: Same handler, parameters and responses as `/v1/contracts`.
+      description: Same handler, parameters and responses as `/v1/contracts`, including CSV listings.
       parameters:
         - $ref: "#/components/parameters/implements"
         - $ref: "#/components/parameters/implements_any"
@@ -73,12 +95,30 @@ paths:
       responses:
         "200":
           description: Page of matching contracts, or the bulk lookup result when `ids` is given
+          headers:
+            Link:
+              description: |
+                CSV listings only: `<target>; rel="next"`, where the target is a relative reference
+                to the next page (this request with `cursor` replaced and `network` added). Absent on
+                the last page.
+              schema:
+                type: string
+            Vary:
+              description: "`Accept` on listings: the same URL is JSON or CSV depending on `Accept`"
+              schema:
+                type: string
           content:
             application/json:
               schema:
                 oneOf:
                   - $ref: "#/components/schemas/ContractPage"
                   - $ref: "#/components/schemas/ContractLookup"
+            text/csv:
+              schema:
+                type: string
+                description: |
+                  RFC 4180, CRLF line ends, UTF-8, with the header row
+                  `contract_id,kind,wasm_hash,exec_ref_owner,exec_ref_tag,archived,tier`.
         "400":
           $ref: "#/components/responses/BadRequest"
         "429":
@@ -147,6 +187,11 @@ paths:
       summary: Parsed meta, claims, anomalies, and interface matches for one Wasm hash
       description: |
         `limit` and `cursor` page through `contracts`, the current live users of the Wasm.
+
+        When the `Accept` header prefers `text/csv` to `application/json`, the response is that
+        contract listing alone, as CSV with the columns of `sep47idx query --csv` (`tier` is
+        empty: the listing is by hash, not by tier), and the next page is in the `Link` header.
+        Errors stay JSON.
       parameters:
         - name: hash
           in: path
@@ -160,11 +205,28 @@ paths:
         - $ref: "#/components/parameters/network"
       responses:
         "200":
-          description: Wasm evidence record
+          description: Wasm evidence record, or its contract listing as CSV
+          headers:
+            Link:
+              description: |
+                CSV only: `<target>; rel="next"`, a relative reference to the next page of contracts.
+                Absent on the last page.
+              schema:
+                type: string
+            Vary:
+              description: "`Accept`: the same URL is JSON or CSV depending on `Accept`"
+              schema:
+                type: string
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/WasmDetail"
+            text/csv:
+              schema:
+                type: string
+                description: |
+                  RFC 4180, CRLF line ends, UTF-8, with the header row
+                  `contract_id,kind,wasm_hash,exec_ref_owner,exec_ref_tag,archived,tier`.
         "400":
           $ref: "#/components/responses/BadRequest"
         "404":

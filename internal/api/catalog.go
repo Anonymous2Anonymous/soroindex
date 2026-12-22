@@ -19,6 +19,8 @@ func (s *Server) contracts(w http.ResponseWriter, r *http.Request) {
 		s.lookup(w, r, q)
 		return
 	}
+	// A listing is JSON or, on request, CSV; caches must key on Accept.
+	w.Header().Add("Vary", "Accept")
 	all, err := store.ParseSEPs(q.Get("implements"))
 	if err != nil {
 		writeError(w, 400, "bad_request", "invalid implements list")
@@ -80,6 +82,10 @@ func (s *Server) contracts(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		writeError(w, 500, "internal", "cannot query contracts")
+		return
+	}
+	if wantsCSV(r) {
+		writeContractsCSV(w, r, b.Network, result.Contracts, result.Tier, result.NextCursor)
 		return
 	}
 	writeJSON(w, 200, result)

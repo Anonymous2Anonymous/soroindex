@@ -3,7 +3,8 @@
 > Machine-readable spec: [docs/openapi.yaml](openapi.yaml) (OpenAPI 3.1.0)
 
 The server implements all `/v1` endpoints and opens the index read-only. Start it
-with `sep47idx serve`. It serves JSON and enables GET CORS. POST and other write
+with `sep47idx serve`. It serves JSON, and contract listings as CSV on request
+([CSV listings](#csv-listings)). It enables GET CORS. POST and other write
 methods return a JSON error. `--rate-limit` sets requests per minute per peer IP;
 0 disables it. Forwarding headers do not override the peer address.
 
@@ -98,7 +99,9 @@ whenever the index advances or its rules change, and it is computed without
 hashing the body. Send it back as `If-None-Match`; a match returns `304 Not
 Modified` with no body. A weak form (`W/"..."`), a list of tags and `*` also match
 (the weak comparison RFC 9110 requires for `If-None-Match`); a stale, unquoted or
-malformed value gets a normal `200`.
+malformed value gets a normal `200`. A CSV listing has a tag of its own, derived
+from the JSON tag and the CSV media type, so a JSON tag never revalidates a CSV
+body or the reverse.
 
 Error responses carry no `ETag`. `/v1/health` (it reports the live RPC tip) and
 `/v1/events/upgrades` (a stream) are not tagged.
@@ -138,6 +141,36 @@ in one request, for clients such as wallets that check every token a user holds.
 
 The lookup reports what the index stores. It does not filter by tier. Use the
 contract detail endpoint, or a filtered list, for claims.
+
+## CSV listings
+
+`GET /v1/contracts` (and `/contracts`) and the contract listing of
+`GET /v1/wasm/{hash}` are also served as CSV, so a listing loads into a
+spreadsheet without a script.
+
+- **Negotiation.** CSV is sent when the `Accept` header gives `text/csv` a
+  higher quality than `application/json`. Each type takes the q-value of the
+  most specific range that matches it: `text/csv`, then `text/*`, then `*/*`.
+  No `Accept` header, `*/*`, or a tie such as `text/csv, application/json` gets
+  JSON, so JSON stays the default. Listing responses carry `Vary: Accept`.
+- **Columns.** The columns and values are those of `sep47idx query --csv`, in
+  the same order: `contract_id,kind,wasm_hash,exec_ref_owner,exec_ref_tag,archived,tier`.
+  A missing Wasm hash or reference is an empty field, and `archived` is `true`
+  or `false`. `tier` is the tier the listing was filtered by. It is empty in the
+  Wasm listing, which is by hash rather than by tier.
+- **Format.** The format is RFC 4180: `Content-Type: text/csv; charset=utf-8; header=present`,
+  CRLF line ends, and one header row. A field that holds a comma, a double quote
+  or a line break is quoted, with inner quotes doubled.
+- **Raw tag values.** `exec_ref_tag` is chosen by the owner of the reference and
+  is written as stored. A spreadsheet may read a tag that starts with `=`, `+`,
+  `-` or `@` as a formula, so import the column as text.
+- **Pagination.** A CSV body has no `next_cursor`. When another page exists,
+  the response carries `Link: <target>; rel="next"` (RFC 8288). The target is
+  relative to the request URL: the same path and query, with `cursor` set to
+  the next cursor and `network` set to the network served. The last page has no
+  `Link` header. Every page starts with the header row.
+- **Exceptions.** A bulk lookup (`ids`) and every error response stay JSON,
+  whatever `Accept` asks for.
 
 ## Toolchain statistics
 
@@ -192,6 +225,10 @@ least one OR entry. `ids` switches to a bulk lookup of up to 100 contracts and c
 combined with any other parameter except `network`. `/contracts` is an alias for this
 endpoint.
 
+A listing is JSON unless the `Accept` header prefers `text/csv` to `application/json`;
+then it is CSV with the columns of `sep47idx query --csv`, and the next page is in the
+`Link` header. A bulk lookup and every error stay JSON.
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `implements` | query | string; example `41` | no | Comma-separated SEP numbers; contract must implement all of them (AND) |
@@ -208,7 +245,7 @@ endpoint.
 
 | Status | Meaning | Body |
 | --- | --- | --- |
-| 200 | Page of matching contracts, or the bulk lookup result when `ids` is given | `ContractPage` or `ContractLookup` |
+| 200 | Page of matching contracts, or the bulk lookup result when `ids` is given | `ContractPage` or `ContractLookup`; string (`text/csv`); header `Link`; header `Vary` |
 | 400 | Invalid parameter or cursor | `Error` |
 | 429 | `serve --rate-limit` is set and this client IP used its per-minute budget | `Error`; header `Retry-After` |
 | 500 | Internal server error | `Error` |
@@ -217,7 +254,7 @@ endpoint.
 
 Alias for /v1/contracts.
 
-Same handler, parameters and responses as `/v1/contracts`.
+Same handler, parameters and responses as `/v1/contracts`, including CSV listings.
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
@@ -235,7 +272,7 @@ Same handler, parameters and responses as `/v1/contracts`.
 
 | Status | Meaning | Body |
 | --- | --- | --- |
-| 200 | Page of matching contracts, or the bulk lookup result when `ids` is given | `ContractPage` or `ContractLookup` |
+| 200 | Page of matching contracts, or the bulk lookup result when `ids` is given | `ContractPage` or `ContractLookup`; string (`text/csv`); header `Link`; header `Vary` |
 | 400 | Invalid parameter or cursor | `Error` |
 | 429 | `serve --rate-limit` is set and this client IP used its per-minute budget | `Error`; header `Retry-After` |
 | 500 | Internal server error | `Error` |
@@ -289,6 +326,11 @@ Parsed meta, claims, anomalies, and interface matches for one Wasm hash.
 
 `limit` and `cursor` page through `contracts`, the current live users of the Wasm.
 
+When the `Accept` header prefers `text/csv` to `application/json`, the response is that
+contract listing alone, as CSV with the columns of `sep47idx query --csv` (`tier` is
+empty: the listing is by hash, not by tier), and the next page is in the `Link` header.
+Errors stay JSON.
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `hash` | path | string; pattern `^[0-9a-f]{64}$` | yes | 64 lowercase hex characters |
@@ -298,7 +340,7 @@ Parsed meta, claims, anomalies, and interface matches for one Wasm hash.
 
 | Status | Meaning | Body |
 | --- | --- | --- |
-| 200 | Wasm evidence record | `WasmDetail` |
+| 200 | Wasm evidence record, or its contract listing as CSV | `WasmDetail`; string (`text/csv`); header `Link`; header `Vary` |
 | 400 | Invalid parameter or cursor | `Error` |
 | 404 | Resource not found | `Error` |
 | 429 | `serve --rate-limit` is set and this client IP used its per-minute budget | `Error`; header `Retry-After` |
