@@ -169,7 +169,7 @@ type ContractsFilter struct {
 	Limit          int      // page size (1-500)
 	Cursor         string   // opaque cursor from previous page
 	ExpiringBefore int      // only contracts whose live_until_ledger is less than this ledger
-	IDS            []string // comma-separated contract IDs (at most 100)
+	IDs            []string // comma-separated contract IDs (at most 100)
 }
 
 // ContractsPage is the response from the contracts endpoint.
@@ -209,8 +209,8 @@ func (c *Client) Contracts(ctx context.Context, f ContractsFilter) (*ContractsPa
 	if f.ExpiringBefore != 0 {
 		q.Set("expiring_before", fmt.Sprintf("%d", f.ExpiringBefore))
 	}
-	if len(f.IDS) > 0 {
-		q.Set("ids", strings.Join(f.IDS, ","))
+	if len(f.IDs) > 0 {
+		q.Set("ids", strings.Join(f.IDs, ","))
 	}
 	var page ContractsPage
 	if err := c.doRequest(ctx, "GET", "/v1/contracts", q, &page); err != nil {

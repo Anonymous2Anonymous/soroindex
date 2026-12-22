@@ -275,7 +275,7 @@ func TestRegenerateAdoption_RendersTrendPerMethod(t *testing.T) {
 	if err := WriteSummary(dir, s2); err != nil {
 		t.Fatal(err)
 	}
-	b, err := os.ReadFile(filepath.Join(dir, "ADOPTION.md"))
+	b, err := os.ReadFile(filepath.Join(dir, "ADOPTION.md")) // #nosec G304 -- t.TempDir path
 	if err != nil {
 		t.Fatal(err)
 	}
