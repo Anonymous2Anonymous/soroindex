@@ -5,8 +5,17 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 )
+
+// MaxConfigFileBytes bounds a config file. Real files are a few hundred
+// bytes; the cap keeps a wrong path (a log, a database) from being read whole
+// into memory before the JSON decoder rejects it.
+const MaxConfigFileBytes = 1 << 20
+
+// ErrConfigFileTooLarge means the config file exceeded MaxConfigFileBytes.
+var ErrConfigFileTooLarge = errors.New("config file exceeds the size limit")
 
 // secretFlags names flags that must not come from a config file.
 // RPC authentication, when added, stays env-only so operators cannot
@@ -38,9 +47,25 @@ func ApplyFile(fs *flag.FlagSet, path string) error {
 	}
 	defer func() { _ = f.Close() }()
 
-	var raw map[string]json.RawMessage
-	if err := json.NewDecoder(f).Decode(&raw); err != nil {
+	data, err := io.ReadAll(io.LimitReader(f, MaxConfigFileBytes+1))
+	if err != nil {
 		return fmt.Errorf("config file %s: %w", path, err)
+	}
+	return applyFileBytes(fs, path, data)
+}
+
+// applyFileBytes is ApplyFile after the read, split out so the fuzz target
+// can drive it without touching the filesystem.
+func applyFileBytes(fs *flag.FlagSet, path string, data []byte) error {
+	if len(data) > MaxConfigFileBytes {
+		return fmt.Errorf("config file %s: %w (%d bytes)", path, ErrConfigFileTooLarge, MaxConfigFileBytes)
+	}
+	var raw map[string]json.RawMessage
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return fmt.Errorf("config file %s: %w", path, err)
+	}
+	if raw == nil {
+		return fmt.Errorf("config file %s: top-level value must be a JSON object", path)
 	}
 
 	// Build the set of flags the FlagSet knows about.

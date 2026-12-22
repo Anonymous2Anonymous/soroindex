@@ -5,7 +5,7 @@ GO        ?= go
 BINARY    := sep47idx
 PKG       := ./cmd/sep47idx
 FUZZTIME  ?= 30s
-FUZZPKGS  ?= ./pkg/sepmeta ./internal/ingest ./internal/api
+FUZZPKGS  ?= ./pkg/sepmeta ./internal/ingest ./internal/api ./internal/config
 VERSION   ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 LDFLAGS   := -s -w -X main.version=$(VERSION)
 
