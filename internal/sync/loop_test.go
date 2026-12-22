@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/Soroban-CII/soroindex/internal/ingest"
 	"github.com/Soroban-CII/soroindex/internal/store"
@@ -241,7 +242,15 @@ func TestBatchMetricsPopulated(t *testing.T) {
 	var batches, caughtUps int
 	l := Loop{
 		Store: s, Source: &source{oldest: 1, latest: 3}, StartLedger: 1,
-		Apply: writeFact,
+		// Each fact takes longer than one tick of the coarsest monotonic
+		// clock Go runs on (Windows advances it every ~15.6 ms at worst).
+		// Without this, a three-ledger in-memory batch can start and commit
+		// within one tick and measure exactly 0, failing the Duration check
+		// on Windows runners although the metric is correct.
+		Apply: func(ctx context.Context, tx *store.Tx, f ingest.ContractFacts) error {
+			time.Sleep(20 * time.Millisecond)
+			return writeFact(ctx, tx, f)
+		},
 		Progress: func(_, _ uint32, caughtUp bool, m BatchMetrics) {
 			if caughtUp {
 				caughtUps++
