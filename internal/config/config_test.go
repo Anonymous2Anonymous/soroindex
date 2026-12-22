@@ -1,6 +1,7 @@
 package config
 
 import (
+	"errors"
 	"flag"
 	"io"
 	"strings"
@@ -260,5 +261,54 @@ func TestNetworkByName(t *testing.T) {
 				t.Fatalf("got %+v, want %+v", got, tt.wantNet)
 			}
 		})
+	}
+}
+
+func TestNetworkNamesAreTheNetworksNetworkByNameAccepts(t *testing.T) {
+	names := NetworkNames()
+	if want := []string{"mainnet", "testnet", "futurenet"}; strings.Join(names, ",") != strings.Join(want, ",") {
+		t.Fatalf("NetworkNames() = %v, want %v", names, want)
+	}
+	for _, n := range names {
+		if got, err := NetworkByName(n); err != nil || got.Name != n {
+			t.Errorf("NetworkByName(%q) = %+v, %v", n, got, err)
+		}
+	}
+	names[0] = "changed"
+	if NetworkNames()[0] != "mainnet" {
+		t.Error("NetworkNames returned the shared slice; a caller could change what --network accepts")
+	}
+}
+
+// TestInvalidValuesAreMarkedWithoutChangingTheMessage checks the mark the
+// CLI maps to bad_request: errors.Is finds it, the original cause stays
+// reachable, and the message is the original one.
+func TestInvalidValuesAreMarkedWithoutChangingTheMessage(t *testing.T) {
+	cases := []struct {
+		name string
+		err  func() error
+	}{
+		{"an unparseable environment value", func() error {
+			fs := flag.NewFlagSet("t", flag.ContinueOnError)
+			fs.Duration("rpc-timeout", 0, "")
+			return ApplyEnv(fs, func(string) (string, bool) { return "soon", true })
+		}},
+		{"a missing RPC URL", func() error { return Common{Network: Mainnet}.RequireRPC() }},
+		{"an unparseable RPC URL", func() error { return ValidateRPCURL("http://[::1") }},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			err := tc.err()
+			if !errors.Is(err, ErrInvalidValue) {
+				t.Fatalf("%v is not marked ErrInvalidValue", err)
+			}
+			if strings.HasPrefix(err.Error(), ErrInvalidValue.Error()) {
+				t.Errorf("the mark changed the message: %q", err)
+			}
+		})
+	}
+	inner := errors.New("inner")
+	if err := invalid(inner); !errors.Is(err, inner) || err.Error() != "inner" {
+		t.Errorf("invalid(inner) = %q, loses the cause or its message", err)
 	}
 }
