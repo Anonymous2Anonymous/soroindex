@@ -74,9 +74,13 @@ func parse(fs *flag.FlagSet, args []string) error {
 }
 
 // newFlagSet keeps flag diagnostics out of a JSON error stream. The caller
-// still receives the parse error and prints it through fail.
+// still receives the parse error and prints it through fail. Every command
+// builds its flags here, which is how commandFlags finds them.
 func newFlagSet(name string, stderr io.Writer, jsonMode bool) *flag.FlagSet {
 	fs := flag.NewFlagSet(name, flag.ContinueOnError)
+	if probe, ok := stderr.(*flagProbe); ok {
+		probe.sets = append(probe.sets, fs)
+	}
 	if jsonMode {
 		fs.SetOutput(io.Discard)
 	} else {

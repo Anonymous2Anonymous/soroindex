@@ -98,6 +98,58 @@ status is the [CLI error catalog](errors.md). It is generated from
 `internal/clierr` by `scripts/gen-error-catalog.sh`, and a test fails when the
 committed page is stale.
 
+## completion
+
+Prints a completion script for bash, zsh or fish. The script is built from
+the binary's own command table and each command's flag definitions, so it
+completes every command, every flag, and the values of `--network`
+(`mainnet`, `testnet`, `futurenet`), `--tier` (`declared`, `inferred`,
+`verified`, `protocol`) and `--kind` (`wasm`, `wasm_ref`, `sac`) exactly as
+this build accepts them. `inspect` arguments complete as file names.
+Regenerate the script after upgrading `sep47idx`.
+
+**bash** (3.2 or later; the bash-completion package is optional). Add to
+`~/.bashrc`:
+
+```sh
+eval "$(sep47idx completion bash)"
+```
+
+With bash-completion 2 installed you can instead save the script where it
+loads on demand:
+
+```sh
+mkdir -p ~/.local/share/bash-completion/completions
+sep47idx completion bash > ~/.local/share/bash-completion/completions/sep47idx
+```
+
+**zsh**. Save the script as `_sep47idx` in a directory on `$fpath`, before
+`compinit` runs in `~/.zshrc`:
+
+```sh
+mkdir -p ~/.zsh/completions
+sep47idx completion zsh > ~/.zsh/completions/_sep47idx
+# in ~/.zshrc:
+fpath=(~/.zsh/completions $fpath)
+autoload -U compinit && compinit
+```
+
+Or, after `compinit` has run, load it for the current shell with
+`source <(sep47idx completion zsh)`.
+
+**fish**:
+
+```sh
+sep47idx completion fish > ~/.config/fish/completions/sep47idx.fish
+```
+
+Each method above was checked on 22 December 2026 with bash 3.2.57 and
+5.3, zsh 5.9 and fish 4.9.3. `TestBashCompletionOffersEveryCommandFlagAndValue`
+and `TestFishCompletionOffersFlagsAndValues` source the generated scripts and
+complete every command's flags and enumerated values, and
+`TestZshCompletionParses` checks the zsh script with `zsh -n`; each is
+skipped where its shell is not installed.
+
 ## phase0
 
 Measures adoption across a network and writes `report/ADOPTION.md`, `<network>-summary.json`, `<network>-raw.csv` and `<network>-contracts.csv`.

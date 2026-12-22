@@ -18,7 +18,7 @@ import (
 )
 
 func init() {
-	commands["inspect"] = command{summary: "analyze a local Wasm file offline, as the indexer would", run: runInspect}
+	commands["inspect"] = command{summary: "analyze a local Wasm file offline, as the indexer would", run: runInspect, files: true}
 }
 
 // runInspect runs the indexer's own analysis over a local file. It opens no

@@ -68,6 +68,7 @@ func failuresPastFlags(t *testing.T) map[string][][]string {
 	return map[string][][]string{
 		"backup":      {{"--json"}},
 		"check":       {{"--sample", "0", "--json"}},
+		"completion":  {{"--json"}, {"powershell", "--json"}},
 		"contract":    {{"not-a-contract", "--json"}},
 		"diff":        {{"--json"}},
 		"doctor":      {{"extra", "--json"}},

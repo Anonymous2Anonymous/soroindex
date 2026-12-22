@@ -32,6 +32,12 @@ var version = "dev"
 type command struct {
 	summary string
 	run     func(args []string, stdout, stderr io.Writer) int
+	// files says the positional arguments are local paths, so shell
+	// completion offers file names for them.
+	files bool
+	// argValues lists the accepted positional values for shell completion,
+	// nil when they are free-form (contract IDs, Wasm hashes).
+	argValues func() []string
 }
 
 // commands is the dispatch table. Each cmd_*.go file adds its entry in

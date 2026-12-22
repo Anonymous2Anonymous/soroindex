@@ -39,15 +39,26 @@ var (
 // ErrUnknownNetwork means --network named no known network.
 var ErrUnknownNetwork = errors.New("unknown network")
 
+// networks is every network --network accepts, in the order help text and
+// shell completion list them.
+var networks = []Network{Mainnet, Testnet, Futurenet}
+
+// NetworkNames returns the names --network accepts. Shell completion offers
+// this list, so it cannot suggest a name NetworkByName would refuse.
+func NetworkNames() []string {
+	names := make([]string, len(networks))
+	for i, n := range networks {
+		names[i] = n.Name
+	}
+	return names
+}
+
 // NetworkByName returns the network called name ("mainnet", "testnet", or "futurenet").
 func NetworkByName(name string) (Network, error) {
-	switch name {
-	case Mainnet.Name:
-		return Mainnet, nil
-	case Testnet.Name:
-		return Testnet, nil
-	case Futurenet.Name:
-		return Futurenet, nil
+	for _, n := range networks {
+		if n.Name == name {
+			return n, nil
+		}
 	}
 	return Network{}, fmt.Errorf("%w %q (want mainnet, testnet, or futurenet)", ErrUnknownNetwork, name)
 }
