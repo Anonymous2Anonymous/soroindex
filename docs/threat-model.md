@@ -6,13 +6,18 @@ function or test that enforces it. The scope of this page is limited to controls
 
 ## Method
 
-- Reviewed against the source at commit `305de6d` on **26 November 2026**. The first pass read `98a6c41` on
-  25 November 2026; this pass re-read every entry affected by `#208`, which landed in between and changed the
-  parser: a second entry point (`ReadCustomSectionsAt`), two structure-aware fuzz targets, and over-depth XDR
-  reclassified from `ErrMalformed` to `ErrLimit`. The affected entries are T1.2, T1.3, T1.4 and T1.5. The review
-  read the code, not `CLAUDE.md`: where the design document or another docs page describes a control the code
+- Re-reviewed against the source at commit `68b274e` (upstream `main`) plus the branch that closes
+  [#296](https://github.com/Soroban-CII/soroindex/issues/296), on **22 December 2026**. The branch also adds the
+  seed-reader and config-parser fuzz targets cited in T7.2 and T7.6. Every threat was re-read against the code.
+  Every "Enforced by" pointer was checked mechanically: each backticked path exists, and each identifier is
+  found by `git grep -w` in the tree. Every issue the previous register linked as open (#139, #91, #29, #95,
+  #106, #107, #151, #148, #105, #136, #49) is now closed. Each was checked against the code, not the issue
+  state, and two of them (#29, #91) are recorded below as gaps that remain.
+- Earlier passes read `98a6c41` (25 November 2026) and `305de6d` (26 November 2026, after `#208`). The review
+  reads the code, not `CLAUDE.md`. Where the design document or another docs page describes a control the code
   does not implement, that is recorded as a gap.
-- Existing mitigations cite code or tests. The review ran `go test ./...` on 26 November 2026 at `305de6d`.
+- Existing mitigations cite code or tests. The review ran `go test ./...` on 22 December 2026 on the branch
+  above.
 - Confidential findings are pending private handling. Tracking for some public gaps is still pending.
 - Report a vulnerability through the private route in
   [SECURITY.md](https://github.com/Soroban-CII/soroindex/blob/main/SECURITY.md). **The project is unaudited.**
@@ -91,14 +96,20 @@ parser is the largest attack surface in the project.
   `TestReadCustomSectionsAtSkipsUnrequestedBytes`). `make bench-budget` holds every
   `pkg/sepmeta` benchmark to a committed allocation budget (`pkg/sepmeta/testdata/alloc-budgets.txt`,
   84 benchmarks), which is the project's regression detector for an allocation that grows with input size.
-- **Residual risk**: the limits are **not configurable** at the command line. `DefaultLimits()` is hard-coded at
-  every call site (`cmd_sync.go`, `cmd_phase0.go`, `cmd_inspect.go`). `CLAUDE.md` §5.1 says the total-size limit
-  is "configurable (default 1 MiB)"; it is not, at this commit. An operator who meets a legitimate module above
-  1 MiB must rebuild. Tracked as
-  [#139](https://github.com/Soroban-CII/soroindex/issues/139) (open, not implemented at `305de6d`).
-  Separately, neither entry point validates the `Limits` it is handed — `withDefaults` fills a zero field but
-  nothing rejects an absurdly large one. No in-tree caller passes anything but `DefaultLimits()`, so this is a
-  hazard for a future caller rather than a live weakness, and `#139` is where the validation belongs.
+- **Configuration** (since [#139](https://github.com/Soroban-CII/soroindex/issues/139)): `--max-wasm-bytes`,
+  `--max-section-bytes`, `--max-sections`, `--max-xdr-depth` and `--max-xdr-base64-bytes` (flag, env or config
+  file) set the limits for `sync`, `phase0`, `inspect` and `check`. They are validated at start-up, before any
+  Wasm or XDR is read. Each must be at least 1 and at most its hard cap: 64 MiB for Wasm
+  (`MaxConfigurableWasmBytes`), the Wasm size for a section, half the Wasm size for the section count, 1,500 for
+  XDR depth (`MaxConfigurableXDRDepth`) and 256 MiB for base64 XDR. The effective limits are recorded in
+  `sync_state` under `limits`.
+  Enforced by `internal/config/limits.go` (`RegisterLimits`, `Limits.Validate`), `pkg/sepmeta/wasm.go`
+  (`Limits.Validate`, `LimitRangeError`); `internal/config/limits_test.go`
+  (`TestLimitFlagsRejectBadValuesAtStartup`, `TestLimitsAtTheHardCapsAreAccepted`); and `FuzzApplyFile`
+  (`internal/config/fuzz_test.go`), which checks that every config file it accepts resolves to limits inside these
+  bounds.
+- **Residual risk**: an operator can raise every limit to its hard cap. That is a deliberate choice, but it
+  increases the worst-case memory one hostile module can cost (64 MiB of Wasm instead of 1 MiB).
 
 ### T1.3 A declared length larger than the input
 
@@ -210,8 +221,8 @@ parser is the largest attack surface in the project.
   `internal/ingest/fuzz_test.go` (`FuzzExtractContractFacts`).
 - **Residual risk**: 64 MiB of base64 per ledger is a large allowance, chosen to accept real mainnet ledgers.
   With the RPC client's default concurrency of 4, several of those can be in flight at once. Memory use under a
-  hostile provider is bounded but not small; this is the same bound as T2.1 and is not configurable per
-  deployment (see [#139](https://github.com/Soroban-CII/soroindex/issues/139)).
+  hostile provider is bounded but not small. Since #139 it is configurable with `--max-xdr-base64-bytes`, capped
+  at the RPC response limit (`MaxConfigurableXDRBase64Bytes`), so an operator on a small host can lower it.
 
 ### T1.9 XDR from a future protocol
 
@@ -243,8 +254,9 @@ is the strongest realistic attacker against the index's integrity.
 - **Enforced by**: `internal/rpc/client.go` (`Client.attempt`, `ErrResponseTooLarge`, `Config.MaxResponseBytes`);
   `internal/rpc/hostile_test.go` (`TestHugeDeclaredBodyFailsBeforeRead`, `TestHugeChunkedBodyIsCapped`).
 - **Residual risk**: 256 MiB × 4 concurrent attempts is about 1 GiB of worst-case body memory. That is the
-  documented bound, not a comfortable one for a small host. See
-  [#139](https://github.com/Soroban-CII/soroindex/issues/139).
+  documented bound, not a comfortable one for a small host. `--rpc-concurrency` lowers the multiplier, but
+  `MaxResponseBytes` itself has no flag: #139 made the parser and XDR limits configurable, not the response cap.
+  **Tracking pending.**
 
 ### T2.2 Deeply nested JSON
 
@@ -321,27 +333,38 @@ is the strongest realistic attacker against the index's integrity.
   `TestCaughtUpRechecksTip`, `TestCrashMidBatchRollsBackAndResumes`); `internal/sync/reset_test.go`
   (`TestNetworkResetDetected`, `TestSmallTipLagIsNotAReset`, `TestMatchingCheckpointContinues`);
   `internal/ingest/ledgers_test.go` (`TestLedgerSourceNeverSkips`).
-- **Residual risk**: the index relies on one provider for ledger history. Independent confirmation and failover
-  are tracked in
-  [#91](https://github.com/Soroban-CII/soroindex/issues/91) (cross-provider ledger-hash verification) and
-  [#29](https://github.com/Soroban-CII/soroindex/issues/29) (RPC failover).
+- **Residual risk**: the index still relies on one provider for ledger history. Both issues that tracked this are
+  closed, but neither control is reachable at this commit:
+  - Failover ([#29](https://github.com/Soroban-CII/soroindex/issues/29), closed). `internal/rpc/pool.go` (`Pool`,
+    `PoolConfig`, `ErrPassphraseMismatch`) implements ordered failover and drops a provider whose passphrase
+    differs. `internal/rpc/pool_test.go` tests it. But no command constructs a `Pool`: `git grep -n "NewPool("`
+    matches only the package and its tests, and `--rpc-url` takes one URL per network.
+  - Cross-provider ledger-hash verification ([#91](https://github.com/Soroban-CII/soroindex/issues/91), closed).
+    No code compares ledger hashes across providers: `internal/sync` has no second client, and nothing outside
+    the stored `ledger_checkpoint` (T2.7 above) checks history.
+
+  Both are recorded in the gap register as **tracking pending**, because a closed issue no longer tracks them.
 
 ### T2.8 Plain-HTTP or credentialed RPC URL
 
 - **Attacker**: a network attacker on the path to the provider; or anyone who can read the operator's process
   list, shell history or logs.
 - **Impact**: plain HTTP provides no transport integrity. Credentials embedded in a URL may be exposed.
-- **Mitigation as it exists**: `rpc.New` requires a non-empty URL and nothing else. The default endpoints for
-  testnet and futurenet are HTTPS; mainnet has no default, so the operator must supply one. The client never logs
-  response bodies: retry logs carry the method, attempt, wait and error only.
-- **Enforced by**: `internal/rpc/client.go` (`New`, the `"rpc retry"` log call);
-  `internal/config/config.go` (`Testnet.DefaultRPCURL`, `Futurenet.DefaultRPCURL`).
-- **The gap**: no code rejects an `http://` URL, and no code redacts a userinfo component or query token in an
-  RPC URL. `sync_state.rpc_url` stores the configured URL in the database. Authenticated providers are not
-  supported at all; tracked as [#95](https://github.com/Soroban-CII/soroindex/issues/95)
-  (open, "authenticated RPC providers without logging secrets").
-- **Status**: credential handling is tracked in [#95](https://github.com/Soroban-CII/soroindex/issues/95).
-  Separate tracking for the HTTPS default is pending.
+- **Mitigation as it exists**: the default endpoints for testnet and futurenet are HTTPS; mainnet has no default,
+  so the operator must supply one. Since [#95](https://github.com/Soroban-CII/soroindex/issues/95), a URL with a
+  userinfo component is refused at start-up (`ErrCredentialsInURL`). Credentials go in
+  `--rpc-header-name`/`--rpc-header-value`, the value is never logged or stored, and both must be set together. A
+  multi-network `--rpc-url mainnet=<url>,testnet=<url>` is validated per URL (`ValidateRPCURLs`). Before the
+  #296 branch, the whole map string was passed to `url.Parse`, which always failed on such a value, so no
+  per-network URL was ever checked. The client never logs response bodies: retry logs carry the method, attempt,
+  wait and error only.
+- **Enforced by**: `internal/config/config.go` (`ValidateRPCURL`, `ValidateRPCURLs`, `ErrCredentialsInURL`,
+  `Testnet.DefaultRPCURL`, `Futurenet.DefaultRPCURL`); `internal/config/fuzz_test.go` (`TestValidateRPCURLs`,
+  `TestRegisterCommonAcceptsMultiNetworkRPCURL`, and `FuzzApplyFile`, which checks that no accepted config yields a
+  credentialed URL); `internal/rpc/client.go` (`New`, the `"rpc retry"` log call).
+- **The gap**: no code rejects an `http://` URL. A token passed in the URL's **query string** is not userinfo, so
+  it is accepted, and `sync_state.rpc_url` stores the configured URL verbatim in the database.
+- **Status**: **tracking pending** for both (HTTPS-only remote URLs; query-string tokens).
 
 ### T2.9 Retry storm amplifying a provider outage
 
@@ -377,8 +400,9 @@ is the strongest realistic attacker against the index's integrity.
   (`TestBulkLookupRejectsInvalidInputBeforeQuerying`); `internal/api/wasm_test.go`
   (`TestWasmEvidenceAndBadInput`); `internal/api/details_test.go` (`TestContractFixedShapeAndHistory`, which
   asserts 400 for `/v1/contracts/invalid` and for an unexpected parameter).
-- **Residual risk**: the parsers themselves are not fuzzed. Tracked as
-  [#106](https://github.com/Soroban-CII/soroindex/issues/106) (open, "fuzz every query-parameter parser").
+- **Residual risk**: none known. Since [#106](https://github.com/Soroban-CII/soroindex/issues/106) the parsers
+  are fuzzed through the real handler stack: `internal/api/fuzz_test.go` (`FuzzContractsQueryParams`,
+  `FuzzContractByID`, `FuzzWasmByHash`, `FuzzContractHistoryID`, `FuzzRouter`), run by `make fuzz-smoke`.
 
 ### T3.2 Writes through the API
 
@@ -433,17 +457,19 @@ is the strongest realistic attacker against the index's integrity.
 
 - **Attacker**: any client.
 - **Impact**: injection or an out-of-range read through the opaque continuation token.
-- **Mitigation**: a cursor is base64url JSON, capped at 256 characters, and must decode to `{"v":1,"id":"C…"}`
-  with a valid contract strkey. Anything else is `ErrBadQuery` → 400. The decoded ID is used only as a bound
-  parameter.
-- **Enforced by**: `internal/store/pagination.go` (`contractPageInput`, `encodeContractCursor`);
+- **Mitigation**: a cursor is base64url JSON, capped in length, carrying a format version, the schema version, a
+  stamp of the loaded ruleset versions (`rulesetStamp`) and a SHA-256 checksum over all of them
+  (`contractCursor.checksum`) (since [#107](https://github.com/Soroban-CII/soroindex/issues/107)). A cursor
+  from another schema or ruleset, or one whose checksum does not match, is `ErrBadQuery` → 400. The decoded ID
+  must be a valid contract strkey and is used only as a bound parameter.
+- **Enforced by**: `internal/store/pagination.go` (`contractPageInput`, `decodeContractCursor`,
+  `encodeContractCursor`, `rulesetStamp`);
   `internal/store/catalog.go` (the inline cursor check in `Store.Contracts`); `internal/api/catalog_test.go`,
   `internal/api/history_test.go` (`TestHistoryPaginationAndStaleVerification`).
-- **Residual risk**: cursors are not authenticated, so a client can forge a valid-looking cursor and start paging
-  anywhere. That reveals nothing the catalog does not already serve. Cursors also carry no schema or ruleset
-  version, so one reused across an upgrade can produce confusing results; tracked as
-  [#107](https://github.com/Soroban-CII/soroindex/issues/107) and
-  [#177](https://github.com/Soroban-CII/soroindex/issues/177).
+- **Residual risk**: the checksum is unkeyed, so it detects corruption and stale cursors, not forgery: a client
+  can compute it and start paging anywhere. That reveals nothing the catalog does not already serve. Cursor
+  lifetime is not documented for API consumers; that is tracked as
+  [#177](https://github.com/Soroban-CII/soroindex/issues/177) (open).
 
 ### T3.6 Rate-limit evasion
 
@@ -460,8 +486,10 @@ is the strongest realistic attacker against the index's integrity.
 - **Residual risk**: three, all real. The limit is **off by default** (`--rate-limit 0`). Because forwarded
   headers are ignored, a deployment behind a reverse proxy sees one IP for every client, so enabling the limit
   there throttles everyone together. And once the cap is reached the limiter returns 429 for a **new** IP rather
-  than evicting, which is fail-closed for new peers. No response headers advertise the limit;
-  [#151](https://github.com/Soroban-CII/soroindex/issues/151) is open for that.
+  than evicting, which is fail-closed for new peers. Since
+  [#151](https://github.com/Soroban-CII/soroindex/issues/151), limited responses carry `RateLimit-Limit`,
+  `RateLimit-Remaining` and `RateLimit-Reset`, and a 429 carries `Retry-After` (`internal/api/server.go`,
+  `Server.ServeHTTP`).
 
 ### T3.7 CORS allows every origin
 
@@ -469,11 +497,15 @@ is the strongest realistic attacker against the index's integrity.
 - **Impact**: any page can read the API from the user's browser.
 - **Mitigation**: the API is read-only, unauthenticated and carries no cookies or credentials, so there is no
   user-specific data to steal and no state-changing request to forge. `Access-Control-Allow-Origin: *` with
-  `GET, OPTIONS` is the intended behaviour for a public index.
-- **Enforced by**: `internal/api/server.go` (the two `Access-Control-*` headers and the OPTIONS short-circuit);
+  `GET, OPTIONS` is the default for a public index. Since
+  [#148](https://github.com/Soroban-CII/soroindex/issues/148), `--cors-allowed-origins` (or
+  `SEP47IDX_CORS_ALLOWED_ORIGINS`) narrows this to a list, and a request from an origin outside it gets no
+  `Access-Control-Allow-Origin` header.
+- **Enforced by**: `internal/api/server.go` (`Options.CORSAllowedOrigins`, the `Access-Control-*` headers and the
+  OPTIONS short-circuit); `cmd/sep47idx/cmd_serve.go` (`parseCORSAllowedOrigins`);
   `internal/api/server_test.go` (`TestServerRoutingAndMissingProgress`, which asserts 204 for OPTIONS).
-- **Residual risk**: an operator who puts the API behind an authenticating proxy would be exposing it to every
-  origin. Configurable origins are tracked as [#148](https://github.com/Soroban-CII/soroindex/issues/148).
+- **Residual risk**: the default is still `*`. An operator who puts the API behind an authenticating proxy must
+  set the flag, or every origin can read it.
 
 ### T3.8 Information disclosure through errors
 
@@ -486,8 +518,13 @@ is the strongest realistic attacker against the index's integrity.
 - **Enforced by**: `internal/api/server.go` (`writeError`); `internal/api/details.go` (`detailError`);
   `internal/store/catalog.go` (`ParseContractIDs`, whose message names a position only);
   `internal/api/snapshot_test.go` (`TestSnapshotEveryEndpoint`, `TestSnapshotDocsMatch`).
-- **Residual risk**: the API does not log requests at all, which is also a gap for incident response:
-  [#105](https://github.com/Soroban-CII/soroindex/issues/105) is open for request IDs and access logs.
+- **Residual risk**: none known for disclosure. For incident response, since
+  [#105](https://github.com/Soroban-CII/soroindex/issues/105), every response carries a server-assigned
+  `X-Request-ID` (an incoming value is ignored, so a client cannot write into the logs). Each request is logged
+  with that ID, its method, its route and its status, and `--metrics` exposes per-route counts and latency at
+  `/metrics` (`internal/api/observe.go`: `RequestIDHeader`, `MetricsPath`). `/metrics` is served on the same
+  listener as the API, so an operator who does not want it public must leave `--metrics` off or block the path at
+  the proxy.
 
 ### T3.9 Slowloris and header floods
 
@@ -512,14 +549,15 @@ operator.
 
 - **Attacker**: whoever controls an action's repository or a mutable tag on it.
 - **Impact**: arbitrary code in CI, with the release job's `contents: write` and `packages: write` tokens.
-- **Mitigation**: every `uses:` in every workflow is pinned to a 40-character commit SHA with the version in a
-  trailing comment. `grep -rn "uses:" .github/workflows/ | grep -v "@[0-9a-f]\{40\}"` returned no matches over
-  all 31 `uses:` lines on 25 November 2026.
-- **Enforced by**: `.github/workflows/ci.yml`, `release.yml`, `security.yml`, `docs.yml`, `integration.yml`,
-  `adoption-report.yml`.
-- **Residual risk**: nothing in CI enforces the pinning, so a future pull request could add a tag-pinned action
-  and only review would catch it. An OpenSSF Scorecard check is tracked as
-  [#136](https://github.com/Soroban-CII/soroindex/issues/136).
+- **Mitigation**: every third-party `uses:` in every workflow is pinned to a 40-character commit SHA with the
+  version in a trailing comment. On 22 December 2026, `grep -rn "uses:" .github/workflows/ | grep -v
+  "@[0-9a-f]\{40\}"` matched only the seven references to the repository's own composite actions
+  (`./.github/actions/inspect-sep`, `./.github/actions/soak-segment`), which are versioned with the tree. There
+  were 86 `uses:` lines across 12 workflows. Since [#136](https://github.com/Soroban-CII/soroindex/issues/136),
+  `scorecard.yml` runs OpenSSF Scorecard, whose Pinned-Dependencies check reports a tag-pinned action.
+- **Enforced by**: `.github/workflows/*.yml`; `.github/workflows/scorecard.yml`.
+- **Residual risk**: Scorecard reports a tag-pinned action, but it does not block the pull request that adds
+  one. Review is still the gate.
 
 ### T4.2 Over-broad workflow permissions
 
@@ -575,35 +613,38 @@ operator.
 - **Attacker**: anyone who can persuade a user to download the wrong file, or who can tamper with a mirror.
 - **Impact**: an operator cannot verify cryptographically that an archive or image came from this pipeline.
   `SHA256SUMS` proves integrity only to someone who already has an authentic copy of the checksums.
-- **Mitigation as it exists**: `SHA256SUMS` and the unsigned `BUILD.json` manifest, plus the two-runner
-  reproducibility check (T4.3).
-- **Enforced by**: `scripts/package_release.py`; `.github/workflows/release.yml`.
-- **The gap**: no artifact signing (cosign or Sigstore), no SLSA provenance, no SBOM. `grep -rn "cosign\|sigstore\|attest\|sbom"` over
-  `scripts/` and `.github/` matches only the issue text in `scripts/wave-issues.json` (checked 25 November 2026).
-  The GHCR image is referenced by tag, not digest.
-- **Status**: tracked as [#49](https://github.com/Soroban-CII/soroindex/issues/49) (open, "produce release SBOM
-  and signed provenance").
+- **Mitigation as it exists** (since [#49](https://github.com/Soroban-CII/soroindex/issues/49)): the release
+  job writes a CycloneDX SBOM (`cyclonedx-gomod`), lists it in `SHA256SUMS`, and attests SLSA build provenance
+  for every archive with `actions/attest-build-provenance`. That attestation is Sigstore-signed and verifiable with
+  `gh attestation verify`. The multi-arch image is pushed with its digest recorded from the build metadata
+  (`image-digest.txt`). `SHA256SUMS`, `BUILD.json` and the two-runner reproducibility check (T4.3) remain.
+- **Enforced by**: `.github/workflows/release.yml` (the `generate SBOM`, `attest binary provenance` and
+  `push the multi-arch image and record its digest` steps); `scripts/package_release.py`.
+- **Residual risk**: the provenance subject is the binary archives (`subject-path: dist/.../*.tar.gz`). The
+  container image is identified by digest, but no provenance attestation is attached to it, and no cosign
+  signature. `git grep -n "cosign"` over `.github` and `scripts` matches nothing.
 
 ### T4.6 A compromised container image at runtime
 
 - **Attacker**: whoever reaches the running container.
 - **Impact**: escalation from the API process to the host.
-- **Mitigation**: multi-stage build on a digest-pinned `golang:1.27.4-bookworm`, shipping into a digest-pinned
+- **Mitigation**: multi-stage build on a digest-pinned `golang:1.27.5-bookworm`, shipping into a digest-pinned
   `gcr.io/distroless/static-debian13:nonroot`. The final image has no shell and no package manager, runs as UID
   65532, and the binary is static (`CGO_ENABLED=0`). The release job smoke-tests it with `docker run --rm
   --read-only`. An optional CA bundle is mounted only for the dependency download step and is never copied into
   the runtime image.
 - **Enforced by**: `Dockerfile`; `.github/workflows/release.yml` (the `--read-only` smoke test);
   [Self-hosting](self-hosting.md#docker-validation).
-- **Residual risk**: `/app/data` is writable by UID 65532 so a container can hold a database. Only the linux
-  image is built for one architecture in the release job; arm64 images are tracked as
-  [#50](https://github.com/Soroban-CII/soroindex/issues/50).
+- **Residual risk**: `/app/data` is writable by UID 65532 so a container can hold a database. Since
+  [#50](https://github.com/Soroban-CII/soroindex/issues/50) the release job builds and smoke-tests both
+  `linux/amd64` and `linux/arm64` before it pushes, and checks that the pushed index names both platforms.
 
 ---
 
 ## 5. The verified tier's subprocess
 
-**The verifier does not exist at this commit.** `internal/verify/` contains only `.gitkeep`. Nothing in the
+**The verifier does not exist at this commit.** `internal/verify/` contains only `.gitkeep` (checked 22 December
+2026). Nothing in the
 codebase runs `npx`, `soroban-guard` or any child process. The `verified` tier is deferred, as
 [Trust tiers](trust-tiers.md) and the README both say, because under 1% of mainnet Wasm declares anything.
 
@@ -615,13 +656,13 @@ filter, and the `verified` object in the contract detail shape. Those are covere
 This section records the threats the adapter must address **before** it ships, each with the control
 `CLAUDE.md` §5.13 requires and its status today.
 
-| Threat | Required control | Status at `305de6d` |
+| Threat | Required control | Status at `68b274e` |
 | --- | --- | --- |
 | The verifier submits transactions on mainnet, spending real funds and writing real state | Refuse to run unless the configured passphrase is the testnet passphrase | **Not built.** No passphrase guard exists because no verifier exists. `config.Testnet.Passphrase` is available for it. |
 | `OWNER_SECRET` / `SPENDER_SECRET` leak into logs, the database or an error message | Pass them through to the child's environment only; never log, store or echo them | **Not built.** No code reads either variable (`grep -rn "OWNER_SECRET\|SPENDER_SECRET"` matches nothing outside `CLAUDE.md`). |
 | A contract ID or SEP number from the index is interpolated into a shell command | Build the argument list with `exec.CommandContext`, never a shell; validate the contract ID as a strkey first | **Not built.** `store.ValidateContractID` already exists and must be used. |
 | A hostile or hanging child process never returns | A 10-minute timeout on the child, with the process group killed | **Not built.** |
-| The verifier receives `--allow-non-testnet-write` | CI must prohibit the flag in executable code and configuration | The flag appears in no Go, SQL, workflow or script file at `305de6d`. A CI check is pending. |
+| The verifier receives `--allow-non-testnet-write` | CI must prohibit the flag in executable code and configuration | **Built.** The `lint` job's `prohibit the non-testnet write override` step in `.github/workflows/ci.yml` fails on any tracked file naming it except `CLAUDE.md` and this page. |
 | A pass is read as a security audit | Every response and doc carrying `verified` states that it is not an audit | **Built for the docs.** `SECURITY.md`, `docs/trust-tiers.md` and `docs/api.md` all say so. |
 
 **Status**: public tracking for the deferred verifier and the CI guard is pending.
@@ -746,33 +787,163 @@ it is worse than being incomplete, because it misleads rather than disappoints.
 
 ---
 
+## 7. Surfaces added in wave 1
+
+These entries are new in this review. Each covers a surface that did not exist at `305de6d`.
+
+### T7.1 The upgrade event stream (`GET /v1/events/upgrades`)
+
+- **Attacker**: any API client.
+- **Impact**: a long-lived connection held per client, a database poll every few seconds per connection, and,
+  for consumers who rely on it, upgrade events that never arrive.
+- **Mitigation**: the stream is GET-only and reads through the same read-only store as every other route.
+  `since` and `Last-Event-ID` are parsed as `uint32`, and a malformed `since` is 400. Each poll reads at most 1,000
+  version changes (`Store.VersionChanges` rejects a limit outside 1..10,000). The request passes through
+  `Server.ServeHTTP` like any other route, so it is rate limited per IP and bounded by the 15 s request context.
+  When that context ends, the stream ends, and the `retry: 5000` line tells the client to reconnect.
+  ETag handling skips the route (`internal/api/etag.go`).
+- **Enforced by**: `internal/api/server.go` (`Server.upgradesSSE`, `Server.ServeHTTP`);
+  `internal/store/catalog.go` (`Store.VersionChanges`, `WHERE cv.from_ledger > ?`, `LIMIT ?`).
+- **Residual risk**, both real and both **tracking pending**:
+  - **Events can be skipped.** After each batch, the stream moves its cursor to the ledger of the last event it
+    sent, and the next poll asks for `from_ledger >` that ledger. If more than 1,000 version rows share one
+    ledger, the rest of that ledger is never sent. One CAP-85 reference update that upgrades every contract
+    naming it (T6.3) produces exactly that. A reconnect with `Last-Event-ID` resumes after the same ledger, so it
+    skips them too.
+  - **The stream is cut every 15 s.** The request-wide timeout also applies to this route, so clients see a
+    disconnect and reconnect every 15 s. Each connection is one rate-limit charge, so with the limit off there
+    is no bound on concurrent streams beyond the server's own connection limits.
+
+### T7.2 The data-lake seed source and seed CSVs
+
+- **Attacker**: whoever produced the CSV the operator downloads (a third-party Hubble export, or a list from
+  anyone).
+- **Impact**: a crash or unbounded allocation while seeding; seed rows that name invalid contracts or carry a
+  malformed hash hint; or a mainnet export seeded into a testnet index.
+- **Mitigation**: both readers stream through `recordLimitReader`, which fails any CSV record over
+  `MaxSeedRecordBytes` (1 MiB, quoted newlines included) with `ErrSeedRecordTooLong` before `encoding/csv`
+  buffers it. Every row's contract ID must decode as a `C…` strkey. A `wasm_hash` hint must be empty or 64 hex
+  characters. Untrusted values in error messages are truncated to 80 bytes. Either check failing is an error
+  that names the row. The hint is only a hint: the indexer reads the instance on chain and records
+  `HintMismatch` when they differ. `DataLakeSource` refuses to run without a `Passphrase`, and reads the whole
+  export before calling back, so a malformed file seeds nothing.
+- **Enforced by**: `internal/ingest/seed_limits.go` (`recordLimitReader`, `MaxSeedRecordBytes`,
+  `validWasmHashHint`, `truncateForError`); `internal/ingest/seed.go` (`SeedFileSource.Rows`, `isContractID`);
+  `internal/ingest/datalake.go` (`DataLakeSource.Contracts`, `ErrMissingPassphrase`);
+  `internal/ingest/seed_fuzz_test.go` (`FuzzSeedFileSource`, `FuzzDataLakeSource`,
+  `TestSeedReadersRejectLongRecord`, `TestSeedReadersRejectInvalidHashHint`).
+- **Residual risk**: `DataLakeSource` records the passphrase it is given but cannot check that the export came
+  from that network. The rows carry no network identity, so the operator's `--network` is the only control.
+  Every seeded instance is then read from the configured RPC, which `getNetwork` has checked (T2.5), so a
+  cross-network contract ID finds no instance rather than writing wrong data.
+
+### T7.3 `sep47idx export`
+
+- **Attacker**: anyone who deployed a contract whose meta reaches an exported table, against an operator or
+  consumer who opens the CSV bundle in a spreadsheet.
+- **Impact**: CSV formula injection. A raw meta value or token beginning with `=`, `+`, `-` or `@` is written
+  verbatim, and a spreadsheet may evaluate it.
+- **Mitigation**: the database is opened `ReadOnly` with the network passphrase check. File names come from the
+  fixed export table list, not from data. Each file is streamed and hashed as written, and the manifest records
+  the checksums. Values are written with `encoding/csv`, so quoting and newlines cannot break the row structure.
+- **Enforced by**: `cmd/sep47idx/cmd_export.go` (`runExport`, `writeExportCSV`, `exportValue`,
+  `writeManifest`); `cmd/sep47idx/cmd_export_test.go` (`TestExportWritesChecksummedBundle`,
+  `TestExportIsByteIdentical`, `TestExportRejectsBadInput`).
+- **Residual risk**: `exportValue` does not neutralise leading formula characters. The bundle is meant to be
+  byte-exact data, so prefixing cells would change it. Consumers should open it as data, not in a spreadsheet
+  that evaluates formulas. **Tracking pending.**
+
+### T7.4 `sep47idx backup`
+
+- **Attacker**: none directly. A failure mode for the operator's data.
+- **Impact**: a backup that silently belongs to another network, or a half-written snapshot.
+- **Mitigation**: `VACUUM INTO` writes a consistent point-in-time copy while sync runs, refuses an existing
+  destination, and the copy is reopened and checked for the same network passphrase, schema version and
+  committed ledger.
+- **Enforced by**: `internal/store/store.go` (`Store.Backup`); `internal/store/backup_test.go`
+  (`TestBackupCreatesValidSnapshot`, `TestBackupRefusesExistingDst`, `TestBackupConcurrentWrites`,
+  `TestBackupValidatePassphraseMismatch`); `cmd/sep47idx/cmd_backup_test.go` (`TestBackupCLI`).
+- **Residual risk**: `runBackup` opens the source read-write (`store.Open` without `ReadOnly`), so backing up a
+  database written by an older binary first migrates it in place. A backup taken before an upgrade should
+  therefore use the old binary.
+
+### T7.5 Multi-network serve
+
+- **Attacker**: an operator misconfiguration, or a provider for one of the networks.
+- **Impact**: one network's database answered under another network's name.
+- **Mitigation**: `--db` and `--rpc-url` take `network=value` maps (`ParseNetworkMap`). Each name must be a known
+  network, named once, with a non-empty value. Both maps must name the same networks. Each backend's store is
+  opened read-only with its own network's passphrase. `getNetwork` on each RPC must match that network.
+  `api.New` refuses a backend that is not read-only. Each URL in the `--rpc-url` map is credential-checked on its
+  own (T2.8).
+- **Enforced by**: `cmd/sep47idx/cmd_serve.go` (`multiNetworkHandler`); `internal/config/multi.go`
+  (`ParseNetworkMap`); `internal/config/fuzz_test.go` (`FuzzParseNetworkMap`, which checks that every accepted
+  map names known networks once with trimmed, non-empty values and re-parses to itself);
+  `internal/api/multinet_test.go` (`TestMultiNetworkSelectsBackend`, `TestSingleNetworkAcceptsOnlyItsName`,
+  `TestNewRejectsInvalidBackends`).
+- **Residual risk**: none known beyond T2.8's (plain HTTP is still accepted per network).
+
+### T7.6 Operator config files
+
+- **Attacker**: whoever can write the config file, or an operator who points `--config` at the wrong file.
+- **Impact**: limits silently set out of range, which would disable the protections in T1.2 and T1.8; or a secret
+  committed to a versioned file.
+- **Mitigation**: a config file is read through a 1 MiB cap (`MaxConfigFileBytes`, `ErrConfigFileTooLarge`). It
+  must be one JSON object with no trailing data. Every key is checked against the known flags before any is
+  applied, and flags named in `secretFlags` are never taken from a file. Resolved limits go through
+  `Limits.Validate` (T1.2).
+- **Enforced by**: `internal/config/file.go` (`ApplyFile`, `applyFileBytes`, `secretFlags`);
+  `internal/config/fuzz_test.go` (`FuzzApplyFile`, which checks the network, timeout, concurrency, header pairing,
+  credential-free URLs and every limit bound on every accepted input, and `TestApplyFileRejectsOversizeAndNonObject`).
+  `./internal/config` is in `FUZZPKGS`, so both targets run in `fuzz-smoke`.
+- **Residual risk**: `secretFlags` is empty, because `--rpc-header-value` is not in it. A header value in a
+  config file is accepted, and the file becomes a secret the operator must protect. **Tracking pending.**
+
+---
+
 ## Gap register
 
-This register lists public gaps and links to existing issues. Entries marked **Tracking pending** still need
-a public tracking decision.
+This register lists only gaps that are open at the reviewed commit. Each has a current issue link or is marked
+**Tracking pending**, which means no open issue tracks it yet and a maintainer needs to decide on tracking.
+Gaps closed since `305de6d` are listed below the table with the change that closed them.
 
 | # | Gap | Status |
 | --- | --- | --- |
-| [T1.2](#t12-oversized-module-or-section-exhausts-memory), [T1.8](#t18-hostile-ledger-metadata-and-ledger-entries), [T2.1](#t21-oversized-response-body) | Parser and RPC limits are hard-coded, not configurable. `CLAUDE.md` §5.1 says otherwise. | Open issue [#139](https://github.com/Soroban-CII/soroindex/issues/139) |
-| [T2.7](#t27-withheld-skipped-or-rewritten-history) | One RPC provider, no cross-check of ledger hashes. | Open issues [#91](https://github.com/Soroban-CII/soroindex/issues/91), [#29](https://github.com/Soroban-CII/soroindex/issues/29) |
+| [T2.1](#t21-oversized-response-body) | `MaxResponseBytes` (256 MiB) has no flag; only the parser and XDR limits are configurable. | **Tracking pending** |
+| [T2.7](#t27-withheld-skipped-or-rewritten-history) | RPC failover (`rpc.Pool`) is built but no command uses it. | **Tracking pending** ([#29](https://github.com/Soroban-CII/soroindex/issues/29) is closed) |
+| [T2.7](#t27-withheld-skipped-or-rewritten-history) | No cross-provider ledger-hash verification. | **Tracking pending** ([#91](https://github.com/Soroban-CII/soroindex/issues/91) is closed) |
 | [T2.8](#t28-plain-http-or-credentialed-rpc-url) | Remote RPC URLs can use plain HTTP. | **Tracking pending** |
-| [T2.8](#t28-plain-http-or-credentialed-rpc-url) | No support for, or redaction of, RPC credentials. | Open issue [#95](https://github.com/Soroban-CII/soroindex/issues/95) |
-| [T3.1](#t31-sql-injection-through-a-query-parameter) | Query-parameter parsers are not fuzzed. | Open issue [#106](https://github.com/Soroban-CII/soroindex/issues/106) |
+| [T2.8](#t28-plain-http-or-credentialed-rpc-url) | A query-string token in an RPC URL is accepted and stored in `sync_state.rpc_url`. | **Tracking pending** |
 | [T3.3](#t33-expensive-aggregate-endpoints) | `/v1/stats` and `/v1/seps` aggregate the whole index per request. | **No open issue.** The measured decision record is in closed [#99](https://github.com/Soroban-CII/soroindex/issues/99); the summary tables it recommends are a schema change, which needs maintainer approval before an issue proposes it (`CLAUDE.md` §5.8). |
-| [T3.5](#t35-cursor-tampering) | Cursors carry no schema or ruleset version. | Open issues [#107](https://github.com/Soroban-CII/soroindex/issues/107), [#177](https://github.com/Soroban-CII/soroindex/issues/177) |
-| [T3.6](#t36-rate-limit-evasion) | Rate limiting is off by default and has no response headers. | Open issue [#151](https://github.com/Soroban-CII/soroindex/issues/151) |
-| [T3.7](#t37-cors-allows-every-origin) | CORS is `*` with no way to narrow it. | Open issue [#148](https://github.com/Soroban-CII/soroindex/issues/148) |
-| [T3.8](#t38-information-disclosure-through-errors) | No request logs or request IDs for incident response. | Open issue [#105](https://github.com/Soroban-CII/soroindex/issues/105) |
-| [T4.1](#t41-a-third-party-github-action-is-backdoored) | Action SHA pinning is practice, not an enforced check. | Open issue [#136](https://github.com/Soroban-CII/soroindex/issues/136) |
-| [T4.5](#t45-no-signatures-sbom-or-provenance-attestation) | No signing, SBOM or provenance attestation. | Open issue [#49](https://github.com/Soroban-CII/soroindex/issues/49) |
+| [T3.5](#t35-cursor-tampering) | Cursor lifetime is undocumented for API consumers. | Open issue [#177](https://github.com/Soroban-CII/soroindex/issues/177) |
+| [T4.1](#t41-a-third-party-github-action-is-backdoored) | Scorecard reports action pinning but does not block a pull request. | **Tracking pending** |
+| [T4.5](#t45-no-signatures-sbom-or-provenance-attestation) | No provenance attestation or signature on the container image. | **Tracking pending** |
 | [§5](#5-the-verified-tiers-subprocess) | The verifier, its testnet guard, its secret handling and its timeout do not exist. | **Tracking pending** |
-| [§5](#5-the-verified-tiers-subprocess) | No CI check enforces the restriction on `--allow-non-testnet-write`. | Enforced by the `lint` job in `.github/workflows/ci.yml`, which searches tracked files except `CLAUDE.md` and this threat model. |
+| [T7.1](#t71-the-upgrade-event-stream-get-v1eventsupgrades) | The upgrade stream skips events when one ledger has more than 1,000 version rows, and is cut every 15 s. | **Tracking pending** |
+| [T7.3](#t73-sep47idx-export) | Exported CSV cells are not neutralised against spreadsheet formula injection. | **Tracking pending** |
+| [T7.6](#t76-operator-config-files) | `--rpc-header-value` is accepted from a config file. | **Tracking pending** |
+
+**Closed since `305de6d`** (each checked in the code at `68b274e`, not only by issue state):
+configurable, validated limits ([#139](https://github.com/Soroban-CII/soroindex/issues/139), T1.2, T1.8);
+credentials refused in URLs and sent as headers ([#95](https://github.com/Soroban-CII/soroindex/issues/95), T2.8);
+query-parameter fuzzing ([#106](https://github.com/Soroban-CII/soroindex/issues/106), T3.1);
+versioned, checksummed cursors ([#107](https://github.com/Soroban-CII/soroindex/issues/107), T3.5);
+rate-limit headers ([#151](https://github.com/Soroban-CII/soroindex/issues/151), T3.6);
+configurable CORS origins ([#148](https://github.com/Soroban-CII/soroindex/issues/148), T3.7);
+request IDs, access logs and metrics ([#105](https://github.com/Soroban-CII/soroindex/issues/105), T3.8);
+OpenSSF Scorecard ([#136](https://github.com/Soroban-CII/soroindex/issues/136), T4.1);
+SBOM and signed binary provenance ([#49](https://github.com/Soroban-CII/soroindex/issues/49), T4.5);
+arm64 images ([#50](https://github.com/Soroban-CII/soroindex/issues/50), T4.6);
+the CI guard on `--allow-non-testnet-write` (§5, `lint` job in `.github/workflows/ci.yml`).
 
 ## Where this model is weakest
 
-1. **The index depends on a single provider for ledger history.** Cross-provider verification is tracked in [#91](https://github.com/Soroban-CII/soroindex/issues/91).
+1. **The index depends on a single provider for ledger history.** The failover pool exists but is not wired to
+   any command, and no cross-provider check exists (T2.7). Both issues that tracked this are closed.
 2. **Availability of the aggregate endpoints is a measured problem, not a theoretical one** (T3.3). The fix is a
    schema change awaiting approval.
 3. **The verified tier is a documented surface with no implementation** (§5). Every control it needs is listed
-   here and none is built.
-4. **The project is unaudited.** This page records a review of the source tree.
+   here, and only the CI flag guard is built.
+4. **The upgrade stream can silently skip events** (T7.1) during exactly the event it exists to report: a CAP-85
+   reference update with a wide fan-out.
+5. **The project is unaudited.** This page records a review of the source tree.

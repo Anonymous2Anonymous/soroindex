@@ -220,6 +220,25 @@ OK-count histogram (hashes with a spec, by number of the 10 required functions p
 
 Wasm ≤ 1048576 bytes; requested section ≤ 262144 bytes; ≤ 10000 sections; XDR depth ≤ 500.
 
+## Trend (Mainnet)
+
+One row per census run, oldest first. Comparisons across rows are only meaningful when the method column is identical.
+
+| Run (UTC) | Ledger | Declares any (hash) | Declares any (contract) | Method | Parser | Rulesets |
+| --- | ---: | ---: | ---: | --- | --- | --- |
+| 2026-10-07T12:09:34Z | 64817831 | 13 / 2178 (0.60%) | 16 / 141977 (0.01%) | Census, not a sample. Contract instances and code hashes come from Stellar's Hubble dataset on BigQuery (scripts/hubble-export.sql: current rows of snapshots.contract_data_snapshot and the latest row per hash of crypto_stellar.contract_code). Each instance's executable is decoded from its exported XDR; CAP-85 references are resolved from the export or with getLedgerEntries. By-hash rates are over code hashes not marked deleted that RPC returned live; by-contract rates are over Wasm-running contracts whose code RPC returned live. | 1 | sep41-v0.5.2 |
+
+### Per-SEP trend (Mainnet)
+
+Method of every row: Census, not a sample. Contract instances and code hashes come from Stellar's Hubble dataset on BigQuery (scripts/hubble-export.sql: current rows of snapshots.contract_data_snapshot and the latest row per hash of crypto_stellar.contract_code). Each instance's executable is decoded from its exported XDR; CAP-85 references are resolved from the export or with getLedgerEntries. By-hash rates are over code hashes not marked deleted that RPC returned live; by-contract rates are over Wasm-running contracts whose code RPC returned live.
+
+Declared counts come from SEP-47 meta; inferred counts are interface matches against the rule file named in the run's rulesets, whether or not the code declares the SEP. Hashes and contracts are counted over the measured population of each run.
+
+| Run (UTC) | Ledger | SEP | Declared (hash) | Declared (contract) | Inferred match (hash) | Inferred match (contract) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2026-10-07T12:09:34Z | 64817831 | 40 | 2 | 2 | not measured | not measured |
+| 2026-10-07T12:09:34Z | 64817831 | 41 | 11 | 14 | 120 | 1141 |
+
 ## Testnet
 
 Run: 2026-10-07T06:37:37Z, latest ledger 5066292. Parser version 1; rules sep41-v0.5.2.
@@ -394,4 +413,22 @@ OK-count histogram (hashes with a spec, by number of the 10 required functions p
 Wasm ≤ 1048576 bytes; requested section ≤ 262144 bytes; ≤ 10000 sections; XDR depth ≤ 500.
 
 Sample: retention window 4944777–5065736, 20 strata, 19600 ledgers scanned, contracts per stratum [100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100], 0 instance entries undecodable.
+
+## Trend (Testnet)
+
+One row per census run, oldest first. Comparisons across rows are only meaningful when the method column is identical.
+
+| Run (UTC) | Ledger | Declares any (hash) | Declares any (contract) | Method | Parser | Rulesets |
+| --- | ---: | ---: | ---: | --- | --- | --- |
+| 2026-10-07T06:37:37Z | 5066292 | 0 / 479 (0.00%) | 0 / 1775 (0.00%) | Sample, not a census: Hubble does not cover testnet. The RPC retention window (ledgers 4944777–5065736) was split into 20 equal strata; each was scanned from its start with getLedgers until it gave its share of contracts not seen before. A contract enters the sample when its instance entry is created or updated in a scanned ledger, so active contracts are more likely to be drawn than idle ones. Each sampled contract's current instance was then read with getLedgerEntries. By-hash rates are over the distinct hashes the sampled contracts run. | 1 | sep41-v0.5.2 |
+
+### Per-SEP trend (Testnet)
+
+Method of every row: Sample, not a census: Hubble does not cover testnet. The RPC retention window (ledgers 4944777–5065736) was split into 20 equal strata; each was scanned from its start with getLedgers until it gave its share of contracts not seen before. A contract enters the sample when its instance entry is created or updated in a scanned ledger, so active contracts are more likely to be drawn than idle ones. Each sampled contract's current instance was then read with getLedgerEntries. By-hash rates are over the distinct hashes the sampled contracts run.
+
+Declared counts come from SEP-47 meta; inferred counts are interface matches against the rule file named in the run's rulesets, whether or not the code declares the SEP. Hashes and contracts are counted over the measured population of each run.
+
+| Run (UTC) | Ledger | SEP | Declared (hash) | Declared (contract) | Inferred match (hash) | Inferred match (contract) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2026-10-07T06:37:37Z | 5066292 | 41 | 0 | 0 | 17 | 100 |
 

@@ -71,16 +71,16 @@ type ContractDetail struct {
 // HistoryVersion includes the claims at each historical executable.
 type HistoryVersion struct {
 	VersionSummary
-	Claims   []ClaimDetail `json:"claims"`
-	Changes  *Changes      `json:"changes,omitempty"`
+	Claims  []ClaimDetail `json:"claims"`
+	Changes *Changes      `json:"changes,omitempty"`
 }
 
 // Changes shows which SEPs were gained or lost in each tier compared with
 // the previous version. Nil for the first version.
 type Changes struct {
-	Declared  *TierChanges `json:"declared,omitempty"`
-	Inferred  *TierChanges `json:"inferred,omitempty"`
-	Protocol  *TierChanges `json:"protocol,omitempty"`
+	Declared *TierChanges `json:"declared,omitempty"`
+	Inferred *TierChanges `json:"inferred,omitempty"`
+	Protocol *TierChanges `json:"protocol,omitempty"`
 }
 
 // TierChanges lists SEPs that appeared or disappeared for one tier.

@@ -152,9 +152,7 @@ func measureCoverage(t *testing.T, sc coverageScenario, rng *rand.Rand) coverage
 	// each stratum only adds to the population total, so its declaring
 	// count is drawn directly as a binomial.
 	unsampled := make([]int, len(sc.sizes))
-	for s, size := range sc.sizes {
-		unsampled[s] = size
-	}
+	copy(unsampled, sc.sizes)
 	for _, i := range sample {
 		unsampled[stratumOf[i]]--
 	}

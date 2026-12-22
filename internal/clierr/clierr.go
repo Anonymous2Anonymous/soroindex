@@ -92,6 +92,10 @@ var catalog = []Entry{
 		Meaning: "A spec's user-defined types reference an undefined type or form a cycle."},
 	{Code: "bad_request", Exit: ExitError, SentinelName: "ingest.ErrMissingPassphrase", Err: ingest.ErrMissingPassphrase,
 		Meaning: "A data-lake seed source was given without a network passphrase."},
+	{Code: "bad_request", Exit: ExitError, SentinelName: "ingest.ErrSeedRecordTooLong", Err: ingest.ErrSeedRecordTooLong,
+		Meaning: "A seed CSV or data-lake export has a record longer than 1 MiB."},
+	{Code: "bad_request", Exit: ExitError, SentinelName: "config.ErrConfigFileTooLarge", Err: config.ErrConfigFileTooLarge,
+		Meaning: "The --config file is larger than 1 MiB."},
 
 	{Code: "not_found", Exit: ExitNotFound, SentinelName: "store.ErrNotFound", Err: store.ErrNotFound,
 		Meaning: "The requested contract, Wasm, state key or page does not exist."},

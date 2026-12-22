@@ -241,6 +241,9 @@ func Write(dir string, r Result) error {
 	if err := writeFile(filepath.Join(dir, r.Summary.Network+"-contracts.csv"), contracts.Bytes()); err != nil {
 		return err
 	}
+	if err := AppendTrend(dir, r.Summary); err != nil {
+		return err
+	}
 	return WriteSummary(dir, r.Summary)
 }
 
@@ -304,7 +307,20 @@ func RegenerateAdoption(dir string) error {
 		}
 		sums = append(sums, s)
 	}
-	return writeFile(filepath.Join(dir, "ADOPTION.md"), []byte(RenderAdoption(sums)))
+	trends := map[string][]Trend{}
+	for _, s := range sums {
+		pts, err := ReadTrendPoints(dir, s.Network)
+		if err != nil {
+			return err
+		}
+		if len(pts) == 0 {
+			// No history recorded yet: the current summary is the series'
+			// only point, so the section still shows the dated numbers.
+			pts = []TrendPoint{PointFromSummary(s)}
+		}
+		trends[s.Network] = TrendSeries(s.Network, pts)
+	}
+	return writeFile(filepath.Join(dir, "ADOPTION.md"), []byte(RenderAdoptionWithTrends(sums, trends)))
 }
 
 // writeFile writes atomically: a crash leaves the old file, not half a file.

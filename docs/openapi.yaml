@@ -660,6 +660,33 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/ClaimDetail"
+            changes:
+              $ref: "#/components/schemas/Changes"
+
+    Changes:
+      type: object
+      description: SEPs gained or lost in each tier compared with the previous version; absent for the first version
+      properties:
+        declared:
+          $ref: "#/components/schemas/TierChanges"
+        inferred:
+          $ref: "#/components/schemas/TierChanges"
+        protocol:
+          $ref: "#/components/schemas/TierChanges"
+
+    TierChanges:
+      type: object
+      description: SEPs that appeared or disappeared in one tier
+      required: [gained, lost]
+      properties:
+        gained:
+          type: array
+          items:
+            type: integer
+        lost:
+          type: array
+          items:
+            type: integer
 
     HistoryDetail:
       type: object
@@ -879,8 +906,7 @@ components:
 
     Stats:
       type: object
-      required: [network, adoption, anomalies, archived_contracts, total_contracts, last_ledger, parser_version, queued_wasm_fetches, oldest_queued_wasm_ledger]
-      required: [network, adoption, anomalies, archived_contracts, total_contracts, last_ledger, last_protocol, ruleset_versions, parser_version, queued_wasm_fetches]
+      required: [network, adoption, anomalies, archived_contracts, total_contracts, last_ledger, last_protocol, ruleset_versions, parser_version, queued_wasm_fetches, oldest_queued_wasm_ledger]
       properties:
         network:
           type: string

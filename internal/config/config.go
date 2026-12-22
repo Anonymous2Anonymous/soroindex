@@ -128,7 +128,7 @@ func RegisterCommon(fs *flag.FlagSet) func() (Common, error) {
 		if (c.RPCHeaderName == "") != (c.RPCHeaderValue == "") {
 			return Common{}, errors.New("--rpc-header-name and --rpc-header-value must both be set or both be unset")
 		}
-		if err := ValidateRPCURL(c.RPCURL); err != nil {
+		if err := ValidateRPCURLs(c.RPCURL); err != nil {
 			return Common{}, err
 		}
 		return c, nil
@@ -146,6 +146,26 @@ func ValidateRPCURL(rawURL string) error {
 	}
 	if u.User != nil {
 		return ErrCredentialsInURL
+	}
+	return nil
+}
+
+// ValidateRPCURLs validates a --rpc-url value that is either one URL or a
+// multi-network map (mainnet=<url>,testnet=<url>). A map is checked entry by
+// entry: parsing the whole map as one URL always fails, and would skip the
+// credential check on each URL that multi-network serve actually dials.
+func ValidateRPCURLs(value string) error {
+	if !IsNetworkMap(value) {
+		return ValidateRPCURL(value)
+	}
+	urls, err := ParseNetworkMap(value)
+	if err != nil {
+		return fmt.Errorf("--rpc-url: %w", err)
+	}
+	for _, name := range sortedKeys(urls) {
+		if err := ValidateRPCURL(urls[name]); err != nil {
+			return fmt.Errorf("--rpc-url %s: %w", name, err)
+		}
 	}
 	return nil
 }

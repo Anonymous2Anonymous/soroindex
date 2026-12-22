@@ -7,6 +7,7 @@
 BenchmarkDecodeMeta/multi_sep	52	1831
 BenchmarkDecodeMeta/nft_sep50	44	1620
 BenchmarkDecodeMeta/nft_sep50_partial	44	1620
+BenchmarkDecodeMeta/nft_sep50_v2	44	1620
 BenchmarkDecodeMeta/not_token	44	1620
 BenchmarkDecodeMeta/oracle_sep40	44	1620
 BenchmarkDecodeMeta/token_duplicate_fn	44	1620
@@ -17,9 +18,11 @@ BenchmarkDecodeMeta/token_renamed_params	44	1620
 BenchmarkDecodeMeta/token_swapped_args	44	1620
 BenchmarkDecodeMeta/token_wrong_output	44	1620
 BenchmarkDecodeMeta/vault_sep56	44	1637
+BenchmarkDecodeMeta/vault_sep56_bad_events	44	1620
 BenchmarkDecodeSpec/multi_sep	17	968
 BenchmarkDecodeSpec/nft_sep50	246	13623
 BenchmarkDecodeSpec/nft_sep50_partial	216	12092
+BenchmarkDecodeSpec/nft_sep50_v2	357	22317
 BenchmarkDecodeSpec/no_meta	10	488
 BenchmarkDecodeSpec/not_token	32	1936
 BenchmarkDecodeSpec/oracle_sep40	194	10860
@@ -31,9 +34,11 @@ BenchmarkDecodeSpec/token_renamed_params	187	10842
 BenchmarkDecodeSpec/token_swapped_args	190	10948
 BenchmarkDecodeSpec/token_wrong_output	190	11018
 BenchmarkDecodeSpec/vault_sep56	453	26682
+BenchmarkDecodeSpec/vault_sep56_bad_events	80	4295
 BenchmarkFunctions/multi_sep	6	288
 BenchmarkFunctions/nft_sep50	40	3239
 BenchmarkFunctions/nft_sep50_partial	37	3116
+BenchmarkFunctions/nft_sep50_v2	42	3274
 BenchmarkFunctions/no_meta	4	144
 BenchmarkFunctions/not_token	12	640
 BenchmarkFunctions/oracle_sep40	42	3124
@@ -45,9 +50,11 @@ BenchmarkFunctions/token_renamed_params	30	3028
 BenchmarkFunctions/token_swapped_args	30	3028
 BenchmarkFunctions/token_wrong_output	30	3028
 BenchmarkFunctions/vault_sep56	77	6653
+BenchmarkFunctions/vault_sep56_bad_events	12	512
 BenchmarkParseSEP47/multi_sep	8	264
 BenchmarkParseSEP47/nft_sep50	5	136
 BenchmarkParseSEP47/nft_sep50_partial	5	136
+BenchmarkParseSEP47/nft_sep50_v2	5	136
 BenchmarkParseSEP47/not_token	5	136
 BenchmarkParseSEP47/oracle_sep40	5	136
 BenchmarkParseSEP47/token_duplicate_fn	5	136
@@ -58,9 +65,11 @@ BenchmarkParseSEP47/token_renamed_params	5	136
 BenchmarkParseSEP47/token_swapped_args	5	136
 BenchmarkParseSEP47/token_wrong_output	5	136
 BenchmarkParseSEP47/vault_sep56	7	264
+BenchmarkParseSEP47/vault_sep56_bad_events	5	136
 BenchmarkReadCustomSections/multi_sep	10	1162
 BenchmarkReadCustomSections/nft_sep50	10	2992
 BenchmarkReadCustomSections/nft_sep50_partial	10	2711
+BenchmarkReadCustomSections/nft_sep50_v2	10	5527
 BenchmarkReadCustomSections/no_meta	6	512
 BenchmarkReadCustomSections/not_token	10	1180
 BenchmarkReadCustomSections/oracle_sep40	10	2992
@@ -73,9 +82,11 @@ BenchmarkReadCustomSections/token_swapped_args	10	2570
 BenchmarkReadCustomSections/token_wrong_output	10	2570
 BenchmarkReadCustomSections/truncated	8	346
 BenchmarkReadCustomSections/vault_sep56	10	4823
+BenchmarkReadCustomSections/vault_sep56_bad_events	10	1725
 BenchmarkReadCustomSectionsAt/multi_sep	13	1215
 BenchmarkReadCustomSectionsAt/nft_sep50	13	3045
 BenchmarkReadCustomSectionsAt/nft_sep50_partial	13	2764
+BenchmarkReadCustomSectionsAt/nft_sep50_v2	13	5580
 BenchmarkReadCustomSectionsAt/no_meta	9	560
 BenchmarkReadCustomSectionsAt/not_token	13	1232
 BenchmarkReadCustomSectionsAt/oracle_sep40	13	3045
@@ -88,3 +99,4 @@ BenchmarkReadCustomSectionsAt/token_swapped_args	13	2623
 BenchmarkReadCustomSectionsAt/token_wrong_output	13	2623
 BenchmarkReadCustomSectionsAt/truncated	8	273
 BenchmarkReadCustomSectionsAt/vault_sep56	13	4876
+BenchmarkReadCustomSectionsAt/vault_sep56_bad_events	13	1778
