@@ -81,8 +81,9 @@ func (s *DataLakeSource) Contracts(_ context.Context) ([]SeedRow, error) {
 		return nil, ErrMissingPassphrase
 	}
 
-	cr := csv.NewReader(s.R)
+	cr := csv.NewReader(newRecordLimitReader(s.R, MaxSeedRecordBytes))
 	cr.FieldsPerRecord = -1
+	cr.ReuseRecord = true
 
 	header, err := cr.Read()
 	if errors.Is(err, io.EOF) {
@@ -103,7 +104,7 @@ func (s *DataLakeSource) Contracts(_ context.Context) ([]SeedRow, error) {
 		}
 	}
 	if idCol < 0 {
-		return nil, fmt.Errorf("datalake: header %v has no contract_id column", header)
+		return nil, fmt.Errorf("datalake: header has no contract_id column (%d fields)", len(header))
 	}
 
 	seen := map[string]bool{}
@@ -123,7 +124,7 @@ func (s *DataLakeSource) Contracts(_ context.Context) ([]SeedRow, error) {
 		}
 		id := strings.TrimSpace(rec[idCol])
 		if !isContractID(id) {
-			return nil, fmt.Errorf("datalake: line %d: %q is not a valid contract ID", lineNum, id)
+			return nil, fmt.Errorf("datalake: line %d: %q is not a valid contract ID", lineNum, truncateForError(id))
 		}
 		if seen[id] {
 			continue
@@ -132,6 +133,9 @@ func (s *DataLakeSource) Contracts(_ context.Context) ([]SeedRow, error) {
 		r := SeedRow{ContractID: id}
 		if hashCol >= 0 && hashCol < len(rec) {
 			r.WasmHash = strings.ToLower(strings.TrimSpace(rec[hashCol]))
+		}
+		if !validWasmHashHint(r.WasmHash) {
+			return nil, fmt.Errorf("datalake: line %d: wasm_hash %q is not 64 hex characters", lineNum, truncateForError(r.WasmHash))
 		}
 		out = append(out, r)
 	}

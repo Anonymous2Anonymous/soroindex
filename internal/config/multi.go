@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 )
 
@@ -36,4 +37,15 @@ func ParseNetworkMap(value string) (map[string]string, error) {
 // IsNetworkMap reports whether a flag value uses network=value syntax.
 func IsNetworkMap(value string) bool {
 	return strings.Contains(value, "=")
+}
+
+// sortedKeys returns m's keys in order, so errors name networks
+// deterministically.
+func sortedKeys(m map[string]string) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
 }

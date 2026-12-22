@@ -182,9 +182,13 @@ type Summary struct {
 		ByContractWeighted *WeightedRate `json:"by_contract_weighted,omitempty"`
 		Wilson95           *Interval     `json:"wilson95_by_contract,omitempty"` // sample networks only
 	} `json:"declares_any"`
-	WithSpec  Rate           `json:"with_spec_by_hash"`
-	PerSEP    []SEPCount     `json:"per_sep"`
-	Anomalies []AnomalyCount `json:"anomalies"`
+	WithSpec Rate       `json:"with_spec_by_hash"`
+	PerSEP   []SEPCount `json:"per_sep"`
+	// InferredPerSEP counts, for each SEP a loaded rule file covers, the
+	// hashes and contracts whose interface status is match, whether or not
+	// they declare it. Nil in summaries written before the field existed.
+	InferredPerSEP []SEPCount     `json:"inferred_per_sep,omitempty"`
+	Anomalies      []AnomalyCount `json:"anomalies"`
 
 	// TopHashes ranks measured hashes by live contract count. TopHashesLimit
 	// is 0 in summaries written before the field existed; rendering then
@@ -517,6 +521,7 @@ func Summarize(c Census, results map[string]ingest.WasmResult, population []stri
 	}
 	sort.Slice(s.PerSEP, func(i, j int) bool { return s.PerSEP[i].SEP < s.PerSEP[j].SEP })
 	s.PerSEP = nonNilSlice(s.PerSEP)
+	s.InferredPerSEP = inferredPerSEP(measured, contractsByHash)
 	for _, a := range anom {
 		s.Anomalies = append(s.Anomalies, *a)
 	}
@@ -819,51 +824,6 @@ func WriteContractsCSV(w io.Writer, c Census) error {
 	}
 	cw.Flush()
 	return cw.Error()
-}
-
-// TrendPoint is one census run recorded in a trend series.
-type TrendPoint struct {
-	GeneratedAt     string // RFC 3339 UTC
-	LatestLedger    uint32
-	Method          string
-	ParserVersion   string
-	RulesetVersions []string
-	DeclaresAnyHash Rate
-	DeclaresAnyCt   Rate
-}
-
-// Trend accumulates comparable census snapshots for one network.
-// Snapshots with incompatible methods are rejected; parser/ruleset version
-// differences are recorded in each point for the reader to interpret.
-type Trend struct {
-	Network string
-	Points  []TrendPoint
-}
-
-// AddPoint appends s to the trend. It returns a non-nil error when the
-// snapshot is incompatible: a different network, or (after the first point) a
-// different sampling method. Version differences within the same method are
-// kept in each TrendPoint rather than rejected.
-func (tr *Trend) AddPoint(s Summary) error {
-	if tr.Network == "" {
-		tr.Network = s.Network
-	}
-	if s.Network != tr.Network {
-		return fmt.Errorf("network mismatch: trend is %q, snapshot is %q", tr.Network, s.Network)
-	}
-	if len(tr.Points) > 0 && s.Method != tr.Points[0].Method {
-		return fmt.Errorf("method mismatch: trend uses %q, snapshot uses %q; comparisons across methods are not meaningful", tr.Points[0].Method, s.Method)
-	}
-	tr.Points = append(tr.Points, TrendPoint{
-		GeneratedAt:     s.GeneratedAt,
-		LatestLedger:    s.LatestLedger,
-		Method:          s.Method,
-		ParserVersion:   s.ParserVersion,
-		RulesetVersions: append([]string(nil), s.RulesetVersions...),
-		DeclaresAnyHash: s.DeclaresAny.ByHash,
-		DeclaresAnyCt:   s.DeclaresAny.ByContract,
-	})
-	return nil
 }
 
 // topHashes ranks measured hashes by contract count, breaking ties by hash

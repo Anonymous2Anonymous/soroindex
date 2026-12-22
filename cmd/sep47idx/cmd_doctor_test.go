@@ -192,11 +192,11 @@ func TestDoctorReportsCrossTableInconsistencies(t *testing.T) {
 		t.Fatalf("expected report not OK, got %+v", r)
 	}
 	wantFail := map[string]bool{
-		"contracts-without-wasm":     true,
-		"claims-for-unknown-hashes":  true,
+		"contracts-without-wasm":       true,
+		"claims-for-unknown-hashes":    true,
 		"matches-with-unknown-ruleset": true,
-		"wasm-refs-without-exec-ref": true,
-		"overlapping-version-ranges": true,
+		"wasm-refs-without-exec-ref":   true,
+		"overlapping-version-ranges":   true,
 	}
 	for _, c := range r.Checks {
 		if wantFail[c.Name] {

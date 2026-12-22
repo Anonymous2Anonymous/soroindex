@@ -13,6 +13,7 @@ from a database seeded with `<network>-contracts.csv`:
 | --- | --- | --- |
 | `ADOPTION.md` | The adoption report (CLAUDE.md §5.10) | yes |
 | `<network>-summary.json` | Every number in the report, machine-readable | yes |
+| `<network>-trend.json` | One point per census run (overall and per-SEP declared and inferred counts), appended by each `phase0` run; ADOPTION.md renders one table per method | yes, once a run writes it |
 | `<network>-raw.csv` | One row per Wasm hash: parse status, declared SEPs, anomalies, SEP-41 match | yes |
 | `testnet-contracts.csv` | The testnet sample (one row per contract); usable as `sync --seed` | yes |
 | `mainnet-contracts.csv` | The mainnet census population (21 MB) | no: regenerate |
