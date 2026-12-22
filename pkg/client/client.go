@@ -15,11 +15,11 @@ import (
 
 // Client is a typed HTTP client for the sep47idx API.
 type Client struct {
-	baseURL    string
-	httpClient *http.Client
-	network    string
-	etag       string // cached ETag for conditional requests
-	cachedBody []byte // cached response body for 304 returns
+	baseURL     string
+	httpClient  *http.Client
+	network     string
+	etag        string // cached ETag for conditional requests
+	cachedBody  []byte // cached response body for 304 returns
 	lastEventID string // Last-Event-ID header value for upgrades stream resume
 }
 
@@ -160,16 +160,16 @@ func (c *Client) doRequest(ctx context.Context, method, path string, query url.V
 
 // ContractsFilter holds filter parameters for the contracts endpoint.
 type ContractsFilter struct {
-	Implements    []int   // AND list of SEP numbers
-	ImplementsAny []int   // OR list of SEP numbers
-	Tier          string  // declared, inferred, verified, protocol
-	Kind          string  // wasm, wasm_ref, sac
-	Archived      *bool   // nil = live only, true = archived only, false = live only
-	ExecRefOwner  string  // filter by executable reference owner contract ID
-	Limit         int     // page size (1-500)
-	Cursor        string  // opaque cursor from previous page
-	ExpiringBefore int     // only contracts whose live_until_ledger is less than this ledger
-	IDS           []string // comma-separated contract IDs (at most 100)
+	Implements     []int    // AND list of SEP numbers
+	ImplementsAny  []int    // OR list of SEP numbers
+	Tier           string   // declared, inferred, verified, protocol
+	Kind           string   // wasm, wasm_ref, sac
+	Archived       *bool    // nil = live only, true = archived only, false = live only
+	ExecRefOwner   string   // filter by executable reference owner contract ID
+	Limit          int      // page size (1-500)
+	Cursor         string   // opaque cursor from previous page
+	ExpiringBefore int      // only contracts whose live_until_ledger is less than this ledger
+	IDS            []string // comma-separated contract IDs (at most 100)
 }
 
 // ContractsPage is the response from the contracts endpoint.
@@ -548,6 +548,7 @@ func (c *Client) GetHealth(ctx context.Context) (*HealthResponse, error) {
 	}
 	return &health, nil
 }
+
 // UpgradesStream streams contract version upgrade events via SSE.
 // The context controls the lifetime of the stream. Each event is sent
 // to the handler function. The handler should return quickly to avoid

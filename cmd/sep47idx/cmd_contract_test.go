@@ -141,9 +141,9 @@ func TestContractCLIMatchEvidence(t *testing.T) {
 		t.Fatal(code, errb.String())
 	}
 	got := out.String()
-		if strings.Contains(got, "Missing:") || strings.Contains(got, "Mismatched") {
-			t.Errorf("unexpected evidence lines for match status:\n%s", got)
-		}
+	if strings.Contains(got, "Missing:") || strings.Contains(got, "Mismatched") {
+		t.Errorf("unexpected evidence lines for match status:\n%s", got)
+	}
 }
 
 func TestContractHistoryChangesUpgradeFullToPartial(t *testing.T) {
@@ -184,15 +184,15 @@ func TestContractHistoryChangesUpgradeFullToPartial(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := tx.UpsertMatch(ctx, store.MatchRow{
-		Hash:             fullHash,
-		SEP:              41,
-		RulesetVersion:   "sep41-v0.5.2",
-		Status:           "match",
-		OKCount:          10,
-		MissingJSON:      "[]",
-		MismatchedJSON:   "[]",
+		Hash:                fullHash,
+		SEP:                 41,
+		RulesetVersion:      "sep41-v0.5.2",
+		Status:              "match",
+		OKCount:             10,
+		MissingJSON:         "[]",
+		MismatchedJSON:      "[]",
 		MatchedVariantsJSON: "{}",
-		ComputedAt:       "2026-10-07T00:00:00Z",
+		ComputedAt:          "2026-10-07T00:00:00Z",
 	}); err != nil {
 		_ = tx.Rollback()
 		t.Fatal(err)
@@ -216,15 +216,15 @@ func TestContractHistoryChangesUpgradeFullToPartial(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := tx.UpsertMatch(ctx, store.MatchRow{
-		Hash:             partialHash,
-		SEP:              41,
-		RulesetVersion:   "sep41-v0.5.2",
-		Status:           "partial",
-		OKCount:          8,
-		MissingJSON:      `["burn","burn_from"]`,
-		MismatchedJSON:   "[]",
+		Hash:                partialHash,
+		SEP:                 41,
+		RulesetVersion:      "sep41-v0.5.2",
+		Status:              "partial",
+		OKCount:             8,
+		MissingJSON:         `["burn","burn_from"]`,
+		MismatchedJSON:      "[]",
 		MatchedVariantsJSON: "{}",
-		ComputedAt:       "2026-10-07T00:00:00Z",
+		ComputedAt:          "2026-10-07T00:00:00Z",
 	}); err != nil {
 		_ = tx.Rollback()
 		t.Fatal(err)
