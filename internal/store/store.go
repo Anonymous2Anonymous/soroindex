@@ -10,6 +10,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"net/url"
 	"os"
@@ -38,6 +39,13 @@ var (
 	// ErrChecksumMismatch means a migration file on disk differs from what
 	// was applied to the database; the file must not be edited after it ships.
 	ErrChecksumMismatch = errors.New("migration checksum mismatch: file has been edited after it was applied")
+	// ErrReadOnlyNoWAL means a read-only open of a WAL-mode database failed
+	// while its -wal file was absent. SQLite deletes -wal and -shm when the
+	// last writer closes cleanly, and a reader that cannot create them (a
+	// read-only mount, or a directory it may not write) cannot open the
+	// database until a writer opens it again (issue #272). serve's
+	// --wait-for-db retries on it, so serve waits for sync rather than exiting.
+	ErrReadOnlyNoWAL = errors.New("read-only open needs the database's -wal and -shm files, which exist only while a writer (sync) has it open, or write access to its directory to create them")
 )
 
 // sync_state keys (CLAUDE.md §5.8).
@@ -155,6 +163,9 @@ func Open(ctx context.Context, dbPath string, o Options) (*Store, error) {
 	s := &Store{DB: db, readOnly: o.ReadOnly}
 	if err := s.init(ctx, o.Passphrase); err != nil {
 		_ = db.Close() // the init error is the one worth reporting
+		if o.ReadOnly && walMissing(dbPath) {
+			return nil, fmt.Errorf("open %s: %w: %w", dbPath, ErrReadOnlyNoWAL, err)
+		}
 		return nil, err
 	}
 	return s, nil
@@ -162,6 +173,25 @@ func Open(ctx context.Context, dbPath string, o Options) (*Store, error) {
 
 // Close closes the database.
 func (s *Store) Close() error { return s.DB.Close() }
+
+// walMissing reports whether dbPath exists and is in WAL mode (file format
+// bytes 18 and 19 are 2) while its -wal file does not exist: the state in
+// which a reader without write access to the directory cannot open it.
+func walMissing(dbPath string) bool {
+	if _, err := os.Stat(dbPath + "-wal"); !errors.Is(err, os.ErrNotExist) {
+		return false
+	}
+	f, err := os.Open(dbPath) // #nosec G304 -- operator-supplied database path
+	if err != nil {
+		return false
+	}
+	defer func() { _ = f.Close() }() // read-only handle; nothing to flush
+	var header [20]byte
+	if _, err := io.ReadFull(f, header[:]); err != nil {
+		return false
+	}
+	return header[18] == 2 && header[19] == 2
+}
 
 func (s *Store) init(ctx context.Context, passphrase string) error {
 	ms, err := loadMigrations()

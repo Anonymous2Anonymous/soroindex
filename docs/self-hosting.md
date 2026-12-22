@@ -277,10 +277,12 @@ ExecStart=/usr/local/bin/sep47idx serve \
 Restart=on-failure
 RestartSec=5
 
+# serve needs no write access: ProtectSystem=strict leaves the data
+# directory read-only. It reads the -wal and -shm files sync keeps there
+# (see "Read-only database access" below), and --wait-for-db covers the
+# window before sync has opened the database.
 ProtectSystem=strict
-# serve opens the database read-only, but SQLite's WAL mode still needs to
-# update the -shm file next to it, so the directory stays writable.
-ReadWritePaths=/var/lib/sep47idx
+ReadOnlyPaths=/var/lib/sep47idx
 ProtectHome=true
 PrivateTmp=true
 NoNewPrivileges=true
@@ -295,6 +297,38 @@ WantedBy=multi-user.target
 `serve` binds to `127.0.0.1` here. Put a reverse proxy in front of it to
 publish the API. Every flag can be moved into an `Environment=` line using
 its `SEP47IDX_` variable instead.
+
+### Read-only database access
+
+`serve` opens the database with SQLite's `mode=ro` and needs no write access
+to the database file, its `-wal` and `-shm` files, or their directory. This
+holds for the read-only volume in `compose.yaml` and for `ReadOnlyPaths=` in
+the unit above.
+
+SQLite readers in WAL mode normally write the `-shm` index. A reader that
+cannot (SQLite 3.22 or later, which the `modernc.org/sqlite` driver bundles)
+opens `-shm` read-only and rebuilds a private index from the `-wal` file on
+each read. It still sees every batch sync commits, before and after a
+checkpoint copies them into the database file.
+
+There is one condition: the `-wal` and `-shm` files must exist. They exist
+while sync has the database open. When the last writer closes cleanly,
+SQLite checkpoints and deletes them. A reader opened after that, with no way
+to create them, fails with `ErrReadOnlyNoWAL` until sync opens the database
+again. An already running `serve` is not affected, because its open
+connection keeps the writer from deleting the files. With `--wait-for-db`,
+`serve` retries this error for the given duration rather than exiting. So
+run sync continuously (`--follow`) next to a read-only `serve`, as both
+`compose.yaml` and the units above do. Alternatively, give `serve` write
+access to the directory so it can create the files itself.
+
+`internal/store/readonly_mount_test.go` and
+`internal/store/readonly_mount_unix_test.go` reproduce both cases as a
+non-root user against a read-only directory:
+
+```text
+$ go test ./internal/store -run 'TestReadOnlyOpen' -count=1 -v
+```
 
 ## Request logs and metrics
 
@@ -476,7 +510,7 @@ A multi-container deployment stack is defined in `compose.yaml` to orchestrate b
 ### Security and Architecture
 
 - **Shared Volume:** Both containers coordinate over the `soroindex-data` volume mounted at `/app/data`.
-- **Read-Only API Mount:** The `serve` API container mounts the data volume as read-only (`/app/data:ro`), preventing any state modification by the API process.
+- **Read-Only API Mount:** The `serve` API container mounts the data volume as read-only (`/app/data:ro`), preventing any state modification by the API process. It reads the `-wal` and `-shm` files the running `sync` container keeps beside the database; see [Read-only database access](#read-only-database-access) for why this needs `sync` running and how `--wait-for-db 30s` covers its start.
 - **Read-Only Root Filesystems:** Both containers run with `read_only: true` on their root filesystems and drop privileges to UID `65532:65532`.
 - **Health Checks & Startup Order:** 
   - `sync` performs periodic health checks using `sep47idx stats`.

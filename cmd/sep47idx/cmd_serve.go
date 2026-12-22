@@ -147,7 +147,7 @@ func openReadOnlyWithWait(ctx context.Context, dbPath, passphrase string, wait t
 		} else {
 			err = statErr
 		}
-		retryable := errors.Is(err, store.ErrReadOnlyUninitialized) || errors.Is(err, os.ErrNotExist) || errors.Is(err, store.ErrNotFound)
+		retryable := errors.Is(err, store.ErrReadOnlyUninitialized) || errors.Is(err, os.ErrNotExist) || errors.Is(err, store.ErrNotFound) || errors.Is(err, store.ErrReadOnlyNoWAL)
 		if !retryable || !time.Now().Before(deadline) {
 			return nil, err
 		}
