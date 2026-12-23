@@ -436,6 +436,32 @@ func TestClientGetHealth(t *testing.T) {
 	}
 }
 
+func TestClientGetRules(t *testing.T) {
+	srv := testServer(t)
+	defer srv.Close()
+
+	c := NewClient(srv.URL, WithTimeout(5*time.Second))
+	got, err := c.GetRules(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Rules) == 0 {
+		t.Fatal("no rules returned")
+	}
+	var sep41 *RulesetInfo
+	for i := range got.Rules {
+		if got.Rules[i].SEP == 41 {
+			sep41 = &got.Rules[i]
+		}
+	}
+	if sep41 == nil {
+		t.Fatal("SEP-41 rule file missing")
+	}
+	if len(sep41.SHA256) != 64 || sep41.RulesetVersion == "" || sep41.RequiredFunctions == 0 || len(sep41.HistoryVersions) == 0 {
+		t.Fatalf("SEP-41 entry incomplete: %+v", *sep41)
+	}
+}
+
 func TestClientUpgradesStream(t *testing.T) {
 	ro := apiStore(t, func(w *store.Store) {
 		ctx := context.Background()

@@ -1,0 +1,20 @@
+{
+  "contracts": [
+    {
+      "contract_id": "CDYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE7KE",
+      "kind": "wasm",
+      "wasm_hash": "b9dee7a76d341dcbc318157673752274f908e290e41735ba8c1305a522e5bcc5",
+      "exec_ref": null,
+      "archived": false
+    }
+  ],
+  "next_cursor": null,
+  "parser_version": "1",
+  "tier": "inferred",
+  "ruleset_versions": {
+    "40": "sep40-v0.1.0",
+    "41": "sep41-v0.5.2",
+    "50": "sep50-v0.2.0",
+    "56": "sep56-v0.1.2-r1"
+  }
+}

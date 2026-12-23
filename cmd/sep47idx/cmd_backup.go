@@ -2,14 +2,13 @@ package main
 
 import (
 	"context"
-	"errors"
-	"flag"
 	"fmt"
 	"io"
 	"os"
 	"os/signal"
 	"time"
 
+	"github.com/Soroban-CII/soroindex/internal/clierr"
 	"github.com/Soroban-CII/soroindex/internal/config"
 	"github.com/Soroban-CII/soroindex/internal/store"
 )
@@ -31,24 +30,19 @@ func init() {
 //
 // dst must not already exist: SQLite refuses to overwrite an existing file.
 func runBackup(args []string, stdout, stderr io.Writer) int {
-	flags := flag.NewFlagSet("backup", flag.ContinueOnError)
-	flags.SetOutput(stderr)
+	jsonMode := jsonRequested(args)
+	flags := newFlagSet("backup", stderr, jsonMode)
 	resolve := config.RegisterCommon(flags)
 	out := flags.String("out", "", "destination database path (must not already exist)")
-	if err := flags.Parse(args); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return exitOK
-		}
-		return exitError
+	if err := parse(flags, args); err != nil {
+		return readExit("backup", err, stderr, jsonMode)
 	}
 	cfg, err := resolve()
 	if err != nil {
-		errorf(stderr, "sep47idx backup: %v\n", err)
-		return exitError
+		return fail(stderr, jsonMode, "backup", err)
 	}
 	if *out == "" || flags.NArg() != 0 {
-		errorf(stderr, "sep47idx backup: --out is required; no positional arguments are accepted\n")
-		return exitError
+		return fail(stderr, jsonMode, "backup", clierr.Newf("bad_request", "--out is required; no positional arguments are accepted"))
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
@@ -56,15 +50,13 @@ func runBackup(args []string, stdout, stderr io.Writer) int {
 
 	st, err := store.Open(ctx, cfg.DB, store.Options{Passphrase: cfg.Network.Passphrase})
 	if err != nil {
-		errorf(stderr, "sep47idx backup: %v\n", err)
-		return exitError
+		return fail(stderr, jsonMode, "backup", err)
 	}
 	defer func() { _ = st.Close() }()
 
 	start := time.Now()
 	if err := st.Backup(ctx, *out); err != nil {
-		errorf(stderr, "sep47idx backup: %v\n", err)
-		return exitError
+		return fail(stderr, jsonMode, "backup", err)
 	}
 	elapsed := time.Since(start)
 

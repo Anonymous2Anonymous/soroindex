@@ -198,6 +198,25 @@ type ToolchainBucket struct {
 	SEP41MatchPctByContract float64 `json:"sep41_match_pct_by_contract"`
 }
 
+// Rules is the GET /v1/rules response: every rule file the server loaded,
+// in SEP order.
+type Rules struct {
+	Rules []RulesetInfo `json:"rules"`
+}
+
+// RulesetInfo is one loaded rule file. RulesetVersion is the value inferred
+// results report; SHA256 pins the file's bytes; HistoryVersions are the older
+// versions shipped with it, newest first.
+type RulesetInfo struct {
+	SEP               int      `json:"sep"`
+	RulesetVersion    string   `json:"ruleset_version"`
+	Source            string   `json:"source"`
+	SHA256            string   `json:"sha256"`
+	RequiredFunctions int      `json:"required_functions"`
+	OptionalFunctions int      `json:"optional_functions"`
+	HistoryVersions   []string `json:"history_versions"`
+}
+
 // ToolchainStats is the toolchain distribution over measured code.
 type ToolchainStats struct {
 	Network             string                       `json:"network"`

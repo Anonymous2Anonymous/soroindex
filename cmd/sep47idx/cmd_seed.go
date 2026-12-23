@@ -2,13 +2,13 @@ package main
 
 import (
 	"context"
-	"flag"
 	"fmt"
 	"io"
 	"os"
 	"os/signal"
 	"syscall"
 
+	"github.com/Soroban-CII/soroindex/internal/clierr"
 	"github.com/Soroban-CII/soroindex/internal/config"
 	"github.com/Soroban-CII/soroindex/internal/ingest"
 	"github.com/Soroban-CII/soroindex/internal/rpc"
@@ -27,11 +27,10 @@ func init() {
 // touching the database. Its Found count matches what sync --seed would store.
 func runSeedCheck(args []string, stdout, stderr io.Writer) int {
 	jsonMode := jsonRequested(args)
-	fs := flag.NewFlagSet("seed", flag.ContinueOnError)
-	fs.SetOutput(stderr)
+	fs := newFlagSet("seed", stderr, jsonMode)
 	resolve := config.RegisterCommon(fs)
 	check := fs.String("check", "", "CSV file to validate against the RPC (required)")
-	if err := fs.Parse(args); err != nil {
+	if err := parse(fs, args); err != nil {
 		return readExit("seed", err, stderr, jsonMode)
 	}
 	cfg, err := resolve()
@@ -39,10 +38,10 @@ func runSeedCheck(args []string, stdout, stderr io.Writer) int {
 		return readExit("seed", err, stderr, jsonMode)
 	}
 	if *check == "" {
-		return readExit("seed", fmt.Errorf("--check <file> is required"), stderr, jsonMode)
+		return readExit("seed", clierr.Newf("bad_request", "--check <file> is required"), stderr, jsonMode)
 	}
 	if fs.NArg() != 0 {
-		return readExit("seed", fmt.Errorf("positional arguments are not accepted"), stderr, jsonMode)
+		return readExit("seed", clierr.Newf("bad_request", "positional arguments are not accepted"), stderr, jsonMode)
 	}
 	if err := cfg.RequireRPC(); err != nil {
 		return readExit("seed", err, stderr, jsonMode)
@@ -60,7 +59,7 @@ func runSeedCheck(args []string, stdout, stderr io.Writer) int {
 		return readExit("seed", fmt.Errorf("getNetwork: %w", err), stderr, jsonMode)
 	}
 	if network.Passphrase != cfg.Network.Passphrase {
-		return readExit("seed", fmt.Errorf("RPC network does not match %s", cfg.Network.Name), stderr, jsonMode)
+		return readExit("seed", clierr.Newf("network_mismatch", "RPC network does not match %s", cfg.Network.Name), stderr, jsonMode)
 	}
 
 	f, err := os.Open(*check) // #nosec G304 -- operator-supplied seed path

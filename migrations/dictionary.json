@@ -258,6 +258,10 @@
         "rule_file_sha256": {
           "role": "inferred",
           "description": "SHA-256 of the exact rule-file bytes behind the verdict, so a file changed under an unchanged label is noticed. `unknown` for rows written before migration 0003."
+        },
+        "matched_version": {
+          "role": "inferred",
+          "description": "Newest version of the SEP (a `ruleset_version`, for example `sep41-v0.3.0`) whose own interface the Wasm implements, checked strictly against each shipped version's types. The value the API reports as `matched_version`, stored so `/v1/contracts` can filter on it. NULL when no version is implemented, for `no_spec`, when the functions are unknown, and for rows written before migration 0010 until `sync --recompute` fills them."
         }
       }
     },

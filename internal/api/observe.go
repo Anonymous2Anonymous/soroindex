@@ -29,6 +29,17 @@ var latencyBuckets = []float64{0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5,
 // cardinality bounded whatever paths clients send.
 const unmatchedRoute = "unmatched"
 
+// noNetwork labels requests answered before a network was selected (a
+// missing or unknown network parameter, a preflight, a wrong method). With
+// it, the network label only ever holds a served network's name or this
+// constant, never text a client sent.
+const noNetwork = "none"
+
+// metricKey is one labelled series: the route pattern and the network.
+type metricKey struct {
+	route, network string
+}
+
 type routeStats struct {
 	counts []uint64 // per latencyBuckets entry, not cumulative
 	over   uint64   // slower than the last bucket
@@ -39,19 +50,20 @@ type routeStats struct {
 
 type metrics struct {
 	mu     sync.Mutex
-	routes map[string]*routeStats
+	routes map[metricKey]*routeStats
 }
 
-func (m *metrics) observe(route string, status int, d time.Duration) {
+func (m *metrics) observe(route, network string, status int, d time.Duration) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.routes == nil {
-		m.routes = map[string]*routeStats{}
+		m.routes = map[metricKey]*routeStats{}
 	}
-	rs := m.routes[route]
+	key := metricKey{route: route, network: network}
+	rs := m.routes[key]
 	if rs == nil {
 		rs = &routeStats{counts: make([]uint64, len(latencyBuckets)), byCode: map[int]uint64{}}
-		m.routes[route] = rs
+		m.routes[key] = rs
 	}
 	secs := d.Seconds()
 	placed := false
@@ -70,17 +82,22 @@ func (m *metrics) observe(route string, status int, d time.Duration) {
 	rs.byCode[status]++
 }
 
-// write renders the Prometheus text exposition format, routes and codes in
-// sorted order so the output is stable.
+// write renders the Prometheus text exposition format, series (route, then
+// network) and codes in sorted order so the output is stable.
 func (m *metrics) write(w io.Writer) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	routes := make([]string, 0, len(m.routes))
-	for r := range m.routes {
-		routes = append(routes, r)
+	routes := make([]metricKey, 0, len(m.routes))
+	for k := range m.routes {
+		routes = append(routes, k)
 	}
-	sort.Strings(routes)
-	if _, err := fmt.Fprint(w, "# HELP soroindex_http_requests_total HTTP requests by route pattern and status code.\n# TYPE soroindex_http_requests_total counter\n"); err != nil {
+	sort.Slice(routes, func(i, j int) bool {
+		if routes[i].route != routes[j].route {
+			return routes[i].route < routes[j].route
+		}
+		return routes[i].network < routes[j].network
+	})
+	if _, err := fmt.Fprint(w, "# HELP soroindex_http_requests_total HTTP requests by route pattern, network and status code.\n# TYPE soroindex_http_requests_total counter\n"); err != nil {
 		return err
 	}
 	for _, r := range routes {
@@ -91,12 +108,12 @@ func (m *metrics) write(w io.Writer) error {
 		}
 		sort.Ints(codes)
 		for _, c := range codes {
-			if _, err := fmt.Fprintf(w, "soroindex_http_requests_total{route=%q,code=\"%d\"} %d\n", r, c, rs.byCode[c]); err != nil {
+			if _, err := fmt.Fprintf(w, "soroindex_http_requests_total{route=%q,network=%q,code=\"%d\"} %d\n", r.route, r.network, c, rs.byCode[c]); err != nil {
 				return err
 			}
 		}
 	}
-	if _, err := fmt.Fprint(w, "# HELP soroindex_http_request_duration_seconds HTTP request latency by route pattern.\n# TYPE soroindex_http_request_duration_seconds histogram\n"); err != nil {
+	if _, err := fmt.Fprint(w, "# HELP soroindex_http_request_duration_seconds HTTP request latency by route pattern and network.\n# TYPE soroindex_http_request_duration_seconds histogram\n"); err != nil {
 		return err
 	}
 	for _, r := range routes {
@@ -104,12 +121,12 @@ func (m *metrics) write(w io.Writer) error {
 		var cum uint64
 		for i, le := range latencyBuckets {
 			cum += rs.counts[i]
-			if _, err := fmt.Fprintf(w, "soroindex_http_request_duration_seconds_bucket{route=%q,le=\"%s\"} %d\n", r, strconv.FormatFloat(le, 'g', -1, 64), cum); err != nil {
+			if _, err := fmt.Fprintf(w, "soroindex_http_request_duration_seconds_bucket{route=%q,network=%q,le=\"%s\"} %d\n", r.route, r.network, strconv.FormatFloat(le, 'g', -1, 64), cum); err != nil {
 				return err
 			}
 		}
-		if _, err := fmt.Fprintf(w, "soroindex_http_request_duration_seconds_bucket{route=%q,le=\"+Inf\"} %d\nsoroindex_http_request_duration_seconds_sum{route=%q} %s\nsoroindex_http_request_duration_seconds_count{route=%q} %d\n",
-			r, rs.total, r, strconv.FormatFloat(rs.sum, 'g', -1, 64), r, rs.total); err != nil {
+		if _, err := fmt.Fprintf(w, "soroindex_http_request_duration_seconds_bucket{route=%q,network=%q,le=\"+Inf\"} %d\nsoroindex_http_request_duration_seconds_sum{route=%q,network=%q} %s\nsoroindex_http_request_duration_seconds_count{route=%q,network=%q} %d\n",
+			r.route, r.network, rs.total, r.route, r.network, strconv.FormatFloat(rs.sum, 'g', -1, 64), r.route, r.network, rs.total); err != nil {
 			return err
 		}
 	}
@@ -165,7 +182,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	sw := &statusWriter{ResponseWriter: w}
-	route := s.dispatch(sw, r)
+	route, network := s.dispatch(sw, r)
 	status := sw.status
 	if status == 0 {
 		status = http.StatusOK
@@ -173,15 +190,18 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if route == "" {
 		route = unmatchedRoute
 	}
+	if network == "" {
+		network = noNetwork
+	}
 	d := time.Since(start)
 	if s.options.Metrics {
-		s.metrics.observe(route, status, d)
+		s.metrics.observe(route, network, status, d)
 	}
 	logger := s.options.Logger
 	if logger == nil {
 		logger = slog.Default()
 	}
 	logger.LogAttrs(r.Context(), slog.LevelInfo, "request",
-		slog.String("request_id", id), slog.String("method", r.Method), slog.String("route", route),
+		slog.String("request_id", id), slog.String("method", r.Method), slog.String("route", route), slog.String("network", network),
 		slog.Int("status", status), slog.Float64("duration_ms", float64(d.Microseconds())/1000))
 }

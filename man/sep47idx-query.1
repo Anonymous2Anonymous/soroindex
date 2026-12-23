@@ -29,6 +29,8 @@ Usage of query:
         wasm, wasm_ref or sac
   -limit int
         page size, 1..500 (default 50)
+  -matched-version string
+        only contracts whose newest implemented version of a SEP is this ruleset version, e.g. sep41-v0.5.2; inferred tier, the default when --tier is not set
   -network string
         network: mainnet, testnet, or futurenet (env SEP47IDX_NETWORK) (default "testnet")
   -rpc-concurrency int

@@ -39,18 +39,45 @@ var (
 // ErrUnknownNetwork means --network named no known network.
 var ErrUnknownNetwork = errors.New("unknown network")
 
+// networks is every network --network accepts, in the order help text and
+// shell completion list them.
+var networks = []Network{Mainnet, Testnet, Futurenet}
+
+// NetworkNames returns the names --network accepts. Shell completion offers
+// this list, so it cannot suggest a name NetworkByName would refuse.
+func NetworkNames() []string {
+	names := make([]string, len(networks))
+	for i, n := range networks {
+		names[i] = n.Name
+	}
+	return names
+}
+
 // NetworkByName returns the network called name ("mainnet", "testnet", or "futurenet").
 func NetworkByName(name string) (Network, error) {
-	switch name {
-	case Mainnet.Name:
-		return Mainnet, nil
-	case Testnet.Name:
-		return Testnet, nil
-	case Futurenet.Name:
-		return Futurenet, nil
+	for _, n := range networks {
+		if n.Name == name {
+			return n, nil
+		}
 	}
 	return Network{}, fmt.Errorf("%w %q (want mainnet, testnet, or futurenet)", ErrUnknownNetwork, name)
 }
+
+// ErrInvalidValue marks a flag, environment variable or config-file value
+// that is missing, malformed or out of range. The CLI error catalog maps it to
+// bad_request, so a JSON consumer sees bad input as bad input rather than as
+// an internal failure. Marking an error with it does not change its message.
+var ErrInvalidValue = errors.New("invalid value")
+
+// invalidValue carries ErrInvalidValue alongside the original error, keeping
+// the original's message and leaving it reachable through errors.Is/As.
+type invalidValue struct{ err error }
+
+func (e invalidValue) Error() string   { return e.err.Error() }
+func (e invalidValue) Unwrap() []error { return []error{e.err, ErrInvalidValue} }
+
+// invalid marks err as ErrInvalidValue.
+func invalid(err error) error { return invalidValue{err: err} }
 
 // ErrCredentialsInURL is returned when the RPC URL contains a username or
 // password. Credentials in URLs end up in logs; use --rpc-header-name /
@@ -123,10 +150,10 @@ func RegisterCommon(fs *flag.FlagSet) func() (Common, error) {
 			c.DB = "./data/" + n.Name + ".db"
 		}
 		if c.RPCTimeout <= 0 || c.Concurrency <= 0 {
-			return Common{}, errors.New("--rpc-timeout and --rpc-concurrency must be positive")
+			return Common{}, invalid(errors.New("--rpc-timeout and --rpc-concurrency must be positive"))
 		}
 		if (c.RPCHeaderName == "") != (c.RPCHeaderValue == "") {
-			return Common{}, errors.New("--rpc-header-name and --rpc-header-value must both be set or both be unset")
+			return Common{}, invalid(errors.New("--rpc-header-name and --rpc-header-value must both be set or both be unset"))
 		}
 		if err := ValidateRPCURLs(c.RPCURL); err != nil {
 			return Common{}, err
@@ -142,7 +169,7 @@ func ValidateRPCURL(rawURL string) error {
 	}
 	u, err := url.Parse(rawURL)
 	if err != nil {
-		return fmt.Errorf("invalid RPC URL: %w", err)
+		return invalid(fmt.Errorf("invalid RPC URL: %w", err))
 	}
 	if u.User != nil {
 		return ErrCredentialsInURL
@@ -160,7 +187,7 @@ func ValidateRPCURLs(value string) error {
 	}
 	urls, err := ParseNetworkMap(value)
 	if err != nil {
-		return fmt.Errorf("--rpc-url: %w", err)
+		return invalid(fmt.Errorf("--rpc-url: %w", err))
 	}
 	for _, name := range sortedKeys(urls) {
 		if err := ValidateRPCURL(urls[name]); err != nil {
@@ -173,7 +200,7 @@ func ValidateRPCURLs(value string) error {
 // RequireRPC returns an error naming the flag when no RPC URL is known.
 func (c Common) RequireRPC() error {
 	if c.RPCURL == "" {
-		return fmt.Errorf("no RPC URL for %s: pass --rpc-url or set %sRPC_URL", c.Network.Name, EnvPrefix)
+		return invalid(fmt.Errorf("no RPC URL for %s: pass --rpc-url or set %sRPC_URL", c.Network.Name, EnvPrefix))
 	}
 	return nil
 }
@@ -199,7 +226,7 @@ func ApplyEnv(fs *flag.FlagSet, lookup func(string) (string, bool)) error {
 		}
 		if v, ok := lookup(EnvName(f.Name)); ok && v != "" {
 			if e := fs.Set(f.Name, v); e != nil {
-				err = fmt.Errorf("%s=%q: %w", EnvName(f.Name), v, e)
+				err = invalid(fmt.Errorf("%s=%q: %w", EnvName(f.Name), v, e))
 			}
 		}
 	})

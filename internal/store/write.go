@@ -75,18 +75,26 @@ func (t *Tx) closeStmts() {
 }
 
 func (t *Tx) exec(ctx context.Context, what, q string, args ...any) error {
+	_, err := t.execResult(ctx, what, q, args...)
+	return err
+}
+
+// execResult is exec for a caller that needs the result, such as the
+// number of rows an UPDATE changed.
+func (t *Tx) execResult(ctx context.Context, what, q string, args ...any) (sql.Result, error) {
 	t.callNum++
 	if t.failAt > 0 && t.callNum == t.failAt {
-		return fmt.Errorf("injected failure at exec #%d (%s)", t.failAt, what)
+		return nil, fmt.Errorf("injected failure at exec #%d (%s)", t.failAt, what)
 	}
 	stmt, err := t.statement(ctx, q)
 	if err != nil {
-		return fmt.Errorf("%s: prepare %s: %w", what, q, err)
+		return nil, fmt.Errorf("%s: prepare %s: %w", what, q, err)
 	}
-	if _, err := stmt.ExecContext(ctx, args...); err != nil {
-		return fmt.Errorf("%s: %w", what, err)
+	res, err := stmt.ExecContext(ctx, args...)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", what, err)
 	}
-	return nil
+	return res, nil
 }
 
 // statement prepares q once per transaction and caches the statement. The
@@ -261,20 +269,44 @@ type MatchRow struct {
 	MismatchedJSON      string
 	MatchedVariantsJSON string
 	ComputedAt          string // RFC 3339 UTC
+	// MatchedVersion is the newest version of the SEP the Wasm implements
+	// (match.Versions.Highest), "" for NULL: none, no_spec, or computed by
+	// an indexer without versions. It is derived data, so a rewrite always
+	// replaces it rather than keeping an older value.
+	MatchedVersion string
 }
 
 // UpsertMatch writes one match result.
 func (t *Tx) UpsertMatch(ctx context.Context, m MatchRow) error {
 	return t.exec(ctx, "upsert match "+m.Hash, `
-INSERT INTO interface_matches (wasm_hash, sep, ruleset_version, rule_file_sha256, status, ok_count, missing_json, mismatched_json, matched_variants_json, computed_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO interface_matches (wasm_hash, sep, ruleset_version, rule_file_sha256, status, ok_count, missing_json, mismatched_json, matched_variants_json, computed_at, matched_version)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (wasm_hash, sep, ruleset_version) DO UPDATE SET
   status = excluded.status, ok_count = excluded.ok_count, missing_json = excluded.missing_json,
   mismatched_json = excluded.mismatched_json, matched_variants_json = excluded.matched_variants_json,
+  matched_version = excluded.matched_version,
   computed_at = CASE WHEN interface_matches.status = excluded.status AND interface_matches.ok_count = excluded.ok_count
                       AND interface_matches.missing_json = excluded.missing_json AND interface_matches.mismatched_json = excluded.mismatched_json
                       THEN interface_matches.computed_at ELSE excluded.computed_at END`,
-		m.Hash, m.SEP, m.RulesetVersion, m.RuleFileSHA256, m.Status, m.OKCount, m.MissingJSON, m.MismatchedJSON, m.MatchedVariantsJSON, m.ComputedAt)
+		m.Hash, m.SEP, m.RulesetVersion, m.RuleFileSHA256, m.Status, m.OKCount, m.MissingJSON, m.MismatchedJSON, m.MatchedVariantsJSON, m.ComputedAt, nullStr(m.MatchedVersion))
+}
+
+// SetMatchedVersion replaces the stored matched_version of one verdict, ""
+// for NULL, and reports whether a row was there to update. --recompute uses
+// it to fill rows written before migration 0010 and to refresh rows after
+// a release ships another historical rule file, without touching the
+// verdict itself.
+func (t *Tx) SetMatchedVersion(ctx context.Context, hash string, sep int, rulesetVersion, version string) (bool, error) {
+	res, err := t.execResult(ctx, "set matched version "+hash, `UPDATE interface_matches SET matched_version = ? WHERE wasm_hash = ? AND sep = ? AND ruleset_version = ?`,
+		nullStr(version), hash, sep, rulesetVersion)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("set matched version %s: %w", hash, err)
+	}
+	return n == 1, nil
 }
 
 // ContractRow is the current state of a contract.

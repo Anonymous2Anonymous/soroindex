@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"net/url"
@@ -16,6 +17,7 @@ import (
 	"github.com/Soroban-CII/soroindex/internal/match"
 	"github.com/Soroban-CII/soroindex/internal/rpc"
 	"github.com/Soroban-CII/soroindex/internal/store"
+	"github.com/Soroban-CII/soroindex/report"
 	"github.com/Soroban-CII/soroindex/rules"
 )
 
@@ -34,11 +36,17 @@ type Backend struct {
 // Options binds one or more read-only networks to a server. Set Networks to
 // serve several; Store, Network and RPC are the single-network shorthand.
 type Options struct {
-	Store              *store.Store
-	Network            string
-	RPC                LatestLedger
-	Networks           map[string]Backend
-	RateLimit          int
+	Store     *store.Store
+	Network   string
+	RPC       LatestLedger
+	Networks  map[string]Backend
+	RateLimit int
+	// NetworkRateLimits overrides RateLimit (requests per minute per peer
+	// IP, 0 = off) for the networks it names, so a public mainnet API and a
+	// testnet API in one process can carry different limits. A served
+	// network it does not name uses RateLimit. Every key must be a served
+	// network.
+	NetworkRateLimits  map[string]int
 	Rulesets           map[int]string
 	CORSAllowedOrigins []string
 	// Metrics serves request counts and latency histograms at /metrics.
@@ -46,12 +54,17 @@ type Options struct {
 	Metrics bool
 	// Logger receives one access line per request; nil uses slog.Default.
 	Logger *slog.Logger
+	// ReportFS is the Phase 0 report directory GET /v1/stats/history reads
+	// (phase0.ReadHistory). nil uses report.FS, the report committed with
+	// this build, so the history a server reports is the one it shipped.
+	ReportFS fs.FS
 }
 
 // Server is an HTTP handler with bounded request contexts.
 type Server struct {
 	options  Options
 	versions match.Versions // current and historical rule files, for matched_version
+	rules    RulesResponse  // GET /v1/rules, built once from the loaded rule files
 	mux      *http.ServeMux
 	limiter  *ipLimiter
 	backends map[string]Backend
@@ -92,6 +105,16 @@ func New(o Options) (*Server, error) {
 			return nil, err
 		}
 	}
+	if o.ReportFS == nil {
+		o.ReportFS = report.FS
+	for name, limit := range o.NetworkRateLimits {
+		if _, ok := o.Networks[name]; !ok {
+			return nil, fmt.Errorf("api: rate limit for %q, which is not served", name)
+		}
+		if limit < 0 {
+			return nil, fmt.Errorf("api: rate limit for %s must not be negative", name)
+		}
+	}
 	if o.Rulesets == nil {
 		o.Rulesets = map[int]string{}
 		loaded, err := match.LoadRules(rules.FS)
@@ -110,8 +133,12 @@ func New(o Options) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
+	loaded, err := loadedRules(rules.FS, current, versions)
+	if err != nil {
+		return nil, err
+	}
 	limiter := newIPLimiter()
-	s := &Server{options: o, versions: versions, mux: http.NewServeMux(), backends: o.Networks, limiter: limiter}
+	s := &Server{options: o, versions: versions, rules: loaded, mux: http.NewServeMux(), backends: o.Networks, limiter: limiter}
 	s.mux.HandleFunc("GET /v1/health", s.health)
 	s.mux.HandleFunc("GET /v1/contracts", s.contracts)
 	s.mux.HandleFunc("GET /contracts", s.contracts)
@@ -121,6 +148,8 @@ func New(o Options) (*Server, error) {
 	s.mux.HandleFunc("GET /v1/seps", s.seps)
 	s.mux.HandleFunc("GET /v1/stats", s.stats)
 	s.mux.HandleFunc("GET /v1/stats/toolchains", s.toolchains)
+	s.mux.HandleFunc("GET /v1/stats/history", s.statsHistory)
+	s.mux.HandleFunc("GET /v1/rules", s.rulesets)
 	s.mux.HandleFunc("GET /v1/events/upgrades", s.upgradesSSE)
 	s.mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
 		writeError(w, http.StatusNotFound, "not_found", "endpoint not found")
@@ -143,8 +172,10 @@ func validateBackend(name string, b Backend) error {
 
 // dispatch adds GET CORS, selects the network and bounds the request context
 // before dispatching. A network query parameter is removed before handlers
-// see it, so handlers that reject unknown query parameters still work.
-func (s *Server) dispatch(w http.ResponseWriter, r *http.Request) string {
+// see it, so handlers that reject unknown query parameters still work. It
+// returns the matched route pattern and the network served, each "" when the
+// request was answered before it was known.
+func (s *Server) dispatch(w http.ResponseWriter, r *http.Request) (string, string) {
 	corsAllowed := s.setCORSHeaders(w, r)
 	if r.Method == http.MethodOptions {
 		if len(s.options.CORSAllowedOrigins) > 0 {
@@ -157,23 +188,23 @@ func (s *Server) dispatch(w http.ResponseWriter, r *http.Request) string {
 			}
 		}
 		w.WriteHeader(http.StatusNoContent)
-		return ""
+		return "", ""
 	}
 	if r.Method != http.MethodGet {
 		w.Header().Set("Allow", "GET, OPTIONS")
 		writeError(w, http.StatusMethodNotAllowed, "bad_request", "only GET is supported")
-		return ""
+		return "", ""
 	}
 	q, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "bad_request", "invalid query")
-		return ""
+		return "", ""
 	}
 	network := ""
 	if values, ok := q["network"]; ok {
 		if len(values) != 1 || values[0] == "" {
 			writeError(w, http.StatusBadRequest, "bad_request", "network must be given once")
-			return ""
+			return "", ""
 		}
 		network = values[0]
 		q.Del("network")
@@ -182,22 +213,23 @@ func (s *Server) dispatch(w http.ResponseWriter, r *http.Request) string {
 	b, err := s.selectBackend(network)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "bad_request", err.Error())
-		return ""
+		return "", ""
 	}
-	rateLimitAllowed, rateLimitRemaining, rateLimitReset := s.limiter.allowN(r.RemoteAddr, s.options.RateLimit, lookupCost(r.URL.Path, q), time.Now())
+	limit := s.rateLimit(b.Network)
+	rateLimitAllowed, rateLimitRemaining, rateLimitReset := s.limiter.allowN(b.Network, r.RemoteAddr, limit, lookupCost(r.URL.Path, q), time.Now())
 	if !rateLimitAllowed {
 		w.Header().Set("Retry-After", "60")
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "request limit exceeded")
-		return ""
+		return "", b.Network
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
 	defer cancel()
 	ctx = context.WithValue(ctx, backendKey{}, b)
-	// Add rate limit headers when --rate-limit is set (limit > 0).
-	if s.options.RateLimit > 0 {
+	// Add rate limit headers when this network has a limit (limit > 0).
+	if limit > 0 {
 		// Set before the handler runs: headers added after the first write
 		// are never sent.
-		w.Header().Set("RateLimit-Limit", strconv.Itoa(s.options.RateLimit))
+		w.Header().Set("RateLimit-Limit", strconv.Itoa(limit))
 		w.Header().Set("RateLimit-Remaining", strconv.Itoa(max(rateLimitRemaining, 0)))
 		// Reset is whole seconds until this peer's one-minute window ends.
 		w.Header().Set("RateLimit-Reset", strconv.FormatInt(max(rateLimitReset-time.Now().Unix(), 0), 10))
@@ -205,10 +237,10 @@ func (s *Server) dispatch(w http.ResponseWriter, r *http.Request) string {
 	r = r.WithContext(ctx)
 	if etagEligible(r.URL.Path) {
 		s.serveTagged(w, r, b, s.mux)
-		return r.Pattern
+		return r.Pattern, b.Network
 	}
 	s.mux.ServeHTTP(w, r)
-	return r.Pattern
+	return r.Pattern, b.Network
 }
 
 func (s *Server) setCORSHeaders(w http.ResponseWriter, r *http.Request) bool {
@@ -240,6 +272,14 @@ func validateCORSOrigin(origin string) error {
 		return fmt.Errorf("api: invalid CORS origin %q: expected an http(s) origin without a path", origin)
 	}
 	return nil
+}
+
+// rateLimit is the per-minute limit for one served network.
+func (s *Server) rateLimit(network string) int {
+	if limit, ok := s.options.NetworkRateLimits[network]; ok {
+		return limit
+	}
+	return s.options.RateLimit
 }
 
 func (s *Server) selectBackend(network string) (Backend, error) {
@@ -350,8 +390,17 @@ func writeError(w http.ResponseWriter, status int, code, message string) {
 }
 
 // upgradesSSE streams contract version upgrades as Server-Sent Events.
-// Query parameter: since (uint32 ledger number, optional) - resume from this ledger.
-// Last-Event-ID header is also supported for automatic resume.
+// Query parameters, validated like every other endpoint's before the stream
+// starts:
+//   - since: uint32 ledger number, optional; resume after this ledger.
+//   - contract: comma list of contract IDs (at most store.MaxLookupIDs);
+//     only upgrades of these contracts.
+//   - sep: comma list of SEP numbers; only upgrades that change, for one of
+//     them, whether the code declares it or its inferred status under the
+//     loaded rulesets.
+//
+// Last-Event-ID is also supported for automatic resume and takes precedence
+// over since; the filters apply to the resumed stream as to a new one.
 // The stream sends events with id=<ledger> and data=<JSON VersionChange>.
 // Connection limits and idle timeouts are enforced by the HTTP server settings.
 func (s *Server) upgradesSSE(w http.ResponseWriter, r *http.Request) {
@@ -361,10 +410,15 @@ func (s *Server) upgradesSSE(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusMethodNotAllowed, "bad_request", "only GET is supported")
 		return
 	}
+	q, err := parseQuery(r, "since", "contract", "sep")
+	if err != nil {
+		writeError(w, 400, "bad_request", "unknown, repeated or empty query parameter")
+		return
+	}
 
 	// Parse since parameter (from query or Last-Event-ID header).
 	since := uint32(0)
-	if v := r.URL.Query().Get("since"); v != "" {
+	if v := q.Get("since"); v != "" {
 		n, err := strconv.ParseUint(v, 10, 32)
 		if err != nil {
 			writeError(w, 400, "bad_request", "invalid since parameter")
@@ -377,6 +431,21 @@ func (s *Server) upgradesSSE(w http.ResponseWriter, r *http.Request) {
 		n, err := strconv.ParseUint(lei, 10, 32)
 		if err == nil {
 			since = uint32(n)
+		}
+	}
+	filter := store.UpgradeFilter{Rulesets: s.options.Rulesets}
+	if v, ok := q["contract"]; ok {
+		filter.ContractIDs, err = store.ParseContractIDs(v[0])
+		if err != nil {
+			writeError(w, 400, "bad_request", fmt.Sprintf("contract must be a comma list of at most %d contract IDs", store.MaxLookupIDs))
+			return
+		}
+	}
+	if v, ok := q["sep"]; ok {
+		filter.SEPs, err = store.ParseSEPs(v[0])
+		if err != nil {
+			writeError(w, 400, "bad_request", "invalid sep list")
+			return
 		}
 	}
 
@@ -415,7 +484,7 @@ func (s *Server) upgradesSSE(w http.ResponseWriter, r *http.Request) {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			changes, err := b.Store.VersionChanges(ctx, lastSentLedger, 1000)
+			changes, err := b.Store.VersionChangesFiltered(ctx, lastSentLedger, 1000, filter)
 			if err != nil {
 				// Log error but keep connection alive.
 				slog.ErrorContext(ctx, "SSE version changes query failed", "error", err)

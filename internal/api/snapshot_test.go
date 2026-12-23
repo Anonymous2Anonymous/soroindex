@@ -68,6 +68,7 @@ type snapshotFixture struct {
 	database                                      string
 	token, legacy, falseClaim, multi, upgraded    string
 	sac, reference, unresolved, owner, unknown    string
+	issuedSAC, sacIssuer                          string
 	fullHash, partialHash, notTokenHash, recorded string
 	referenceTag, unresolvedTag                   string
 }
@@ -104,6 +105,36 @@ func instance(t *testing.T, id string, ex xdr.ContractExecutable, kind ingest.Ch
 		Contract: scContract(t, id), Durability: xdr.ContractDataDurabilityPersistent,
 		Key: xdr.ScVal{Type: xdr.ScValTypeScvLedgerKeyContractInstance},
 		Val: xdr.ScVal{Type: xdr.ScValTypeScvContractInstance, Instance: &xdr.ScContractInstance{Executable: ex}},
+	})}
+}
+
+// sacInstance creates a Stellar Asset Contract instance with the METADATA
+// entry the protocol writes when it deploys one: decimal, name ("native"
+// or "CODE:ISSUER") and symbol. The index records name as sac_asset.
+func sacInstance(t *testing.T, id, name, symbol string) ingest.Change {
+	t.Helper()
+	sym := func(s string) xdr.ScVal {
+		v := xdr.ScSymbol(s)
+		return xdr.ScVal{Type: xdr.ScValTypeScvSymbol, Sym: &v}
+	}
+	str := func(s string) xdr.ScVal {
+		v := xdr.ScString(s)
+		return xdr.ScVal{Type: xdr.ScValTypeScvString, Str: &v}
+	}
+	decimal := xdr.Uint32(7)
+	meta := &xdr.ScMap{
+		{Key: sym("decimal"), Val: xdr.ScVal{Type: xdr.ScValTypeScvU32, U32: &decimal}},
+		{Key: sym("name"), Val: str(name)},
+		{Key: sym("symbol"), Val: str(symbol)},
+	}
+	storage := &xdr.ScMap{{Key: sym("METADATA"), Val: xdr.ScVal{Type: xdr.ScValTypeScvMap, Map: &meta}}}
+	return ingest.Change{Kind: ingest.Created, Entry: dataEntry(xdr.ContractDataEntry{
+		Contract: scContract(t, id), Durability: xdr.ContractDataDurabilityPersistent,
+		Key: xdr.ScVal{Type: xdr.ScValTypeScvLedgerKeyContractInstance},
+		Val: xdr.ScVal{Type: xdr.ScValTypeScvContractInstance, Instance: &xdr.ScContractInstance{
+			Executable: xdr.ContractExecutable{Type: xdr.ContractExecutableTypeContractExecutableStellarAsset},
+			Storage:    storage,
+		}},
 	})}
 }
 
@@ -184,8 +215,9 @@ func recordedFacts(t *testing.T) []ingest.ContractFacts {
 // buildSnapshotFixture indexes the recorded testnet ledgers and then two
 // synthetic ledgers carrying the golden Wasm through the real ingest path:
 // a declared token, an undeclared full token, a false claim, a multi-SEP
-// declaration, a SAC, a CAP-85 reference contract, an unresolved reference,
-// and a contract upgraded from the full token to the partial one.
+// declaration, the native SAC and an issued asset's SAC, a CAP-85 reference
+// contract, an unresolved reference, and a contract upgraded from the full
+// token to the partial one.
 func buildSnapshotFixture(t *testing.T) snapshotFixture {
 	t.Helper()
 	ctx := context.Background()
@@ -193,6 +225,7 @@ func buildSnapshotFixture(t *testing.T) snapshotFixture {
 		token: fixtureContract(t, 1), legacy: fixtureContract(t, 2), falseClaim: fixtureContract(t, 3), multi: fixtureContract(t, 4),
 		upgraded: fixtureContract(t, 5), sac: fixtureContract(t, 6), reference: fixtureContract(t, 7), unresolved: fixtureContract(t, 8),
 		owner: fixtureContract(t, 9), unknown: fixtureContract(t, 99), referenceTag: "token-v1", unresolvedTag: "never-defined",
+		issuedSAC: fixtureContract(t, 10), sacIssuer: accountID(t, 1),
 	}
 	path := filepath.Join(t.TempDir(), "snapshot.db")
 	f.database = path
@@ -204,8 +237,13 @@ func buildSnapshotFixture(t *testing.T) snapshotFixture {
 	if err != nil {
 		t.Fatal(err)
 	}
+	versions, err := match.LoadVersions(rules.FS, rf)
+	if err != nil {
+		t.Fatal(err)
+	}
 	ix := &ingest.Indexer{Store: w, RPC: noCodeRPC{}, Rules: rf, Limits: sepmeta.DefaultLimits(), Claims: claims.Default(sepmeta.DefaultLimits()),
-		Log: slog.New(slog.NewTextHandler(io.Discard, nil)), Now: func() time.Time { return time.Date(2026, 11, 21, 0, 0, 0, 0, time.UTC) }}
+		Log: slog.New(slog.NewTextHandler(io.Discard, nil)), Now: func() time.Time { return time.Date(2026, 11, 21, 0, 0, 0, 0, time.UTC) },
+		Versions: versions.Highest}
 
 	facts := recordedFacts(t)
 	if len(facts[1].CodeCreated) != 1 {
@@ -227,7 +265,8 @@ func buildSnapshotFixture(t *testing.T) snapshotFixture {
 		instance(t, f.falseClaim, wasmExec(t, notTokenHash), ingest.Created),
 		instance(t, f.multi, wasmExec(t, multiHash), ingest.Created),
 		instance(t, f.upgraded, wasmExec(t, fullHash), ingest.Created),
-		instance(t, f.sac, xdr.ContractExecutable{Type: xdr.ContractExecutableTypeContractExecutableStellarAsset}, ingest.Created),
+		sacInstance(t, f.sac, "native", "native"),
+		sacInstance(t, f.issuedSAC, "USDC:"+f.sacIssuer, "USDC"),
 		execTag(t, f.owner, f.referenceTag, fullHash),
 		instance(t, f.reference, refExec(t, f.owner, f.referenceTag), ingest.Created),
 		instance(t, f.unresolved, refExec(t, f.owner, f.unresolvedTag), ingest.Created),
@@ -275,7 +314,9 @@ func buildSnapshotFixture(t *testing.T) snapshotFixture {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = ro.Close() })
-	f.server, err = New(Options{Store: ro, Network: "testnet", RPC: tip{sequence: fixtureTip}})
+	// The adoption history is read from a fixture trend file, not the
+	// committed report, which the monthly report run changes.
+	f.server, err = New(Options{Store: ro, Network: "testnet", RPC: tip{sequence: fixtureTip}, ReportFS: os.DirFS("testdata/report")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -297,8 +338,11 @@ func snapshotCases(f snapshotFixture) []snapshotCase {
 		c("contracts_declared", "Declared contracts", "/v1/contracts", 200, false),
 		c("contracts_declared_sep41", "Contracts declaring SEP-41", "/v1/contracts?implements=41", 200, true),
 		c("contracts_inferred_sep41", "Contracts whose interface matches SEP-41", "/v1/contracts?implements=41&tier=inferred", 200, true),
+		c("contracts_inferred_sep41_muxed", "Contracts implementing SEP-41 v0.5.2 (MuxedAddress)", "/v1/contracts?tier=inferred&implements=41&matched_version=sep41-v0.5.2", 200, false),
+		c("contracts_inferred_sep41_legacy", "Contracts implementing SEP-41 v0.3.0 (Address)", "/v1/contracts?tier=inferred&implements=41&matched_version=sep41-v0.3.0", 200, false),
 		c("contracts_verified", "Verified contracts", "/v1/contracts?tier=verified", 200, false),
 		c("contracts_protocol", "Protocol contracts", "/v1/contracts?tier=protocol", 200, false),
+		c("contracts_protocol_sac_asset", "Stellar Asset Contracts for one asset", "/v1/contracts?sac_asset=USDC:"+f.sacIssuer, 200, false),
 		c("contracts_wasm_ref_inferred", "Reference contracts by inferred tier", "/v1/contracts?kind=wasm_ref&tier=inferred", 200, false),
 		c("contracts_any_page", "First page of an OR filter", "/v1/contracts?implements_any=40,41&limit=2", 200, false),
 		c("contracts_lookup", "Bulk lookup", "/v1/contracts?ids="+strings.Join([]string{f.token, f.sac, f.reference, f.unresolved, f.upgraded, f.unknown}, ","), 200, true),
@@ -315,6 +359,8 @@ func snapshotCases(f snapshotFixture) []snapshotCase {
 		c("seps", "SEP counts", "/v1/seps", 200, false),
 		c("stats", "Statistics", "/v1/stats", 200, false),
 		c("stats_toolchains", "Toolchain statistics", "/v1/stats/toolchains", 200, true),
+		c("stats_history", "Adoption history", "/v1/stats/history", 200, false),
+		c("rules", "Loaded rule files", "/v1/rules", 200, true),
 		c("error_not_found", "Unknown contract", "/v1/contracts/"+f.unknown, 404, false),
 		c("error_bad_request", "Invalid Wasm hash", "/v1/wasm/NOT-A-HASH", 400, false),
 		c("error_unknown_path", "Unknown path", "/v2/contracts", 404, false),
@@ -373,7 +419,8 @@ func TestSnapshotEveryEndpoint(t *testing.T) {
 		covered[routeOf(tc.path)] = true
 	}
 	// Every registered route has at least one snapshot.
-	for _, route := range []string{"/v1/health", "/v1/contracts", "/v1/contracts/{id}", "/v1/contracts/{id}/history", "/v1/wasm/{hash}", "/v1/seps", "/v1/stats", "/v1/stats/toolchains"} {
+	for _, route := range []string{"/v1/health", "/v1/contracts", "/v1/contracts/{id}", "/v1/contracts/{id}/history", "/v1/wasm/{hash}", "/v1/seps", "/v1/stats", "/v1/stats/toolchains", "/v1/stats/history"} {
+	for _, route := range []string{"/v1/health", "/v1/contracts", "/v1/contracts/{id}", "/v1/contracts/{id}/history", "/v1/wasm/{hash}", "/v1/seps", "/v1/stats", "/v1/stats/toolchains", "/v1/rules"} {
 		if !covered[route] {
 			t.Errorf("no snapshot for %s", route)
 		}

@@ -160,7 +160,9 @@ func TestInspectExitCodes(t *testing.T) {
 		{"missing file is an error", []string{filepath.Join(dir, "absent.wasm")}, 1},
 		{"file over the Wasm limit is an error", []string{big}, 1},
 		{"no file is an error", []string{}, 1},
-		{"two files are an error", []string{junk, junk}, 1},
+		{"the same file named twice is inspected once", []string{junk, junk}, 0},
+		{"a depth beyond the cap is an error", []string{dir, "--max-depth", "65"}, 1},
+		{"a negative depth is an error", []string{dir, "--max-depth", "-1"}, 1},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
