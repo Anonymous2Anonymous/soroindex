@@ -489,6 +489,18 @@ Phase 0 report committed with the server's build: `report/<network>-trend.json`,
 `report/<network>-summary.json` as a single point when no run has written the trend file yet.
 `source` names the file. It does not read the index. The response has no `ETag`,
 because a new build can change it at the same index position. Takes only `network`.
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `network` | query | string: `mainnet`, `testnet` | no | `mainnet` or `testnet`. Required, exactly once, when the server was started with more than one database; a single-network server also accepts its own name. |
+
+| Status | Meaning | Body |
+| --- | --- | --- |
+| 200 | Adoption history; `series` is empty and `source` null when the report holds no run for the network | `StatsHistory` |
+| 400 | Invalid parameter or cursor | `Error` |
+| 429 | `serve --rate-limit` is set and this client IP used its per-minute budget | `Error`; header `Retry-After` |
+| 500 | Internal server error | `Error` |
+
 ### `GET /v1/rules`
 
 The rule files this server loaded and matches against.
@@ -505,7 +517,6 @@ when the server starts. Takes only `network`.
 
 | Status | Meaning | Body |
 | --- | --- | --- |
-| 200 | Adoption history; `series` is empty and `source` null when the report holds no run for the network | `StatsHistory` |
 | 200 | Loaded rule files | `Rules` |
 | 400 | Invalid parameter or cursor | `Error` |
 | 429 | `serve --rate-limit` is set and this client IP used its per-minute budget | `Error`; header `Retry-After` |
@@ -935,13 +946,6 @@ n of the measured population declare a SEP; pct is 100 n / of
 #### `TrendSEP`
 
 One SEP's counts at one run
-#### `Rules`
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `rules` | array of `RulesetInfo` | yes |  |
-
-#### `RulesetInfo`
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -957,6 +961,18 @@ Wasm hashes and contracts
 | --- | --- | --- | --- |
 | `hashes` | integer | yes |  |
 | `contracts` | integer | yes |  |
+
+#### `Rules`
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `rules` | array of `RulesetInfo` | yes |  |
+
+#### `RulesetInfo`
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `sep` | integer | yes |  |
 | `ruleset_version` | string | yes | The version inferred results report for this SEP |
 | `source` | string | yes | Where the rules came from, as the rule file states it |
 | `sha256` | string | yes | Lowercase hex SHA-256 of the rule file as loaded |
@@ -1466,7 +1482,8 @@ GET /v1/contracts?implements=41&tier=inferred
     "40": "sep40-v0.1.0",
     "41": "sep41-v0.5.2",
     "50": "sep50-v0.2.0",
-    "56": "sep56-v0.1.2-r1"
+    "56": "sep56-v0.1.2-r1",
+    "61": "sep61-v0.0.1"
   }
 }
 ```
@@ -1748,6 +1765,25 @@ GET /v1/contracts/CDYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACHTU
       "protocol": false,
       "source": "interface-match",
       "anomaly": null
+    },
+    {
+      "sep": 61,
+      "declared": false,
+      "inferred": {
+        "status": "mismatch",
+        "ruleset_version": "sep61-v0.0.1",
+        "missing": [
+          "authorize_trustline",
+          "is_authorized",
+          "is_eligible"
+        ],
+        "mismatched": [],
+        "matched_version": null
+      },
+      "verified": null,
+      "protocol": false,
+      "source": "interface-match",
+      "anomaly": null
     }
   ],
   "history": [
@@ -1972,6 +2008,25 @@ GET /v1/contracts/CDYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPWAU
             }
           }
         ],
+        "matched_version": null
+      },
+      "verified": null,
+      "protocol": false,
+      "source": "interface-match",
+      "anomaly": null
+    },
+    {
+      "sep": 61,
+      "declared": false,
+      "inferred": {
+        "status": "mismatch",
+        "ruleset_version": "sep61-v0.0.1",
+        "missing": [
+          "authorize_trustline",
+          "is_authorized",
+          "is_eligible"
+        ],
+        "mismatched": [],
         "matched_version": null
       },
       "verified": null,
@@ -2216,6 +2271,25 @@ GET /v1/contracts/CDYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALGRU/histo
           "protocol": false,
           "source": "interface-match",
           "anomaly": null
+        },
+        {
+          "sep": 61,
+          "declared": false,
+          "inferred": {
+            "status": "mismatch",
+            "ruleset_version": "sep61-v0.0.1",
+            "missing": [
+              "authorize_trustline",
+              "is_authorized",
+              "is_eligible"
+            ],
+            "mismatched": [],
+            "matched_version": null
+          },
+          "verified": null,
+          "protocol": false,
+          "source": "interface-match",
+          "anomaly": null
         }
       ]
     },
@@ -2421,6 +2495,25 @@ GET /v1/contracts/CDYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALGRU/histo
                 }
               }
             ],
+            "matched_version": null
+          },
+          "verified": null,
+          "protocol": false,
+          "source": "interface-match",
+          "anomaly": null
+        },
+        {
+          "sep": 61,
+          "declared": false,
+          "inferred": {
+            "status": "mismatch",
+            "ruleset_version": "sep61-v0.0.1",
+            "missing": [
+              "authorize_trustline",
+              "is_authorized",
+              "is_eligible"
+            ],
+            "mismatched": [],
             "matched_version": null
           },
           "verified": null,
@@ -2722,6 +2815,38 @@ GET /v1/wasm/2cf19ac29ba8a9f53eda71c1b15a322d7704db28ed8d98d9e77ea8ce22fa5880
         "extra": 2
       },
       "matched_version": null
+    },
+    {
+      "sep": 61,
+      "ruleset_version": "sep61-v0.0.1",
+      "status": "mismatch",
+      "ok_count": 0,
+      "missing": [
+        "authorize_trustline",
+        "is_authorized",
+        "is_eligible"
+      ],
+      "mismatched": [],
+      "matched_variants": {},
+      "extra": [
+        "mint",
+        "name",
+        "symbol",
+        "approve",
+        "balance",
+        "upgrade",
+        "decimals",
+        "transfer",
+        "allowance",
+        "__constructor",
+        "transfer_from"
+      ],
+      "coverage": {
+        "required_ok": 0,
+        "optional_ok": 0,
+        "extra": 11
+      },
+      "matched_version": null
     }
   ],
   "contracts": [
@@ -2853,6 +2978,15 @@ GET /v1/rules
       "sha256": "b7198e5f74971e5f74dd8a459027c3948554658cfc44a63e1882e60e9717bdca",
       "required_functions": 27,
       "optional_functions": 0,
+      "history_versions": []
+    },
+    {
+      "sep": 61,
+      "ruleset_version": "sep61-v0.0.1",
+      "source": "stellar/stellar-protocol ecosystem/sep-0061.md, Version 0.0.1 (Draft), Updated 2026-09-30, commit 7a59fafa2e; Trustline Authorizer interface from section 3 (authorize_trustline; the Read interface is_eligible and is_authorized; the SHOULD reads is_paused and sac); diffed against live text on 2026-12-23",
+      "sha256": "9df63954c09dd09753e72a007bfd4a95380656187b1d8b75ff54514114eeb27f",
+      "required_functions": 3,
+      "optional_functions": 2,
       "history_versions": []
     }
   ]
